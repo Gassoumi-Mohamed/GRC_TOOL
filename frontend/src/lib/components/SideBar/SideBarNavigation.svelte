@@ -43,12 +43,7 @@
 
 	let { sideBarVisibleItems }: Props = $props();
 
-	function lastAccordionItemOpened(value: string) {
-		lastAccordionItem.set(value);
-	}
-
-	function handleNavClick(item: any) {
-		lastAccordionItemOpened(item.name);
+	function handleNavClick() {
 		setTimeout(() => {
 			$driverInstance?.moveNext();
 		}, 0);
@@ -61,6 +56,7 @@
 		regionPanel="space-y-2"
 		caretClosed="-rotate-90"
 		caretOpen=""
+		collapsible={true}
 		value={$lastAccordionItem}
 		onValueChange={(e) => ($lastAccordionItem = e.value)}
 	>
@@ -88,7 +84,7 @@
 			{#if sideBarVisibleItems && sideBarVisibleItems[item.name] !== false}
 				<Accordion.Item
 					id={item.name.toLowerCase().replace(' ', '-')}
-					onClick={() => handleNavClick(item)}
+					onClick={handleNavClick}
 					value={item.name}
 				>
 					{#snippet control()}

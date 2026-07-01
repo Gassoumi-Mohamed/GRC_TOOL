@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { SuperValidated } from 'sveltekit-superforms';
+	import type { ValidationAdapter } from 'sveltekit-superforms/adapters';
 	import { superForm } from 'sveltekit-superforms';
 	import SuperDebug from 'sveltekit-superforms';
-	import type { AnyZodObject } from 'zod';
 	// import type { ModalStore } from '@skeletonlabs/skeleton-svelte';
 	// const modalStore: ModalStore = getModalStore();
 
@@ -16,10 +16,10 @@
 	}
 
 	interface Props {
-		data?: SuperValidated<AnyZodObject>;
+		data?: SuperValidated<any>;
 		dataType?: 'form' | 'json';
 		invalidateAll?: boolean; // set to false to keep form data using muliple forms on a page
-		validators?: AnyZodObject | undefined;
+		validators?: ValidationAdapter<any> | undefined;
 		applyAction?: boolean;
 		resetForm?: boolean;
 		onSubmit?: any;
@@ -34,7 +34,7 @@
 	}
 
 	let {
-		data = {},
+		data = {} as SuperValidated<any>,
 		dataType = 'form',
 		invalidateAll = true,
 		validators = undefined,

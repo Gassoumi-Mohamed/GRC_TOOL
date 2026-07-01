@@ -32,6 +32,7 @@
 		field: string;
 		valuePath?: string; // Default will be handled in destructuring
 		helpText?: string | undefined;
+		placeholder?: string | null;
 		form: SuperForm<Record<string, unknown>, any>;
 		resetForm?: boolean;
 		multiple?: boolean;
@@ -63,7 +64,7 @@
 		optionsSelf?: any;
 		optionsSelfSelect?: boolean;
 		allowUserOptions?: boolean | 'append';
-		onChange: (value: any) => void;
+		onChange?: (value: any) => void;
 		cacheLock?: CacheLock;
 		cachedValue?: any[] | undefined;
 		mount?: (value: any) => void;
@@ -76,6 +77,7 @@
 		field,
 		valuePath = field,
 		helpText = undefined,
+		placeholder = null,
 		form,
 		resetForm = false,
 		multiple = false,
@@ -144,6 +146,7 @@
 		maxSelect: multiple ? undefined : 1,
 		liSelectedClass: multiple ? '!chip !preset-filled' : '!bg-transparent',
 		inputClass: 'focus:ring-0! focus:outline-hidden!',
+		placeholder,
 		outerDivClass: '!input !bg-surface-100 !px-2 !flex',
 		closeDropdownOnSelect: !multiple
 	};

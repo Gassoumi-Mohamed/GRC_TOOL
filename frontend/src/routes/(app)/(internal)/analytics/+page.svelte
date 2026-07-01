@@ -75,6 +75,10 @@
 	let group = $derived(page.url.searchParams.get('tab') || 'summary');
 
 	function handleTabChange(tabValue: string): void {
+		if (tabValue === 'compliance') {
+			goto('/recap');
+			return;
+		}
 		page.url.searchParams.set('tab', tabValue);
 		goto(page.url);
 	}
@@ -481,7 +485,7 @@
 									<DonutChart
 										s_label={m.inherentRisk()}
 										name="inherent_risk_level"
-										values={data.risks_count_per_level.inherent}
+										values={data.risks_count_per_level.inherent ?? []}
 										colors={data.risks_count_per_level.inherent?.map((object) => object.color)}
 									/>
 								</div>
@@ -517,12 +521,7 @@
 						</div>
 					</section>
 				</Tabs.Panel>
-				<Tabs.Panel value="compliance">
-					<span class="text-xl font-extrabold"
-						><a href="/recap" class="hover:text-purple-500">{m.sectionMoved()}</a></span
-					>
-					<div class="flex flex-col space-y-2"></div>
-				</Tabs.Panel>
+				<Tabs.Panel value="compliance"></Tabs.Panel>
 			</div>
 		{/key}
 	{/snippet}

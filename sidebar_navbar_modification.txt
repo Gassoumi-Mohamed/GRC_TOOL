@@ -1,0 +1,77 @@
+Fichier concerné :
+frontend/src/lib/components/SideBar/SideBarNavigation.svelte
+
+Partie modifiée : logique d'ouverture / fermeture des catégories du menu latéral.
+
+====================
+ANCIEN CODE
+====================
+
+function lastAccordionItemOpened(value: string) {
+	lastAccordionItem.set(value);
+}
+
+function handleNavClick(item: any) {
+	lastAccordionItemOpened(item.name);
+	setTimeout(() => {
+		$driverInstance?.moveNext();
+	}, 0);
+}
+
+<Accordion
+	spaceY="space-y-4"
+	regionPanel="space-y-2"
+	caretClosed="-rotate-90"
+	caretOpen=""
+	value={$lastAccordionItem}
+	onValueChange={(e) => ($lastAccordionItem = e.value)}
+>
+
+<Accordion.Item
+	id={item.name.toLowerCase().replace(' ', '-')}
+	onClick={() => handleNavClick(item)}
+	value={item.name}
+>
+
+
+====================
+NOUVEAU CODE
+====================
+
+function handleNavClick() {
+	setTimeout(() => {
+		$driverInstance?.moveNext();
+	}, 0);
+}
+
+<Accordion
+	spaceY="space-y-4"
+	regionPanel="space-y-2"
+	caretClosed="-rotate-90"
+	caretOpen=""
+	collapsible={true}
+	value={$lastAccordionItem}
+	onValueChange={(e) => ($lastAccordionItem = e.value)}
+>
+
+<Accordion.Item
+	id={item.name.toLowerCase().replace(' ', '-')}
+	onClick={handleNavClick}
+	value={item.name}
+>
+
+
+====================
+EXPLICATION COURTE
+====================
+
+Avant :
+Le clic appelait handleNavClick(item), puis forçait toujours :
+lastAccordionItem.set(item.name)
+
+Résultat :
+Quand on cliquait une deuxième fois sur la même catégorie, elle était rouverte automatiquement.
+
+Après :
+On laisse le composant Accordion gérer lui-même l'ouverture et la fermeture.
+collapsible={true} permet de fermer une catégorie déjà ouverte.

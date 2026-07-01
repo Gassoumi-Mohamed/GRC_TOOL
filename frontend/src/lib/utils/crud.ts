@@ -12,7 +12,7 @@ type GetOptionsParams = {
 	suggestions?: any[];
 	label?: string;
 	value?: string;
-	extra_fields: string[];
+	extra_fields: (string | string[])[];
 	self?: Record<string, any>;
 	selfSelect?: boolean;
 };
@@ -43,7 +43,7 @@ export const getOptions = ({
 	self?: Record<string, any>;
 	selfSelect?: boolean;
 }[] => {
-	const append = (x, y) => (!y ? x : !x || x == '' ? y : x + ' - ' + y);
+	const append = (x: any, y: any) => (!y ? x : !x || x == '' ? y : x + ' - ' + y);
 	const options = objects
 		.map((object) => {
 			const my_label =

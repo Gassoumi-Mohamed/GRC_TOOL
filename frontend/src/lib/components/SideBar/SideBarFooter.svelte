@@ -13,7 +13,11 @@
 
 	let value = $state(getLocale());
 	async function handleLocaleChange(event: Event) {
-		value = event?.target?.value;
+		// Ancienne version : value = event?.target?.value;
+		const select = event.currentTarget as HTMLSelectElement;
+		// Ancienne version corrigée partiellement : value = select.value;
+		const selectedLocale = select.value as (typeof locales)[number];
+		value = selectedLocale;
 		await fetch('/fe-api/user-preferences', {
 			method: 'PATCH',
 			body: JSON.stringify({
@@ -72,17 +76,21 @@
 				zIndex="1000"
 			>
 				{#snippet trigger()}
-					<button class="btn bg-initial" data-testid="sidebar-more-btn" id="sidebar-more-btn">
+					<!-- Ancienne version : bouton sans libellé accessible. -->
+					<button
+						class="btn bg-initial"
+						aria-label={m.more()}
+						data-testid="sidebar-more-btn"
+						id="sidebar-more-btn"
+					>
 						<i class="fa-solid fa-ellipsis-vertical"></i>
 					</button>
 				{/snippet}
 				{#snippet content()}
 					<div data-testid="sidebar-more-panel">
+						<!-- Ancienne version : onclick forçait la navigation avec e.target.href. -->
 						<a
 							href="/my-profile"
-							onclick={(e) => {
-								window.location.href = e.target.href;
-							}}
 							class="unstyled cursor-pointer flex items-center gap-2 w-full px-4 py-2.5 text-left text-sm hover:bg-gray-100 disabled:text-gray-500 text-gray-800"
 							data-testid="profile-button"
 							><i class="fa-solid fa-address-card mr-2"></i>{m.myProfile()}</a
@@ -135,8 +143,11 @@
 				{/snippet}
 			</Popover>
 		{:else}
+			<!-- Ancienne version : bouton sans aria-label et sans attribut disabled. -->
 			<button
 				class="btn bg-initial"
+				aria-label={m.more()}
+				disabled
 				data-testid="sidebar-more-btn-disabled"
 				id="sidebar-more-btn-disabled"><i class="fa-solid fa-ellipsis-vertical"></i></button
 			>

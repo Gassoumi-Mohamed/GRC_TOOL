@@ -6599,7 +6599,7 @@ class TaskTemplateViewSet(BaseModelViewSet):
         if start is None:
             start = timezone.now().date()
         if end is None:
-            end = timezone.now().date() + relativedelta.relativedelta(months=1)
+            end = timezone.now().date() + rd.relativedelta(months=1)
         return Response(
             self.task_calendar(
                 task_templates=TaskTemplate.objects.filter(enabled=True),

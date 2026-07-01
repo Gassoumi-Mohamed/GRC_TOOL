@@ -8,14 +8,15 @@
 	import { onMount } from 'svelte';
 	import type { SuperValidated } from 'sveltekit-superforms';
 	import { zod } from 'sveltekit-superforms/adapters';
+	import type { z } from 'zod';
 
 	interface Props {
-		composerForm: SuperValidated<Record<string, any>>;
+		composerForm: SuperValidated<z.infer<typeof composerSchema>>;
 	}
 
 	let { composerForm }: Props = $props();
 
-	let options: { label: string; value: string }[] = $state();
+	let options: { label: string; value: string }[] | undefined = $state();
 
 	onMount(async () => {
 		const riskAssessments = await fetch('/risk-assessments')
@@ -43,13 +44,13 @@
 				<AutocompleteSelect
 					multiple={true}
 					{form}
-					field="risk_assessment"
+					field="risk_assessments"
 					placeholder={m.selectTargets()}
 					{options}
 				/>
-				{#if data.risk_assessment && data.risk_assessment.length > 0}
+				{#if data.risk_assessments && data.risk_assessments.length > 0}
 					<Anchor
-						href={`/analytics/composer/?risk_assessment=${data.risk_assessment}`}
+						href={`/analytics/composer/?risk_assessment=${data.risk_assessments}`}
 						label={m.composer()}
 						class="btn preset-filled-primary-500">{m.processButton()}</Anchor
 					>
