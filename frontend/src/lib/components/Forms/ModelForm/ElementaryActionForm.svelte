@@ -1,5 +1,6 @@
 <script lang="ts">
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
+	import FolderTreeSelect from '../FolderTreeSelect.svelte';
 	import TextField from '$lib/components/Forms/TextField.svelte';
 	import Select from '$lib/components/Forms/Select.svelte';
 	import type { SuperValidated } from 'sveltekit-superforms';
@@ -23,15 +24,12 @@
 	}: Props = $props();
 </script>
 
-<AutocompleteSelect
+<FolderTreeSelect
 	{form}
-	optionsEndpoint="folders?content_type=DO&content_type=GL"
 	field="folder"
-	pathField="path"
 	cacheLock={cacheLocks['folder']}
 	bind:cachedValue={formDataCache['folder']}
 	label={m.domain()}
-	hidden={initialData.folder}
 />
 <Select
 	{form}
@@ -42,17 +40,11 @@
 	cacheLock={cacheLocks['attack_stage']}
 	bind:cachedValue={formDataCache['attack_stage']}
 />
-<TextField
-	{form}
-	field="ref_id"
-	label={m.refId()}
-	cacheLock={cacheLocks['ref_id']}
-	bind:cachedValue={formDataCache['ref_id']}
-/>
 <AutocompleteSelect
 	{form}
 	optionsEndpoint="threats"
 	field="threat"
+	optionsLabelField="auto"
 	cacheLock={cacheLocks['threat']}
 	bind:cachedValue={formDataCache['threat']}
 	label={m.threat()}

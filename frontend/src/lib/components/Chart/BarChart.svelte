@@ -27,7 +27,11 @@
 
 	onMount(async () => {
 		const echarts = await import('echarts');
-		let bar_ch = echarts.init(document.getElementById(chart_id), null, { renderer: 'svg' });
+		let bar_ch = echarts.init(
+			document.getElementById(chart_id),
+			document.documentElement.classList.contains('dark') ? 'dark' : null,
+			{ renderer: 'svg' }
+		);
 
 		const category = {
 			type: 'category',
@@ -66,18 +70,25 @@
 				}
 				// show: false
 			},
-			grid: { left: 0, top: 40, right: 0, bottom: 10, containLabel: true },
+			grid: { left: 10, top: 40, right: 10, bottom: 10, containLabel: true },
 			xAxis: horizontal ? value : category,
 			yAxis: horizontal ? category : value,
 			series: [
 				{
 					data: values,
-					type: 'bar'
+					type: 'bar',
+					itemStyle: {
+						color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+							{ offset: 0, color: '#4f46e5' },
+							{ offset: 1, color: '#7c3aed' }
+						])
+					}
 				}
 			]
 		};
 
 		// use configuration item and data specified to show chart
+		option.backgroundColor = 'transparent';
 		bar_ch.setOption(option);
 
 		window.addEventListener('resize', function () {

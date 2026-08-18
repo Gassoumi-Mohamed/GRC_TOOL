@@ -10,6 +10,7 @@ from structlog import get_logger
 
 from .models import SSOSettings
 from iam.models import User
+from .oidc.views import oidc_redirect
 from .serializers import SSOSettingsWriteSerializer
 
 logger = get_logger(__name__)
@@ -30,14 +31,24 @@ class RedirectToProviderView(APIView):
         next_url = form.cleaned_data["callback_url"]
         process = form.cleaned_data["process"]
         try:
+            # OIDC uses our custom redirect to send a long, standard-compliant
+            # state + nonce. Other providers (SAML, ...) use allauth's default.
+            if provider.id == "openid_connect":
+                return oidc_redirect(
+                    request,
+                    provider,
+                    process=process,
+                    next_url=next_url,
+                    headless=True,
+                )
             return provider.redirect(
                 request,
                 process,
                 next_url=next_url,
                 headless=True,
             )
-        except:
-            logger.error("Cannot perform redirection, Check your IdP URLs")
+        except Exception as e:
+            logger.error("SSO redirection failed", provider=provider.id, exc_info=e)
             return render_authentication_error(request, provider, error="failedSSO")
 
 

@@ -7,16 +7,15 @@
 	import { m } from '$paraglide/messages';
 	import { onMount } from 'svelte';
 	import type { SuperValidated } from 'sveltekit-superforms';
-	import { zod } from 'sveltekit-superforms/adapters';
-	import type { z } from 'zod';
+	import { zod4 as zod } from 'sveltekit-superforms/adapters';
 
 	interface Props {
-		composerForm: SuperValidated<z.infer<typeof composerSchema>>;
+		composerForm: SuperValidated<Record<string, any>>;
 	}
 
 	let { composerForm }: Props = $props();
 
-	let options: { label: string; value: string }[] | undefined = $state();
+	let options: { label: string; value: string }[] = $state();
 
 	onMount(async () => {
 		const riskAssessments = await fetch('/risk-assessments')
@@ -44,13 +43,13 @@
 				<AutocompleteSelect
 					multiple={true}
 					{form}
-					field="risk_assessments"
+					field="risk_assessment"
 					placeholder={m.selectTargets()}
 					{options}
 				/>
-				{#if data.risk_assessments && data.risk_assessments.length > 0}
+				{#if data.risk_assessment && data.risk_assessment.length > 0}
 					<Anchor
-						href={`/analytics/composer/?risk_assessment=${data.risk_assessments}`}
+						href={`/analytics/composer/?risk_assessment=${data.risk_assessment}`}
 						label={m.composer()}
 						class="btn preset-filled-primary-500">{m.processButton()}</Anchor
 					>

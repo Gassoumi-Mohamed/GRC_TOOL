@@ -1,23 +1,32 @@
 <script lang="ts">
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
+	import DomainPerimeterSelect from '../DomainPerimeterSelect.svelte';
 	import TextField from '$lib/components/Forms/TextField.svelte';
 	import TextArea from '$lib/components/Forms/TextArea.svelte';
 	import MarkdownField from '$lib/components/Forms/MarkdownField.svelte';
 	import Select from '../Select.svelte';
-	import type { SuperValidated } from 'sveltekit-superforms';
+	import type { SuperForm } from 'sveltekit-superforms';
 	import type { ModelInfo, CacheLock } from '$lib/utils/types';
 	import { m } from '$paraglide/messages';
 	import Dropdown from '$lib/components/Dropdown/Dropdown.svelte';
 	import Checkbox from '../Checkbox.svelte';
+	import { get } from 'svelte/store';
+
+	type SubmitGuard = () => Promise<boolean>;
+	type SelectOption = { label: unknown; value: unknown };
+	type RiskMatrixRecord = { id: string; json_definition?: string };
+	type RiskMatrixResponse = RiskMatrixRecord | { results: RiskMatrixRecord[] };
+	type RiskToleranceLevel = { id?: string | number; name: string };
 
 	interface Props {
-		form: SuperValidated<any>;
+		form: SuperForm<any>;
 		model: ModelInfo;
 		duplicate?: boolean;
 		cacheLocks?: Record<string, CacheLock>;
 		formDataCache?: Record<string, any>;
 		initialData?: Record<string, any>;
 		object?: Record<string, any>; // export let context: string = 'default';
+		registerSubmitGuard?: (guard?: SubmitGuard) => void;
 	}
 
 	let {
@@ -27,12 +36,13 @@
 		cacheLocks = {},
 		formDataCache = $bindable({}),
 		initialData = {},
-		object = {}
+		object = {},
+		registerSubmitGuard = () => {}
 	}: Props = $props();
 
-	let riskToleranceChoices = $state<{ label: string; value: string }[]>([]);
+	let riskToleranceChoices = $state<{ label: string; value: string | number }[]>([]);
 
-	let isLocked = $derived(form.data?.is_locked || object?.is_locked || false);
+	let isLocked = $derived(Boolean(get(form.form).is_locked || object?.is_locked));
 
 	async function handleRiskMatrixChange(id: string) {
 		riskToleranceChoices = [];
@@ -41,20 +51,19 @@
 			try {
 				const response = await fetch(`/risk-matrices/${id}`);
 				if (response.ok) {
-					const data = await response.json();
-
-					const riskMatrix =
-						data.results && data.results.length > 0
-							? data.results.find((item) => item.id === id)
-							: null;
+					const data = (await response.json()) as RiskMatrixResponse;
+					const riskMatrix = 'results' in data ? data.results.find((item) => item.id === id) : data;
 
 					if (riskMatrix && riskMatrix.json_definition) {
 						const jsonDefinition = JSON.parse(riskMatrix.json_definition);
-						const riskLevels = jsonDefinition.risk || [];
-						riskToleranceChoices = riskLevels.map((level, index) => ({
-							label: level.name,
-							value: level.id ?? index
-						}));
+						const riskLevels = (jsonDefinition.risk || []) as RiskToleranceLevel[];
+						riskToleranceChoices = [
+							{ label: '--', value: -1 },
+							...riskLevels.map((level, index) => ({
+								label: level.name,
+								value: level.id ?? index
+							}))
+						];
 					}
 				}
 			} catch (error) {
@@ -63,24 +72,23 @@
 			}
 		}
 	}
+
+	function getSelectOptions(field: string): SelectOption[] {
+		const modelWithOptions = model as ModelInfo & {
+			selectOptions?: Record<string, SelectOption[]>;
+		};
+		return modelWithOptions.selectOptions?.[field] ?? [];
+	}
 </script>
 
-<TextField
+<DomainPerimeterSelect
 	{form}
-	field="ref_id"
-	label={m.refId()}
-	cacheLock={cacheLocks['ref_id']}
-	bind:cachedValue={formDataCache['ref_id']}
-/>
-<AutocompleteSelect
-	{form}
-	optionsEndpoint="perimeters"
-	optionsExtraFields={[['folder', 'str']]}
-	field="perimeter"
-	cacheLock={cacheLocks['perimeter']}
-	bind:cachedValue={formDataCache['perimeter']}
-	label={m.perimeter()}
-	hidden={initialData.perimeter}
+	{cacheLocks}
+	bind:formDataCache
+	{initialData}
+	{object}
+	nullable
+	{registerSubmitGuard}
 />
 <TextField
 	{form}
@@ -92,7 +100,7 @@
 {#if !duplicate}
 	<Select
 		{form}
-		options={model.selectOptions['status']}
+		options={getSelectOptions('status')}
 		translateOptions={false}
 		field="status"
 		hide
@@ -102,16 +110,14 @@
 	/>
 	<AutocompleteSelect
 		{form}
-		disabled={object.id || isLocked}
 		translateOptions={false}
-		disableDoubleDash
-		optionsEndpoint="risk-matrices"
+		enableDoubleDash={false}
+		optionsEndpoint="risk-matrices?is_enabled=true"
 		field="risk_matrix"
 		cacheLock={cacheLocks['risk_matrix']}
 		bind:cachedValue={formDataCache['risk_matrix']}
 		label={m.riskMatrix()}
-		helpText={m.riskAssessmentMatrixHelpText()}
-		hidden={initialData.risk_matrix}
+		helpText={object?.id ? m.riskAssessmentMatrixHelpText() : ''}
 		onChange={async (e) => await handleRiskMatrixChange(e)}
 		mount={async (e) => await handleRiskMatrixChange(e)}
 	/>
@@ -119,6 +125,7 @@
 		<Select
 			{form}
 			translateOptions={false}
+			disableDoubleDash
 			options={riskToleranceChoices}
 			field="risk_tolerance"
 			cacheLock={cacheLocks['risk_tolerance']}
@@ -130,8 +137,12 @@
 	<AutocompleteSelect
 		{form}
 		multiple
-		optionsEndpoint="users?is_third_party=false"
-		optionsLabelField="email"
+		optionsEndpoint="actors"
+		optionsLabelField="str"
+		optionsInfoFields={{
+			fields: [{ field: 'type', translate: true }],
+			position: 'prefix'
+		}}
 		field="authors"
 		cacheLock={cacheLocks['authors']}
 		bind:cachedValue={formDataCache['authors']}
@@ -141,8 +152,12 @@
 		<AutocompleteSelect
 			{form}
 			multiple
-			optionsEndpoint="users?is_third_party=false"
-			optionsLabelField="email"
+			optionsEndpoint="actors"
+			optionsLabelField="str"
+			optionsInfoFields={{
+				fields: [{ field: 'type', translate: true }],
+				position: 'prefix'
+			}}
 			field="reviewers"
 			cacheLock={cacheLocks['reviewers']}
 			bind:cachedValue={formDataCache['reviewers']}
@@ -180,6 +195,14 @@
 			helpText={m.isLockedHelpText()}
 			cacheLock={cacheLocks['is_locked']}
 			bind:cachedValue={formDataCache['is_locked']}
+		/>
+		<Checkbox
+			{form}
+			field="auto_sync"
+			label={m.autoSync()}
+			helpText={m.autoSyncHelpText()}
+			cacheLock={cacheLocks['auto_sync']}
+			bind:cachedValue={formDataCache['auto_sync']}
 		/>
 	</Dropdown>
 	{#if initialData.ebios_rm_study}

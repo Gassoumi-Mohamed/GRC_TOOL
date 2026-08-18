@@ -4,6 +4,8 @@ import type { RiskScenarioSchema } from './schemas';
 
 export interface User {
 	id: string;
+	actor_id: string;
+	all_actor_ids: string[];
 	email: string;
 	first_name: string;
 	last_name: string;
@@ -14,7 +16,12 @@ export interface User {
 	roles: Record<string, any>[];
 	permissions: Record<string, any>[];
 	is_third_party: boolean;
+	is_auditee: boolean;
 	is_admin: boolean;
+	is_local: boolean;
+	is_sso: boolean;
+	is_superuser: boolean;
+	has_mfa_enabled: boolean;
 	accessible_domains: string[];
 	domain_permissions: Record<string, string[]>;
 	root_folder_id: string;
@@ -43,14 +50,18 @@ export const URL_MODEL = [
 	'applied-controls',
 	'policies',
 	'risk-acceptances',
+	'validation-flows',
 	'reference-controls',
 	'assets',
+	'actors',
+	'teams',
 	'users',
 	'user-groups',
 	'roles',
 	'role-assignments',
 	'compliance-assessments',
 	'evidences',
+	'evidence-revisions',
 	'frameworks',
 	'requirements',
 	'requirement-assessments',
@@ -64,9 +75,14 @@ export const URL_MODEL = [
 	'entities',
 	'entity-assessments',
 	'solutions',
+	'contracts',
+	'custom-fields',
 	'representatives',
 	'vulnerabilities',
+	'security-advisories',
+	'cwes',
 	'filtering-labels',
+	'library-filtering-labels',
 	// 'ebios-rm',
 	'feared-events',
 	'ro-to',
@@ -84,6 +100,8 @@ export const URL_MODEL = [
 	'findings-assessments',
 	// privacy,
 	'processings',
+	'right-requests',
+	'data-breaches',
 	'purposes',
 	'personal-data',
 	'data-subjects',
@@ -100,7 +118,9 @@ export const URL_MODEL = [
 	'business-impact-analysis',
 	'escalation-thresholds',
 	'asset-assessments',
+	'dora-incident-reports',
 	'asset-class',
+	'asset-capabilities',
 	// campaigns,
 	'campaigns',
 	// iso,
@@ -114,10 +134,37 @@ export const URL_MODEL = [
 	'terminologies',
 	// roles,
 	'roles',
-	'permissions'
+	'permissions',
+	// pmbok
+	'generic-collections',
+	'accreditations',
+	'projects',
+	'responsibility-roles',
+	'responsibility-matrices',
+	'responsibility-matrix-activities',
+	'responsibility-matrix-actors',
+	'responsibility-assignments',
+	// metrology
+	'metric-definitions',
+	'metric-instances',
+	'custom-metric-samples',
+	'dashboards',
+	'dashboard-widgets',
+	'dashboard-text-widgets',
+	'dashboard-builtin-widgets',
+	// policy documents
+	'managed-documents',
+	'document-revisions',
+	// presets/journeys
+	'presets',
+	'journeys'
 ] as const;
 
-export const THIRD_PARTY_URL_MODEL = ['compliance-assessments', 'evidences'] as const;
+export const THIRD_PARTY_URL_MODEL = [
+	'compliance-assessments',
+	'evidences',
+	'evidence-revisions'
+] as const;
 
 export type urlModel = (typeof URL_MODEL)[number];
 

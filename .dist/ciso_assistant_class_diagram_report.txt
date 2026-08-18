@@ -1,0 +1,495 @@
+# CISO Assistant - Diagramme de classes
+
+Classes détectées: 128
+Associations détectées: 326
+
+## Classes
+
+### cal
+- Event (backend\cal\models.py)
+
+### chat
+- AgentAction (backend\chat\models.py)
+- AgentRun (backend\chat\models.py)
+- ChatMessage (backend\chat\models.py)
+- ChatSession (backend\chat\models.py)
+- IndexedDocument (backend\chat\models.py)
+- QuestionnaireQuestion (backend\chat\models.py)
+- QuestionnaireRun (backend\chat\models.py)
+
+### core
+- Actor (backend\core\models.py)
+- Answer (backend\core\models.py)
+- AppliedControl (backend\core\models.py)
+- Assessment (backend\core\models.py)
+- Asset (backend\core\models.py)
+- AssetCapability (backend\core\models.py)
+- AssetClass (backend\core\models.py)
+- Campaign (backend\core\models.py)
+- Comment (backend\core\models.py)
+- ComplianceAssessment (backend\core\models.py)
+- CustomEmailTemplate (backend\core\models.py)
+- CustomWordTemplate (backend\core\models.py)
+- Evidence (backend\core\models.py)
+- EvidenceRevision (backend\core\models.py)
+- FilteringLabel (backend\core\models.py)
+- FilteringLabelMixin (backend\core\models.py)
+- Finding (backend\core\models.py)
+- FindingsAssessment (backend\core\models.py)
+- FlowEvent (backend\core\models.py)
+- Framework (backend\core\models.py)
+- HistoricalMetric (backend\core\models.py)
+- I18nObjectMixin (backend\core\models.py)
+- Incident (backend\core\models.py)
+- LibraryFilteringLabel (backend\core\models.py)
+- LibraryMixin (backend\core\models.py)
+- LoadedLibrary (backend\core\models.py)
+- OrganisationIssue (backend\core\models.py)
+- OrganisationObjective (backend\core\models.py)
+- Perimeter (backend\core\models.py)
+- Policy (backend\core\models.py)
+- Preset (backend\core\models.py)
+- PresetJourney (backend\core\models.py)
+- PresetJourneyStep (backend\core\models.py)
+- Question (backend\core\models.py)
+- QuestionChoice (backend\core\models.py)
+- ReferenceControl (backend\core\models.py)
+- ReferentialObjectMixin (backend\core\models.py)
+- RequirementAssessment (backend\core\models.py)
+- RequirementAssignment (backend\core\models.py)
+- RequirementAssignmentEvent (backend\core\models.py)
+- RequirementMapping (backend\core\models.py)
+- RequirementMappingSet (backend\core\models.py)
+- RequirementNode (backend\core\models.py)
+- RequirementNodeAttachment (backend\core\models.py)
+- RiskAcceptance (backend\core\models.py)
+- RiskAssessment (backend\core\models.py)
+- RiskMatrix (backend\core\models.py)
+- RiskScenario (backend\core\models.py)
+- SecurityException (backend\core\models.py)
+- StoredLibrary (backend\core\models.py)
+- TaskNode (backend\core\models.py)
+- TaskTemplate (backend\core\models.py)
+- Team (backend\core\models.py)
+- Terminology (backend\core\models.py)
+- Threat (backend\core\models.py)
+- TimelineEntry (backend\core\models.py)
+- ValidationFlow (backend\core\models.py)
+- Vulnerability (backend\core\models.py)
+
+### crq
+- QuantitativeRiskHypothesis (backend\crq\models.py)
+- QuantitativeRiskScenario (backend\crq\models.py)
+- QuantitativeRiskStudy (backend\crq\models.py)
+
+### doc_management
+- DocumentAttachment (backend\doc_management\models.py)
+- DocumentEdit (backend\doc_management\models.py)
+- DocumentRevision (backend\doc_management\models.py)
+- ManagedDocument (backend\doc_management\models.py)
+
+### ebios_rm
+- AttackPath (backend\ebios_rm\models.py)
+- EbiosRMStudy (backend\ebios_rm\models.py)
+- ElementaryAction (backend\ebios_rm\models.py)
+- FearedEvent (backend\ebios_rm\models.py)
+- KillChain (backend\ebios_rm\models.py)
+- OperatingMode (backend\ebios_rm\models.py)
+- OperationalScenario (backend\ebios_rm\models.py)
+- RoTo (backend\ebios_rm\models.py)
+- Stakeholder (backend\ebios_rm\models.py)
+- StrategicScenario (backend\ebios_rm\models.py)
+
+### global_settings
+- GlobalSettings (backend\global_settings\models.py)
+
+### iam
+- Folder (backend\iam\models.py)
+- FolderMixin (backend\iam\models.py)
+- PersonalAccessToken (backend\iam\models.py)
+- Role (backend\iam\models.py)
+- RoleAssignment (backend\iam\models.py)
+- User (backend\iam\models.py)
+- UserGroup (backend\iam\models.py)
+
+### iam.sso
+- SSOSettings (backend\iam\sso\models.py)
+
+### integrations
+- IntegrationConfiguration (backend\integrations\models.py)
+- IntegrationProvider (backend\integrations\models.py)
+- SyncEvent (backend\integrations\models.py)
+- SyncMapping (backend\integrations\models.py)
+
+### pmbok
+- Accreditation (backend\pmbok\models.py)
+- GenericCollection (backend\pmbok\models.py)
+- Project (backend\pmbok\models.py)
+- ResponsibilityAssignment (backend\pmbok\models.py)
+- ResponsibilityMatrix (backend\pmbok\models.py)
+- ResponsibilityMatrixActivity (backend\pmbok\models.py)
+- ResponsibilityMatrixActor (backend\pmbok\models.py)
+- ResponsibilityRole (backend\pmbok\models.py)
+
+### privacy
+- DataBreach (backend\privacy\models.py)
+- DataContractor (backend\privacy\models.py)
+- DataRecipient (backend\privacy\models.py)
+- DataSubject (backend\privacy\models.py)
+- DataTransfer (backend\privacy\models.py)
+- PersonalData (backend\privacy\models.py)
+- Processing (backend\privacy\models.py)
+- ProcessingNature (backend\privacy\models.py)
+- Purpose (backend\privacy\models.py)
+- RightRequest (backend\privacy\models.py)
+
+### resilience
+- AssetAssessment (backend\resilience\models.py)
+- BusinessImpactAnalysis (backend\resilience\models.py)
+- DoraIncidentReport (backend\resilience\models.py)
+- EscalationThreshold (backend\resilience\models.py)
+
+### sec_intel
+- CWE (backend\sec_intel\models.py)
+- SecurityAdvisory (backend\sec_intel\models.py)
+
+### tprm
+- Contract (backend\tprm\models.py)
+- Entity (backend\tprm\models.py)
+- EntityAssessment (backend\tprm\models.py)
+- Representative (backend\tprm\models.py)
+- Solution (backend\tprm\models.py)
+- SolutionSubcontractor (backend\tprm\models.py)
+
+### webhooks
+- WebhookEndpoint (backend\webhooks\models.py)
+- WebhookEventType (backend\webhooks\models.py)
+
+## Associations
+
+- Accreditation.author --FK--> Actor
+- Accreditation.authority --FK--> Entity
+- Accreditation.category --FK--> Terminology
+- Accreditation.checklist --FK--> ComplianceAssessment
+- Accreditation.decision_evidence --M2M--> Evidence
+- Accreditation.linked_collection --FK--> GenericCollection
+- Accreditation.status --FK--> Terminology
+- Actor.entity --O2O--> Entity
+- Actor.team --O2O--> Team
+- Actor.user --O2O--> User
+- AgentAction.agent_run --FK--> AgentRun
+- AgentAction.approved_by --FK--> User
+- AgentAction.target_content_type --FK--> ContentType [cible externe/string]
+- AgentRun.chat_session --FK--> ChatSession
+- AgentRun.owner --FK--> User
+- AgentRun.target_content_type --FK--> ContentType [cible externe/string]
+- Answer.question --FK--> Question
+- Answer.requirement_assessment --FK--> RequirementAssessment
+- Answer.selected_choices --M2M--> QuestionChoice
+- AppliedControl.assets --M2M--> Asset
+- AppliedControl.evidences --M2M--> Evidence
+- AppliedControl.objectives --M2M--> OrganisationObjective
+- AppliedControl.owner --M2M--> Actor
+- AppliedControl.reference_control --FK--> ReferenceControl
+- AppliedControl.security_exceptions --M2M--> SecurityException
+- Assessment.authors --M2M--> Actor
+- Assessment.perimeter --FK--> Perimeter
+- Assessment.reviewers --M2M--> Actor
+- Asset.asset_class --FK--> AssetClass
+- Asset.overridden_children_capabilities --M2M--> AssetCapability
+- Asset.owner --M2M--> Actor
+- Asset.parent_assets --M2M--> Asset
+- Asset.security_exceptions --M2M--> SecurityException
+- AssetAssessment.asset --FK--> Asset
+- AssetAssessment.associated_controls --M2M--> AppliedControl
+- AssetAssessment.bia --FK--> BusinessImpactAnalysis
+- AssetAssessment.dependencies --M2M--> Asset
+- AssetAssessment.evidences --M2M--> Evidence
+- AssetClass.parent --FK--> AssetClass
+- AttackPath.ebios_rm_study --FK--> EbiosRMStudy
+- AttackPath.stakeholders --M2M--> Stakeholder
+- AttackPath.strategic_scenario --FK--> StrategicScenario
+- BusinessImpactAnalysis.risk_matrix --FK--> RiskMatrix
+- CWE.library --FK--> LoadedLibrary
+- Campaign.frameworks --M2M--> Framework
+- Campaign.perimeters --M2M--> Perimeter
+- ChatMessage.session --FK--> ChatSession
+- ChatSession.owner --FK--> User
+- Comment.applied_control --FK--> AppliedControl
+- Comment.author --FK--> User
+- Comment.finding --FK--> Finding
+- Comment.requirement_assessment --FK--> RequirementAssessment
+- Comment.risk_scenario --FK--> RiskScenario
+- ComplianceAssessment.assets --M2M--> Asset
+- ComplianceAssessment.campaign --FK--> Campaign
+- ComplianceAssessment.evidences --M2M--> Evidence
+- ComplianceAssessment.framework --FK--> Framework
+- Contract.beneficiary_entity --FK--> Entity
+- Contract.evidences --M2M--> Evidence
+- Contract.overarching_contract --FK--> Contract
+- Contract.owner --M2M--> Actor
+- Contract.provider_entity --FK--> Entity
+- Contract.solutions --M2M--> Solution
+- DataBreach.affected_personal_data --M2M--> PersonalData
+- DataBreach.affected_processings --M2M--> Processing
+- DataBreach.assigned_to --M2M--> Actor
+- DataBreach.authorities --M2M--> Entity
+- DataBreach.incident --FK--> Incident
+- DataBreach.remediation_measures --M2M--> AppliedControl
+- DataContractor.entity --FK--> Entity
+- DataContractor.processing --FK--> Processing
+- DataRecipient.processing --FK--> Processing
+- DataSubject.processing --FK--> Processing
+- DataTransfer.entity --FK--> Entity
+- DataTransfer.processing --FK--> Processing
+- DocumentAttachment.document --FK--> ManagedDocument
+- DocumentAttachment.uploaded_by --FK--> User
+- DocumentEdit.editor --FK--> User
+- DocumentEdit.revision --FK--> DocumentRevision
+- DocumentRevision.author --FK--> User
+- DocumentRevision.document --FK--> ManagedDocument
+- DocumentRevision.editing_user --FK--> User
+- DocumentRevision.reviewer --FK--> User
+- DoraIncidentReport.affected_entities --M2M--> Entity
+- DoraIncidentReport.incident --FK--> Incident
+- DoraIncidentReport.submitting_entity --FK--> Entity
+- DoraIncidentReport.ultimate_parent_entity --FK--> Entity
+- EbiosRMStudy.assets --M2M--> Asset
+- EbiosRMStudy.authors --M2M--> Actor
+- EbiosRMStudy.compliance_assessments --M2M--> ComplianceAssessment
+- EbiosRMStudy.reference_entity --FK--> Entity
+- EbiosRMStudy.reviewers --M2M--> Actor
+- EbiosRMStudy.risk_matrix --FK--> RiskMatrix
+- ElementaryAction.threat --FK--> Threat
+- Entity.owned_folders --M2M--> Folder
+- Entity.parent_entity --FK--> Entity
+- Entity.relationship --M2M--> Terminology
+- EntityAssessment.compliance_assessment --FK--> ComplianceAssessment
+- EntityAssessment.entity --FK--> Entity
+- EntityAssessment.evidence --FK--> Evidence
+- EntityAssessment.representatives --M2M--> User
+- EntityAssessment.solutions --M2M--> Solution
+- EscalationThreshold.asset_assessment --FK--> AssetAssessment
+- EscalationThreshold.qualifications --M2M--> Terminology
+- Evidence.owner --M2M--> Actor
+- EvidenceRevision.evidence --FK--> Evidence
+- EvidenceRevision.task_node --FK--> TaskNode
+- FearedEvent.assets --M2M--> Asset
+- FearedEvent.ebios_rm_study --FK--> EbiosRMStudy
+- FearedEvent.qualifications --M2M--> Terminology
+- FilteringLabelMixin.filtering_labels --M2M--> FilteringLabel
+- Finding.applied_controls --M2M--> AppliedControl
+- Finding.evidences --M2M--> Evidence
+- Finding.findings_assessment --FK--> FindingsAssessment
+- Finding.owner --M2M--> Actor
+- Finding.reference_controls --M2M--> ReferenceControl
+- Finding.threats --M2M--> Threat
+- Finding.vulnerabilities --M2M--> Vulnerability
+- FindingsAssessment.evidences --M2M--> Evidence
+- FlowEvent.event_actor --FK--> User
+- FlowEvent.validation_flow --FK--> ValidationFlow
+- Folder.filtering_labels --M2M--> FilteringLabel
+- Folder.parent_folder --FK--> Folder
+- FolderMixin.folder --FK--> Folder
+- Framework.library --FK--> LoadedLibrary
+- GenericCollection.compliance_assessments --M2M--> ComplianceAssessment
+- GenericCollection.crq_studies --M2M--> QuantitativeRiskStudy
+- GenericCollection.dependencies --M2M--> GenericCollection
+- GenericCollection.documents --M2M--> Evidence
+- GenericCollection.ebios_studies --M2M--> EbiosRMStudy
+- GenericCollection.entity_assessments --M2M--> EntityAssessment
+- GenericCollection.findings_assessments --M2M--> FindingsAssessment
+- GenericCollection.policies --M2M--> Policy
+- GenericCollection.risk_assessments --M2M--> RiskAssessment
+- GenericCollection.security_exceptions --M2M--> SecurityException
+- Incident.applied_controls --M2M--> AppliedControl
+- Incident.assets --M2M--> Asset
+- Incident.entities --M2M--> Entity
+- Incident.owners --M2M--> Actor
+- Incident.qualifications --M2M--> Terminology
+- Incident.task_templates --M2M--> TaskTemplate
+- Incident.threats --M2M--> Threat
+- IndexedDocument.source_content_type --FK--> ContentType [cible externe/string]
+- IntegrationConfiguration.provider --FK--> IntegrationProvider
+- KillChain.antecedents --M2M--> ElementaryAction
+- KillChain.elementary_action --FK--> ElementaryAction
+- KillChain.operating_mode --FK--> OperatingMode
+- LoadedLibrary.dependencies --M2M--> LoadedLibrary
+- ManagedDocument.current_revision --FK--> DocumentRevision
+- ManagedDocument.policy --FK--> Policy
+- OperatingMode.operational_scenario --FK--> OperationalScenario
+- OperationalScenario.attack_path --O2O--> AttackPath
+- OperationalScenario.ebios_rm_study --FK--> EbiosRMStudy
+- OperationalScenario.threats --M2M--> Threat
+- OrganisationIssue.assets --M2M--> Asset
+- OrganisationObjective.assets --M2M--> Asset
+- OrganisationObjective.assigned_to --M2M--> Actor
+- OrganisationObjective.issues --M2M--> OrganisationIssue
+- OrganisationObjective.metrics --M2M--> MetricInstance [cible externe/string]
+- OrganisationObjective.tasks --M2M--> TaskTemplate
+- Perimeter.default_assignee --M2M--> actor [cible externe/string]
+- PersonalAccessToken.auth_token --FK--> AuthToken [cible externe/string]
+- PersonalData.assets --M2M--> Asset
+- PersonalData.processing --FK--> Processing
+- PresetJourney.applied_by --FK--> User
+- PresetJourney.preset --FK--> Preset
+- PresetJourneyStep.completed_by --FK--> User
+- PresetJourneyStep.journey --FK--> PresetJourney
+- Processing.assigned_to --M2M--> Actor
+- Processing.associated_controls --M2M--> AppliedControl
+- Processing.author --FK--> Actor
+- Processing.evidences --M2M--> Evidence
+- Processing.nature --M2M--> ProcessingNature
+- Processing.perimeters --M2M--> Perimeter
+- Project.health --FK--> Terminology
+- Project.linked_collection --FK--> GenericCollection
+- Project.owner --FK--> Actor
+- Project.parent_project --FK--> Project
+- Project.sponsor --FK--> Actor
+- Project.status --FK--> Terminology
+- Purpose.processing --FK--> Processing
+- QuantitativeRiskHypothesis.added_applied_controls --M2M--> AppliedControl
+- QuantitativeRiskHypothesis.existing_applied_controls --M2M--> AppliedControl
+- QuantitativeRiskHypothesis.quantitative_risk_scenario --FK--> QuantitativeRiskScenario
+- QuantitativeRiskHypothesis.removed_applied_controls --M2M--> AppliedControl
+- QuantitativeRiskScenario.assets --M2M--> Asset
+- QuantitativeRiskScenario.owner --M2M--> Actor
+- QuantitativeRiskScenario.qualifications --M2M--> Terminology
+- QuantitativeRiskScenario.quantitative_risk_study --FK--> QuantitativeRiskStudy
+- QuantitativeRiskScenario.threats --M2M--> Threat
+- QuantitativeRiskScenario.vulnerabilities --M2M--> Vulnerability
+- QuantitativeRiskStudy.authors --M2M--> Actor
+- QuantitativeRiskStudy.reviewers --M2M--> Actor
+- Question.requirement_node --FK--> RequirementNode
+- QuestionChoice.question --FK--> Question
+- QuestionnaireQuestion.questionnaire_run --FK--> QuestionnaireRun
+- QuestionnaireRun.owner --FK--> User
+- ReferenceControl.library --FK--> LoadedLibrary
+- Representative.entity --FK--> Entity
+- Representative.user --FK--> User
+- RequirementAssessment.applied_controls --M2M--> AppliedControl
+- RequirementAssessment.compliance_assessment --FK--> ComplianceAssessment
+- RequirementAssessment.evidences --M2M--> Evidence
+- RequirementAssessment.requirement --FK--> RequirementNode
+- RequirementAssessment.security_exceptions --M2M--> SecurityException
+- RequirementAssignment.actor --M2M--> Actor
+- RequirementAssignment.compliance_assessment --FK--> ComplianceAssessment
+- RequirementAssignment.requirement_assessments --M2M--> RequirementAssessment
+- RequirementAssignmentEvent.assignment --FK--> RequirementAssignment
+- RequirementAssignmentEvent.event_actor --FK--> User
+- RequirementMapping.mapping_set --FK--> RequirementMappingSet
+- RequirementMapping.source_requirement --FK--> RequirementNode
+- RequirementMapping.target_requirement --FK--> RequirementNode
+- RequirementMappingSet.library --FK--> LoadedLibrary
+- RequirementMappingSet.source_framework --FK--> Framework
+- RequirementMappingSet.target_framework --FK--> Framework
+- RequirementNode.framework --FK--> Framework
+- RequirementNode.reference_controls --M2M--> ReferenceControl
+- RequirementNode.threats --M2M--> Threat
+- RequirementNodeAttachment.framework --FK--> Framework
+- RequirementNodeAttachment.requirement_node --FK--> RequirementNode
+- RequirementNodeAttachment.uploaded_by --FK--> User
+- ResponsibilityAssignment.activity --FK--> ResponsibilityMatrixActivity
+- ResponsibilityAssignment.actor --FK--> Actor
+- ResponsibilityAssignment.role --FK--> ResponsibilityRole
+- ResponsibilityMatrix.projects --M2M--> Project
+- ResponsibilityMatrix.roles --M2M--> ResponsibilityRole
+- ResponsibilityMatrixActivity.applied_controls --M2M--> AppliedControl
+- ResponsibilityMatrixActivity.assets --M2M--> Asset
+- ResponsibilityMatrixActivity.business_impact_analyses --M2M--> BusinessImpactAnalysis
+- ResponsibilityMatrixActivity.compliance_assessments --M2M--> ComplianceAssessment
+- ResponsibilityMatrixActivity.findings_assessments --M2M--> FindingsAssessment
+- ResponsibilityMatrixActivity.matrix --FK--> ResponsibilityMatrix
+- ResponsibilityMatrixActivity.risk_assessments --M2M--> RiskAssessment
+- ResponsibilityMatrixActivity.task_templates --M2M--> TaskTemplate
+- ResponsibilityMatrixActor.actor --FK--> Actor
+- ResponsibilityMatrixActor.matrix --FK--> ResponsibilityMatrix
+- RightRequest.owner --M2M--> Actor
+- RightRequest.processings --M2M--> Processing
+- RiskAcceptance.approver --FK--> User
+- RiskAcceptance.risk_scenarios --M2M--> RiskScenario
+- RiskAssessment.ebios_rm_study --FK--> EbiosRMStudy
+- RiskAssessment.risk_matrix --FK--> RiskMatrix
+- RiskMatrix.library --FK--> LoadedLibrary
+- RiskScenario.antecedent_scenarios --M2M--> RiskScenario
+- RiskScenario.applied_controls --M2M--> AppliedControl
+- RiskScenario.assets --M2M--> Asset
+- RiskScenario.existing_applied_controls --M2M--> AppliedControl
+- RiskScenario.incidents --M2M--> Incident
+- RiskScenario.operational_scenario --FK--> OperationalScenario
+- RiskScenario.owner --M2M--> Actor
+- RiskScenario.qualifications --M2M--> Terminology
+- RiskScenario.risk_assessment --FK--> RiskAssessment
+- RiskScenario.risk_origin --FK--> Terminology
+- RiskScenario.security_exceptions --M2M--> SecurityException
+- RiskScenario.threats --M2M--> Threat
+- RiskScenario.vulnerabilities --M2M--> Vulnerability
+- RoTo.ebios_rm_study --FK--> EbiosRMStudy
+- RoTo.feared_events --M2M--> FearedEvent
+- RoTo.risk_origin --FK--> Terminology
+- Role.permissions --M2M--> Permission [cible externe/string]
+- RoleAssignment.perimeter_folders --M2M--> Folder
+- RoleAssignment.role --FK--> Role
+- RoleAssignment.user --FK--> User
+- RoleAssignment.user_group --FK--> UserGroup
+- SecurityAdvisory.library --FK--> LoadedLibrary
+- SecurityException.approver --FK--> User
+- SecurityException.owners --M2M--> Actor
+- Solution.assets --M2M--> Asset
+- Solution.owner --M2M--> Actor
+- Solution.provider_entity --FK--> Entity
+- Solution.recipient_entity --FK--> Entity
+- SolutionSubcontractor.recipient --FK--> Entity
+- SolutionSubcontractor.solution --FK--> Solution
+- SolutionSubcontractor.subcontractor --FK--> Entity
+- Stakeholder.applied_controls --M2M--> AppliedControl
+- Stakeholder.category --FK--> Terminology
+- Stakeholder.ebios_rm_study --FK--> EbiosRMStudy
+- Stakeholder.entity --FK--> Entity
+- StoredLibrary.filtering_labels --M2M--> LibraryFilteringLabel
+- StrategicScenario.ebios_rm_study --FK--> EbiosRMStudy
+- StrategicScenario.focused_feared_event --FK--> FearedEvent
+- StrategicScenario.ro_to_couple --FK--> RoTo
+- SyncEvent.mapping --FK--> SyncMapping
+- SyncMapping.configuration --FK--> IntegrationConfiguration
+- SyncMapping.content_type --FK--> ContentType [cible externe/string]
+- TaskNode.evidences --M2M--> Evidence
+- TaskNode.task_template --FK--> TaskTemplate
+- TaskTemplate.applied_controls --M2M--> AppliedControl
+- TaskTemplate.assets --M2M--> Asset
+- TaskTemplate.assigned_to --M2M--> Actor
+- TaskTemplate.compliance_assessments --M2M--> ComplianceAssessment
+- TaskTemplate.evidences --M2M--> Evidence
+- TaskTemplate.findings_assessment --M2M--> FindingsAssessment
+- TaskTemplate.risk_assessments --M2M--> RiskAssessment
+- Team.deputies --M2M--> User
+- Team.leader --FK--> User
+- Team.members --M2M--> User
+- Threat.library --FK--> LoadedLibrary
+- TimelineEntry.author --FK--> Actor
+- TimelineEntry.evidences --M2M--> Evidence
+- TimelineEntry.incident --FK--> Incident
+- User.user_groups --M2M--> UserGroup
+- ValidationFlow.accreditations --M2M--> Accreditation
+- ValidationFlow.approver --FK--> User
+- ValidationFlow.business_impact_analysis --M2M--> BusinessImpactAnalysis
+- ValidationFlow.compliance_assessments --M2M--> ComplianceAssessment
+- ValidationFlow.contracts --M2M--> Contract
+- ValidationFlow.crq_studies --M2M--> QuantitativeRiskStudy
+- ValidationFlow.ebios_studies --M2M--> EbiosRMStudy
+- ValidationFlow.entity_assessments --M2M--> EntityAssessment
+- ValidationFlow.evidences --M2M--> Evidence
+- ValidationFlow.findings_assessments --M2M--> FindingsAssessment
+- ValidationFlow.policies --M2M--> Policy
+- ValidationFlow.processings --M2M--> Processing
+- ValidationFlow.requester --FK--> User
+- ValidationFlow.risk_assessments --M2M--> RiskAssessment
+- ValidationFlow.security_exceptions --M2M--> SecurityException
+- Vulnerability.applied_controls --M2M--> AppliedControl
+- Vulnerability.assets --M2M--> Asset
+- Vulnerability.cwes --M2M--> CWE
+- Vulnerability.security_advisories --M2M--> SecurityAdvisory
+- Vulnerability.security_exceptions --M2M--> SecurityException
+- WebhookEndpoint.event_types --M2M--> WebhookEventType
+- WebhookEndpoint.owner --FK--> Actor
+- WebhookEndpoint.target_folders --M2M--> Folder

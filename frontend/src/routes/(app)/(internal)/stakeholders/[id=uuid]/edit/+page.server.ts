@@ -8,9 +8,10 @@ import { redirect } from '@sveltejs/kit';
 import { setFlash } from 'sveltekit-flash-message/server';
 import { BASE_API_URL } from '$lib/utils/constants';
 import { getModelInfo } from '$lib/utils/crud';
+import { formatSelectFieldData } from '$lib/utils/load';
 import { modelSchema } from '$lib/utils/schemas';
 import { m } from '$paraglide/messages';
-import { zod } from 'sveltekit-superforms/adapters';
+import { zod4 as zod } from 'sveltekit-superforms/adapters';
 
 export const load: LayoutServerLoad = async (event) => {
 	const URLModel = 'stakeholders';
@@ -18,7 +19,7 @@ export const load: LayoutServerLoad = async (event) => {
 	const model = getModelInfo(URLModel);
 	const stakeholderEndpoint = `${BASE_API_URL}/ebios-rm/stakeholders/${event.params.id}/`;
 	const stakeholder = await event.fetch(stakeholderEndpoint).then((res) => res.json());
-	const object = await event.fetch(`${stakeholderEndpoint}object`).then((res) => res.json());
+	const object = await event.fetch(`${stakeholderEndpoint}object/`).then((res) => res.json());
 
 	const form = await superValidate(object, zod(schema), { errors: false });
 	const selectFields = model.selectFields;
@@ -53,12 +54,8 @@ export const load: LayoutServerLoad = async (event) => {
 			}${selectField.field}/`;
 			const response = await event.fetch(url);
 			if (response.ok) {
-				selectOptions[selectField.field] = await response.json().then((data) =>
-					Object.entries(data).map(([key, value]) => ({
-						label: value,
-						value: selectField.valueType === 'number' ? parseInt(key) : key
-					}))
-				);
+				const responseData = await response.json();
+				selectOptions[selectField.field] = formatSelectFieldData(responseData, selectField);
 			} else {
 				console.error(`Failed to fetch data for ${selectField.field}: ${response.statusText}`);
 			}
@@ -83,12 +80,8 @@ export const load: LayoutServerLoad = async (event) => {
 			const url = `${BASE_API_URL}/applied-controls/${selectField.field}/`;
 			const response = await event.fetch(url);
 			if (response.ok) {
-				measureSelectOptions[selectField.field] = await response.json().then((data) =>
-					Object.entries(data).map(([key, value]) => ({
-						label: value,
-						value: selectField.valueType === 'number' ? parseInt(key) : key
-					}))
-				);
+				const responseData = await response.json();
+				measureSelectOptions[selectField.field] = formatSelectFieldData(responseData, selectField);
 			} else {
 				console.error(`Failed to fetch data for ${selectField.field}: ${response.statusText}`);
 			}
@@ -144,7 +137,9 @@ export const actions: Actions = {
 		const measure = await res.json();
 
 		const stakeholderEndpoint = `${BASE_API_URL}/ebios-rm/stakeholders/${event.params.id}/`;
-		const stakeholder = await event.fetch(`${stakeholderEndpoint}object`).then((res) => res.json());
+		const stakeholder = await event
+			.fetch(`${stakeholderEndpoint}object/`)
+			.then((res) => res.json());
 
 		const measures = [...stakeholder.applied_controls, measure.id];
 

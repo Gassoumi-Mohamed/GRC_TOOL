@@ -65,6 +65,9 @@
 {#if shape.is_active}
 	<Checkbox {form} field="is_active" label={m.isActive()} helpText={m.isActiveHelpText()} />
 {/if}
+{#if shape.is_third_party}
+	<Checkbox {form} field="is_third_party" label={m.isThirdParty()} />
+{/if}
 
 {#if context !== 'create'}
 	<Checkbox
@@ -72,6 +75,17 @@
 		field="keep_local_login"
 		label={m.keepLocalLogin()}
 		helpText={m.keepLocalLoginHelpText()}
+	/>
+{/if}
+{#if shape.expiry_date && !page.data.object?.is_superuser}
+	<TextField
+		type="date"
+		{form}
+		field="expiry_date"
+		label={m.expiryDate()}
+		helpText={m.userExpiryHelpText()}
+		cacheLock={cacheLocks['expiry_date']}
+		bind:cachedValue={formDataCache['expiry_date']}
 	/>
 {/if}
 <TextArea
@@ -82,6 +96,6 @@
 	bind:cachedValue={formDataCache['observation']}
 />
 
-<span class="text-gray-500 pt-5">
+<span class="text-surface-600-400 pt-5">
 	⚠️ {m.createdUserWillHaveNoRights()}
 </span>

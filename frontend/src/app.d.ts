@@ -9,12 +9,17 @@ declare global {
 	namespace App {
 		// interface Error {}
 		interface Locals {
-			user: User;
-			featureFlags: FeatureFlags;
-			globalSettings: GlobalSettings;
+			user?: User;
+			featureflags?: FeatureFlags;
+			settings?: GlobalSettings;
 		}
 		interface PageData {
-			flash?: { type: 'success' | 'error' | 'warning' | 'info'; message: string };
+			flash?: {
+				type: 'success' | 'error' | 'warning' | 'info';
+				message: string;
+				timeout?: number;
+				autohide?: boolean;
+			};
 		}
 		// interface Platform {}
 	}

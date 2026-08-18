@@ -14,3 +14,4 @@ export const match = ((param) => {
 
 	return filterKeys.has(param.toLowerCase().replace(/-/g, '_'));
 }) satisfies ParamMatcher;
+	

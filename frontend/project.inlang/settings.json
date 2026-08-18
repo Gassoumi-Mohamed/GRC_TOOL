@@ -3,25 +3,7 @@
 	"baseLocale": "en",
 	"locales": [
 		"en",
-		"fr",
-		"ar",
-		"pt",
-		"es",
-		"de",
-		"nl",
-		"it",
-		"pl",
-		"ro",
-		"hi",
-		"ur",
-		"cs",
-		"sv",
-		"id",
-		"da",
-		"hu",
-		"uk",
-		"el",
-		"tr"
+		"fr"
 	],
 	"modules": [
 		"https://cdn.jsdelivr.net/npm/@inlang/plugin-message-format@4/dist/index.js",

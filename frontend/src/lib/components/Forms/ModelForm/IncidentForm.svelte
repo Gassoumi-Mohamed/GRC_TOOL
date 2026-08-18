@@ -1,9 +1,11 @@
 <script lang="ts">
 	import Select from '../Select.svelte';
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
+	import FolderTreeSelect from '../FolderTreeSelect.svelte';
 	import type { SuperValidated } from 'sveltekit-superforms';
 	import type { ModelInfo, CacheLock } from '$lib/utils/types';
 	import TextField from '$lib/components/Forms/TextField.svelte';
+	import MarkdownField from '$lib/components/Forms/MarkdownField.svelte';
 	import * as m from '$paraglide/messages.js';
 
 	import Dropdown from '$lib/components/Dropdown/Dropdown.svelte';
@@ -27,28 +29,34 @@
 		initialData = {}
 	}: Props = $props();
 	const disableDoubleDash = true;
-
-	let currentDateTime = new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60000)
-		.toISOString()
-		.slice(0, 19);
 </script>
 
-<TextField
-	{form}
-	field="ref_id"
-	label={m.refId()}
-	cacheLock={cacheLocks['ref_id']}
-	bind:cachedValue={formDataCache['ref_id']}
-/>
 <TextField
 	type="datetime-local"
 	step="1"
 	{form}
 	field="reported_at"
 	label={m.reportedAt()}
-	value={currentDateTime}
 	cacheLock={cacheLocks['reported_at']}
 	bind:cachedValue={formDataCache['reported_at']}
+/>
+<TextField
+	type="datetime-local"
+	step="1"
+	{form}
+	field="occurred_at"
+	label={m.occurredAt()}
+	cacheLock={cacheLocks['occurred_at']}
+	bind:cachedValue={formDataCache['occurred_at']}
+/>
+<TextField
+	type="datetime-local"
+	step="1"
+	{form}
+	field="resolved_at"
+	label={m.resolvedAt()}
+	cacheLock={cacheLocks['resolved_at']}
+	bind:cachedValue={formDataCache['resolved_at']}
 />
 
 <Select
@@ -60,15 +68,12 @@
 	cacheLock={cacheLocks['detection']}
 	bind:cachedValue={formDataCache['detection']}
 />
-<AutocompleteSelect
+<FolderTreeSelect
 	{form}
-	optionsEndpoint="folders?content_type=DO&content_type=GL"
 	field="folder"
-	pathField="path"
 	cacheLock={cacheLocks['folder']}
 	bind:cachedValue={formDataCache['folder']}
 	label={m.domain()}
-	hidden={initialData.folder}
 />
 <Select
 	{form}
@@ -95,14 +100,6 @@
 	cacheLock={cacheLocks['severity']}
 	bind:cachedValue={formDataCache['severity']}
 />
-<AutocompleteSelect
-	multiple
-	{form}
-	optionsEndpoint="terminologies?field_path=qualifications&is_visible=true"
-	field="qualifications"
-	optionsLabelField="translated_name"
-	label={m.qualifications()}
-/>
 <TextField
 	{form}
 	field="link"
@@ -114,6 +111,35 @@
 <Dropdown open={false} style="hover:text-primary-700" icon="fa-solid fa-list" header={m.more()}>
 	<AutocompleteSelect
 		multiple
+		lazy
+		{form}
+		optionsEndpoint="applied-controls"
+		optionsLabelField="auto"
+		optionsExtraFields={[['folder', 'str']]}
+		field="applied_controls"
+		label={m.appliedControls()}
+	/>
+	<AutocompleteSelect
+		multiple
+		lazy
+		{form}
+		optionsEndpoint="task-templates"
+		optionsLabelField="auto"
+		optionsExtraFields={[['folder', 'str']]}
+		field="task_templates"
+		label={m.taskTemplates()}
+	/>
+	<AutocompleteSelect
+		multiple
+		{form}
+		optionsEndpoint="terminologies?field_path=qualifications&is_visible=true"
+		field="qualifications"
+		optionsLabelField="translated_name"
+		label={m.qualifications()}
+	/>
+	<AutocompleteSelect
+		multiple
+		lazy
 		{form}
 		optionsEndpoint="assets"
 		optionsLabelField="auto"
@@ -141,11 +167,48 @@
 	<AutocompleteSelect
 		{form}
 		multiple
-		optionsEndpoint="users?is_third_party=false"
-		optionsLabelField="email"
+		optionsEndpoint="actors"
+		optionsLabelField="str"
+		optionsInfoFields={{
+			fields: [{ field: 'type', translate: true }],
+			position: 'prefix'
+		}}
 		field="owners"
 		cacheLock={cacheLocks['owners']}
 		bind:cachedValue={formDataCache['owners']}
 		label={m.owners()}
 	/>
+	<AutocompleteSelect
+		{form}
+		multiple
+		optionsEndpoint="entities"
+		field="entities"
+		cacheLock={cacheLocks['entities']}
+		bind:cachedValue={formDataCache['entities']}
+		label={m.entities()}
+	/>
+	<AutocompleteSelect
+		multiple
+		{form}
+		createFromSelection={true}
+		optionsEndpoint="filtering-labels"
+		optionsLabelField="label"
+		field="filtering_labels"
+		helpText={m.labelsHelpText()}
+		label={m.labels()}
+		translateOptions={false}
+		allowUserOptions="append"
+	/>
+	<Select
+		{form}
+		options={[
+			{ label: m.yes(), value: true },
+			{ label: m.no(), value: false }
+		]}
+		field="is_bcp_activated"
+		label={m.isBcpActivated()}
+		cacheLock={cacheLocks['is_bcp_activated']}
+		bind:cachedValue={formDataCache['is_bcp_activated']}
+	/>
+	<MarkdownField {form} field="resolution" label={m.resolution()} />
 </Dropdown>

@@ -4,32 +4,40 @@
 	import { setContext, onDestroy } from 'svelte';
 
 	import SuperForm from '$lib/components/Forms/Form.svelte';
-	import TextArea from '$lib/components/Forms/TextArea.svelte';
 	import TextField from '$lib/components/Forms/TextField.svelte';
 	import MarkdownField from '$lib/components/Forms/MarkdownField.svelte';
+	import LoadingSpinner from '../utils/LoadingSpinner.svelte';
 
 	import RiskAssessmentForm from './ModelForm/RiskAssessmentForm.svelte';
 	import PerimeterForm from './ModelForm/PerimeterForm.svelte';
 	import ThreatForm from './ModelForm/ThreatForm.svelte';
+	import SecurityAdvisoryForm from './ModelForm/SecurityAdvisoryForm.svelte';
+	import CWEForm from './ModelForm/CWEForm.svelte';
 	import RiskScenarioForm from './ModelForm/RiskScenarioForm.svelte';
 	import AppliedControlsPoliciesForm from './ModelForm/AppliedControlPolicyForm.svelte';
 	import VulnerabilitiesForm from './ModelForm/VulnerabilitiesForm.svelte';
 	import RiskAcceptancesForm from './ModelForm/RiskAcceptanceForm.svelte';
+	import ValidationFlowForm from './ModelForm/ValidationFlowForm.svelte';
 	import ReferenceControlsForm from './ModelForm/ReferenceControlForm.svelte';
 	import EvidencesForm from './ModelForm/EvidenceForm.svelte';
 	import ComplianceAssessmentsForm from './ModelForm/ComplianceAssessmentForm.svelte';
 	import AssetsForm from './ModelForm/AssetForm.svelte';
+	import AssetClassForm from './ModelForm/AssetClassForm.svelte';
 	import RequirementAssessmentsForm from './ModelForm/RequirementAssessmentForm.svelte';
 	import EntitiesForm from './ModelForm/EntityForm.svelte';
 	import EntityAssessmentForm from './ModelForm/EntityAssessmentForm.svelte';
 	import SolutionsForm from './ModelForm/SolutionForm.svelte';
+	import ContractsForm from './ModelForm/ContractForm.svelte';
 	import RepresentativesForm from './ModelForm/RepresentativeForm.svelte';
 	import FrameworksForm from './ModelForm/FrameworkForm.svelte';
 	import UsersForm from './ModelForm/UserForm.svelte';
+	import TeamForm from './ModelForm/TeamForm.svelte';
 	import SsoSettingsForm from './ModelForm/SsoSettingForm.svelte';
 	import FolderForm from './ModelForm/FolderForm.svelte';
 	import GeneralSettingsForm from './ModelForm/GeneralSettingForm.svelte';
 	import FeatureFlagsSettingForm from './ModelForm/FeatureFlagsSettingForm.svelte';
+	import VulnerabilitySlaSettingForm from './ModelForm/VulnerabilitySlaSettingForm.svelte';
+	import SecIntelFeedsSettingForm from './ModelForm/SecIntelFeedsSettingForm.svelte';
 	import ProcessingForm from './ModelForm/ProcessingForm.svelte';
 	import PurposeForm from './ModelForm/PurposeForm.svelte';
 	import PersonalDataForm from './ModelForm/PersonalDataForm.svelte';
@@ -37,6 +45,8 @@
 	import DataRecipientForm from './ModelForm/DataRecipientForm.svelte';
 	import DataContractorForm from './ModelForm/DataContractorForm.svelte';
 	import DataTransferForm from './ModelForm/DataTransferForm.svelte';
+	import RightRequestForm from './ModelForm/RightRequestForm.svelte';
+	import DataBreachForm from './ModelForm/DataBreachForm.svelte';
 	import EbiosRmForm from './ModelForm/EbiosRmForm.svelte';
 	import FearedEventForm from './ModelForm/FearedEventForm.svelte';
 	import RoToForm from './ModelForm/RoToForm.svelte';
@@ -62,18 +72,35 @@
 	import QuantitativeRiskScenarioForm from './ModelForm/QuantitativeRiskScenarioForm.svelte';
 	import QuantitativeRiskHypothesisForm from './ModelForm/QuantitativeRiskHypothesisForm.svelte';
 	import TerminologyForm from './ModelForm/TerminologyForm.svelte';
+	import CustomFieldDefinitionForm from './ModelForm/CustomFieldDefinitionForm.svelte';
 	import RoleForm from './ModelForm/RoleForm.svelte';
+	import RoleAssignmentForm from './ModelForm/RoleAssignmentForm.svelte';
+	import EvidenceRevisionForm from './ModelForm/EvidenceRevisionForm.svelte';
+	import GenericCollectionForm from './ModelForm/GenericCollectionForm.svelte';
+	import AccreditationForm from './ModelForm/AccreditationForm.svelte';
+	import ProjectForm from './ModelForm/ProjectForm.svelte';
+	import ResponsibilityMatrixForm from './ModelForm/ResponsibilityMatrixForm.svelte';
+	import ResponsibilityMatrixActivityForm from './ModelForm/ResponsibilityMatrixActivityForm.svelte';
+	import ResponsibilityAssignmentForm from './ModelForm/ResponsibilityAssignmentForm.svelte';
+	import ResponsibilityRoleForm from './ModelForm/ResponsibilityRoleForm.svelte';
+	import MetricDefinitionForm from './ModelForm/MetricDefinitionForm.svelte';
+	import MetricInstanceForm from './ModelForm/MetricInstanceForm.svelte';
+	import CustomMetricSampleForm from './ModelForm/CustomMetricSampleForm.svelte';
+	import DashboardForm from './ModelForm/DashboardForm.svelte';
+	import DashboardWidgetForm from './ModelForm/DashboardWidgetForm.svelte';
+	import DashboardTextWidgetForm from './ModelForm/DashboardTextWidgetForm.svelte';
+	import DashboardBuiltinWidgetForm from './ModelForm/DashboardBuiltinWidgetForm.svelte';
 
 	import AutocompleteSelect from './AutocompleteSelect.svelte';
 
 	import { modelSchema } from '$lib/utils/schemas';
 	import type { ModelInfo, urlModel, CacheLock } from '$lib/utils/types';
-	import { superForm, type SuperValidated } from 'sveltekit-superforms';
-	import type { AnyZodObject } from 'zod';
+	import { superForm, superValidate, type SuperValidated } from 'sveltekit-superforms';
+	import type { FormDataShape } from '$lib/utils/schemas';
 	import { browser } from '$app/environment';
 	import { page } from '$app/stores';
 	import { m } from '$paraglide/messages';
-	import { zod } from 'sveltekit-superforms/adapters';
+	import { zod4 as zod } from 'sveltekit-superforms/adapters';
 	import { getSecureRedirect } from '$lib/utils/helpers';
 	import { createModalCache } from '$lib/utils/stores';
 	import FilteringLabelForm from './ModelForm/FilteringLabelForm.svelte';
@@ -83,11 +110,12 @@
 	import { safeTranslate } from '$lib/utils/i18n';
 
 	interface Props {
-		form: SuperValidated<AnyZodObject>;
+		form: SuperValidated<FormDataShape>;
 		invalidateAll?: boolean; // set to false to keep form data using muliple forms on a page
 		taintedMessage?: string | boolean;
 		model: ModelInfo;
 		context?: string;
+		origin?: string | null;
 		caching?: boolean;
 		closeModal?: boolean;
 		parent?: any;
@@ -108,6 +136,7 @@
 		taintedMessage = m.taintedFormMessage(),
 		model,
 		context = 'default',
+		origin = null,
 		caching = false,
 		closeModal = false,
 		parent = {},
@@ -119,10 +148,14 @@
 		additionalInitialData = {},
 		schema = modelSchema(model.urlModel),
 		object = {},
+		onSubmit: externalOnSubmit = undefined,
 		...rest
 	}: Props = $props();
 
 	const URLModel = model.urlModel as urlModel;
+	const defaultFolderWritePermission =
+		context === 'edit' ? `change_${model.name}` : `add_${model.name}`;
+	setContext('folderTreeDefaultWritePermission', defaultFolderWritePermission);
 
 	function cancel(): void {
 		if (browser) {
@@ -132,8 +165,11 @@
 			if (nextValue) goto(nextValue);
 		}
 	}
-	let shape = $derived(schema.shape || schema._def.schema.shape);
+	let shape = $derived(schema.shape || schema._def?.schema?.shape);
 	let updated_fields = new Set();
+	if (context === 'create' && Object.keys(additionalInitialData ?? {}).length > 0) {
+		form.data = { ...form.data, ...additionalInitialData };
+	}
 
 	function makeCacheLock(): CacheLock {
 		let resolve: (_: any) => any = (_) => _;
@@ -211,12 +247,40 @@
 			if (form.message?.redirect) {
 				goto(getSecureRedirect(form.message.redirect));
 			}
-			if (form.valid) {
+			if (form.valid && !form.message?.error) {
 				if (parent && typeof parent.onConfirm === 'function') {
 					parent.onConfirm();
 				}
 				createModalCache.deleteCache(model.urlModel);
 			}
+		}
+	});
+
+	let isLoading = $state(false);
+	let previousFormErrors = $derived('');
+	const { form: formData, errors } = _form;
+	let perimeterSubmitGuard: (() => Promise<boolean>) | undefined;
+
+	function registerPerimeterSubmitGuard(guard?: () => Promise<boolean>) {
+		perimeterSubmitGuard = guard;
+	}
+
+	async function handleModelSubmit(submitData: any) {
+		if (perimeterSubmitGuard && !(await perimeterSubmitGuard())) {
+			submitData.cancel();
+			return;
+		}
+
+		if (typeof externalOnSubmit === 'function') await externalOnSubmit(submitData);
+	}
+
+	errors.subscribe((newErrors) => {
+		const errorCount = Object.values(newErrors).reduce((acc, error) => (acc += error ? 1 : 0), 0);
+		const stringifiedErrors = JSON.stringify([Date.now(), newErrors]);
+
+		if (errorCount && stringifiedErrors !== previousFormErrors) {
+			isLoading = false;
+			previousFormErrors = stringifiedErrors;
 		}
 	});
 </script>
@@ -238,11 +302,19 @@
 	{_form}
 	{invalidateAll}
 	validators={zod(schema)}
+	onSubmit={handleModelSubmit}
 	onUpdated={() => createModalCache.deleteCache(model.urlModel)}
 	{...rest}
 >
 	{#snippet children({ form, data, initialData })}
 		<input type="hidden" name="urlmodel" value={model.urlModel} />
+		{#if additionalInitialData?.genericcollection}
+			<input
+				type="hidden"
+				name="genericcollection"
+				value={additionalInitialData.genericcollection}
+			/>
+		{/if}
 		<!--NOTE: Not the cleanest pattern, will refactor-->
 		<!--TODO: Refactor-->
 		{#if shape.reference_control && !duplicate}
@@ -272,7 +344,15 @@
 										return currentData; // Keep the current values in the edit form.
 									}
 									updated_fields.add('reference_control');
-									return { ...currentData, category: r.category, csf_function: r.csf_function };
+									// Only auto-fill name if it's empty OR user hasn't manually edited it
+									const shouldUpdateName = !currentData.name || !updated_fields.has('name');
+									return {
+										...currentData,
+										name: shouldUpdateName ? r.name : currentData.name,
+										category: r.category,
+										csf_function: r.csf_function,
+										ref_id: r.ref_id ?? currentData.ref_id ?? ''
+									};
 								});
 							});
 					}
@@ -280,14 +360,40 @@
 			/>
 		{/if}
 		{#if shape.name && !customNameDescription}
-			<TextField
-				{form}
-				field="name"
-				label={m.name()}
-				cacheLock={cacheLocks['name']}
-				bind:cachedValue={formDataCache['name']}
-				data-focusindex="0"
-			/>
+			{#if shape.ref_id}
+				<div class="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-4">
+					<TextField
+						{form}
+						field="ref_id"
+						label={m.refId()}
+						cacheLock={cacheLocks['ref_id']}
+						bind:cachedValue={formDataCache['ref_id']}
+					/>
+					<TextField
+						{form}
+						field="name"
+						label={m.name()}
+						cacheLock={cacheLocks['name']}
+						bind:cachedValue={formDataCache['name']}
+						data-focusindex="0"
+						oninput={() => {
+							updated_fields.add('name');
+						}}
+					/>
+				</div>
+			{:else}
+				<TextField
+					{form}
+					field="name"
+					label={m.name()}
+					cacheLock={cacheLocks['name']}
+					bind:cachedValue={formDataCache['name']}
+					data-focusindex="0"
+					oninput={() => {
+						updated_fields.add('name');
+					}}
+				/>
+			{/if}
 		{/if}
 		{#if shape.description && !customNameDescription}
 			<MarkdownField
@@ -321,12 +427,17 @@
 				{formDataCache}
 				{initialData}
 				{object}
+				registerSubmitGuard={registerPerimeterSubmitGuard}
 				{context}
 				{updated_fields}
 				{...rest}
 			/>
 		{:else if URLModel === 'threats'}
 			<ThreatForm {form} {model} {cacheLocks} {formDataCache} {initialData} {...rest} />
+		{:else if URLModel === 'security-advisories'}
+			<SecurityAdvisoryForm {form} {model} {cacheLocks} {formDataCache} {initialData} {...rest} />
+		{:else if URLModel === 'cwes'}
+			<CWEForm {form} {model} {cacheLocks} {formDataCache} {initialData} {...rest} />
 		{:else if URLModel === 'risk-scenarios'}
 			<RiskScenarioForm {form} {model} {cacheLocks} {formDataCache} {initialData} {...rest} />
 		{:else if URLModel === 'applied-controls' || URLModel === 'policies'}
@@ -337,7 +448,9 @@
 				{cacheLocks}
 				{formDataCache}
 				{schema}
+				{origin}
 				{initialData}
+				{context}
 				{...rest}
 			/>
 		{:else if URLModel === 'vulnerabilities'}
@@ -353,10 +466,30 @@
 				{$page}
 				{...rest}
 			/>
+		{:else if URLModel === 'validation-flows'}
+			<ValidationFlowForm
+				{form}
+				{model}
+				{cacheLocks}
+				{formDataCache}
+				{object}
+				{initialData}
+				{origin}
+				{...rest}
+			/>
 		{:else if URLModel === 'reference-controls'}
 			<ReferenceControlsForm {form} {model} {cacheLocks} {formDataCache} {initialData} {...rest} />
 		{:else if URLModel === 'evidences'}
-			<EvidencesForm {form} {model} {cacheLocks} {formDataCache} {initialData} {object} {...rest} />
+			<EvidencesForm
+				{form}
+				{model}
+				{cacheLocks}
+				{formDataCache}
+				{initialData}
+				{object}
+				{context}
+				{...rest}
+			/>
 		{:else if URLModel === 'compliance-assessments'}
 			<ComplianceAssessmentsForm
 				{form}
@@ -366,6 +499,7 @@
 				{initialData}
 				{object}
 				{context}
+				registerSubmitGuard={registerPerimeterSubmitGuard}
 				{...rest}
 			/>
 		{:else if URLModel === 'campaigns'}
@@ -377,6 +511,7 @@
 				{initialData}
 				{object}
 				{context}
+				registerSubmitGuard={registerPerimeterSubmitGuard}
 				{...rest}
 			/>
 		{:else if URLModel === 'assets'}
@@ -390,10 +525,12 @@
 				{data}
 				{...rest}
 			/>
+		{:else if URLModel === 'asset-class'}
+			<AssetClassForm {form} {model} {cacheLocks} {formDataCache} {object} />
 		{:else if URLModel === 'requirement-assessments'}
 			<RequirementAssessmentsForm {form} {model} {cacheLocks} {formDataCache} {context} {...rest} />
 		{:else if URLModel === 'entities'}
-			<EntitiesForm {form} {model} {cacheLocks} {formDataCache} {initialData} {...rest} />
+			<EntitiesForm {form} {model} {cacheLocks} {formDataCache} {initialData} {object} {...rest} />
 		{:else if URLModel === 'entity-assessments'}
 			<EntityAssessmentForm
 				{form}
@@ -401,23 +538,41 @@
 				{cacheLocks}
 				{formDataCache}
 				{initialData}
-				{data}
+				{object}
+				{context}
+				registerSubmitGuard={registerPerimeterSubmitGuard}
 				{...rest}
 			/>
 		{:else if URLModel === 'solutions'}
 			<SolutionsForm {form} {model} {cacheLocks} {formDataCache} {initialData} {...rest} />
+		{:else if URLModel === 'contracts'}
+			<ContractsForm {form} {model} {cacheLocks} {formDataCache} {initialData} {...rest} />
 		{:else if URLModel === 'representatives'}
-			<RepresentativesForm {form} {model} {cacheLocks} {formDataCache} {data} {...rest} />
+			<RepresentativesForm
+				{form}
+				{model}
+				{cacheLocks}
+				{formDataCache}
+				{object}
+				{context}
+				{...rest}
+			/>
 		{:else if URLModel === 'frameworks'}
 			<FrameworksForm {form} {model} {cacheLocks} {formDataCache} {...rest} />
 		{:else if URLModel === 'users'}
 			<UsersForm {form} {model} {cacheLocks} {formDataCache} {shape} {context} {...rest} />
+		{:else if URLModel === 'teams'}
+			<TeamForm {form} {model} {cacheLocks} {formDataCache} {shape} {context} {...rest} />
 		{:else if URLModel === 'sso-settings'}
 			<SsoSettingsForm {form} {model} {cacheLocks} {formDataCache} {data} {...rest} />
 		{:else if URLModel === 'general-settings'}
 			<GeneralSettingsForm {form} {model} {cacheLocks} {formDataCache} {data} {...rest} />
 		{:else if URLModel === 'feature-flags'}
 			<FeatureFlagsSettingForm {form} {model} {cacheLocks} {formDataCache} {data} {...rest} />
+		{:else if URLModel === 'vulnerability-sla'}
+			<VulnerabilitySlaSettingForm {form} {model} />
+		{:else if URLModel === 'sec-intel-feeds'}
+			<SecIntelFeedsSettingForm {form} {model} />
 		{:else if URLModel === 'filtering-labels'}
 			<FilteringLabelForm {form} {model} {cacheLocks} {formDataCache} {...rest} />
 		{:else if URLModel === 'business-impact-analysis'}
@@ -430,6 +585,7 @@
 				{initialData}
 				{object}
 				{context}
+				registerSubmitGuard={registerPerimeterSubmitGuard}
 				{updated_fields}
 				{...rest}
 			/>
@@ -454,7 +610,15 @@
 				{...rest}
 			/>
 		{:else if URLModel === 'processings'}
-			<ProcessingForm {form} {model} {cacheLocks} {formDataCache} {context} {...rest} />
+			<ProcessingForm
+				{form}
+				{model}
+				{cacheLocks}
+				{formDataCache}
+				{context}
+				registerSubmitGuard={registerPerimeterSubmitGuard}
+				{...rest}
+			/>
 		{:else if URLModel === 'purposes'}
 			<PurposeForm {form} {model} {cacheLocks} {formDataCache} {context} {initialData} {...rest} />
 		{:else if URLModel === 'personal-data'}
@@ -499,6 +663,26 @@
 			/>
 		{:else if URLModel === 'data-transfers'}
 			<DataTransferForm
+				{form}
+				{model}
+				{cacheLocks}
+				{formDataCache}
+				{context}
+				{initialData}
+				{...rest}
+			/>
+		{:else if URLModel === 'right-requests'}
+			<RightRequestForm
+				{form}
+				{model}
+				{cacheLocks}
+				{formDataCache}
+				{context}
+				{initialData}
+				{...rest}
+			/>
+		{:else if URLModel === 'data-breaches'}
+			<DataBreachForm
 				{form}
 				{model}
 				{cacheLocks}
@@ -566,6 +750,7 @@
 				{formDataCache}
 				{initialData}
 				{context}
+				registerSubmitGuard={registerPerimeterSubmitGuard}
 				{...rest}
 			/>
 		{:else if URLModel === 'incidents'}
@@ -619,6 +804,7 @@
 				{cacheLocks}
 				{formDataCache}
 				initialData={model.initialData}
+				{object}
 				{context}
 				{...rest}
 			/>
@@ -661,13 +847,152 @@
 			<OrganisationObjectiveForm {form} {model} {cacheLocks} {formDataCache} {initialData} />
 		{:else if URLModel === 'terminologies'}
 			<TerminologyForm {form} {model} {cacheLocks} {formDataCache} {initialData} {object} />
+		{:else if URLModel === 'custom-fields'}
+			<CustomFieldDefinitionForm
+				{form}
+				{model}
+				{cacheLocks}
+				{formDataCache}
+				{initialData}
+				{object}
+				{context}
+			/>
 		{:else if URLModel === 'roles'}
 			<RoleForm {form} {model} {cacheLocks} {formDataCache} {context} />
+		{:else if URLModel === 'role-assignments'}
+			<RoleAssignmentForm {form} {model} {cacheLocks} {formDataCache} />
+		{:else if URLModel === 'evidence-revisions'}
+			<EvidenceRevisionForm
+				{form}
+				{model}
+				{cacheLocks}
+				{formDataCache}
+				{initialData}
+				{object}
+				{context}
+			/>
+		{:else if URLModel === 'generic-collections'}
+			<GenericCollectionForm
+				{form}
+				{model}
+				{cacheLocks}
+				{formDataCache}
+				{initialData}
+				{object}
+				{context}
+			/>
+		{:else if URLModel === 'accreditations'}
+			<AccreditationForm {form} {model} {cacheLocks} {formDataCache} {initialData} {object} />
+		{:else if URLModel === 'projects'}
+			<ProjectForm {form} {model} {cacheLocks} {formDataCache} {initialData} {object} />
+		{:else if URLModel === 'responsibility-matrices'}
+			<ResponsibilityMatrixForm
+				{form}
+				{model}
+				{cacheLocks}
+				{formDataCache}
+				{initialData}
+				{object}
+				{context}
+			/>
+		{:else if URLModel === 'responsibility-matrix-activities'}
+			<ResponsibilityMatrixActivityForm
+				{form}
+				{model}
+				{cacheLocks}
+				{formDataCache}
+				{initialData}
+				{object}
+				{context}
+			/>
+		{:else if URLModel === 'responsibility-assignments'}
+			<ResponsibilityAssignmentForm
+				{form}
+				{model}
+				{cacheLocks}
+				{formDataCache}
+				{initialData}
+				{object}
+				{context}
+			/>
+		{:else if URLModel === 'responsibility-roles'}
+			<ResponsibilityRoleForm {form} {model} {cacheLocks} {formDataCache} {initialData} {object} />
+		{:else if URLModel === 'metric-definitions'}
+			<MetricDefinitionForm
+				{form}
+				{model}
+				{cacheLocks}
+				{formDataCache}
+				{initialData}
+				{data}
+				{...rest}
+			/>
+		{:else if URLModel === 'metric-instances'}
+			<MetricInstanceForm
+				{form}
+				{model}
+				{cacheLocks}
+				{formDataCache}
+				initialData={{ ...initialData, ...additionalInitialData }}
+				{data}
+				{...rest}
+			/>
+		{:else if URLModel === 'custom-metric-samples'}
+			<CustomMetricSampleForm
+				{form}
+				{model}
+				{cacheLocks}
+				{formDataCache}
+				initialData={{ ...initialData, ...additionalInitialData }}
+				{data}
+				{object}
+				{...rest}
+			/>
+		{:else if URLModel === 'dashboards'}
+			<DashboardForm
+				{form}
+				{cacheLocks}
+				{formDataCache}
+				initialData={{ ...initialData, ...additionalInitialData }}
+				{...rest}
+			/>
+		{:else if URLModel === 'dashboard-widgets'}
+			<DashboardWidgetForm
+				{form}
+				{model}
+				{cacheLocks}
+				{formDataCache}
+				initialData={{ ...initialData, ...additionalInitialData }}
+				{object}
+				{...rest}
+			/>
+		{:else if URLModel === 'dashboard-text-widgets'}
+			<DashboardTextWidgetForm
+				{form}
+				{model}
+				{cacheLocks}
+				{formDataCache}
+				initialData={{ ...initialData, ...additionalInitialData }}
+				{data}
+				{object}
+			/>
+		{:else if URLModel === 'dashboard-builtin-widgets'}
+			<DashboardBuiltinWidgetForm
+				{form}
+				{model}
+				{cacheLocks}
+				{formDataCache}
+				initialData={{ ...initialData, ...additionalInitialData }}
+				{object}
+				{...rest}
+			/>
 		{/if}
-		<div class="flex flex-row justify-between space-x-4">
+		<div
+			class="flex flex-row justify-between space-x-4 sticky bottom-0 backdrop-blur-sm pt-4 pb-2 border-t border-surface-200-800"
+		>
 			{#if closeModal}
 				<button
-					class="btn bg-gray-400 text-white font-semibold w-full"
+					class="btn bg-surface-400-600 text-white font-semibold w-full"
 					data-testid="cancel-button"
 					type="button"
 					onclick={(event) => {
@@ -676,14 +1001,31 @@
 					}}>{m.cancel()}</button
 				>
 				<button
-					class="btn preset-filled-primary-500 font-semibold w-full"
+					class="btn preset-filled-primary-500 font-semibold w-full {isLoading
+						? 'cursor-wait'
+						: ''}"
 					data-testid="save-button"
-					type="submit">{m.save()}</button
+					type="submit"
+					onclick={(e) => {
+						if (URLModel !== 'folders-import') return;
+						if (isLoading) {
+							e.preventDefault();
+							e.stopPropagation();
+							return;
+						}
+
+						const schema = modelSchema(URLModel);
+						const result = schema.safeParse($formData);
+						if (!result.success) return;
+
+						isLoading = true;
+					}}
+					>{#if isLoading}{m.loading()} <LoadingSpinner />{:else}{m.save()}{/if}</button
 				>
 			{:else}
 				{#if cancelButton}
 					<button
-						class="btn bg-gray-400 text-white font-semibold w-full"
+						class="btn bg-surface-400-600 text-white font-semibold w-full"
 						data-testid="cancel-button"
 						type="button"
 						onclick={cancel}>{m.cancel()}</button

@@ -1,14 +1,14 @@
 import { BASE_API_URL } from '$lib/utils/constants';
 import { getModelInfo } from '$lib/utils/crud';
 import { type TableSource } from '@skeletonlabs/skeleton-svelte';
-
+import { formatSelectFieldData } from '$lib/utils/load';
 import { modelSchema } from '$lib/utils/schemas';
-import { listViewFields } from '$lib/utils/table';
+import { headData } from '$lib/utils/table';
 import type { urlModel } from '$lib/utils/types';
 import { superValidate } from 'sveltekit-superforms';
 import { z } from 'zod';
 import type { LayoutServerLoad } from './$types';
-import { zod } from 'sveltekit-superforms/adapters';
+import { zod4 as zod } from 'sveltekit-superforms/adapters';
 
 export const load: LayoutServerLoad = async ({ fetch, params }) => {
 	const URLModel: urlModel = 'risk-matrices';
@@ -24,7 +24,7 @@ export const load: LayoutServerLoad = async ({ fetch, params }) => {
 		await Promise.all(
 			model.reverseForeignKeyFields.map(async (e) => {
 				const table: TableSource = {
-					head: listViewFields[e.urlModel].head,
+					head: headData(e.urlModel),
 					body: [],
 					meta: []
 				};
@@ -43,12 +43,8 @@ export const load: LayoutServerLoad = async ({ fetch, params }) => {
 						const url = `${BASE_API_URL}/${urlModel}/${selectField.field}/`;
 						const response = await fetch(url);
 						if (response.ok) {
-							selectOptions[selectField.field] = await response.json().then((data) =>
-								Object.entries(data).map(([key, value]) => ({
-									label: value,
-									value: selectField.valueType === 'number' ? parseInt(key) : key
-								}))
-							);
+							const responseData = await response.json();
+							selectOptions[selectField.field] = formatSelectFieldData(responseData, selectField);
 						} else {
 							console.error(
 								`Failed to fetch data for ${selectField.field}: ${response.statusText}`

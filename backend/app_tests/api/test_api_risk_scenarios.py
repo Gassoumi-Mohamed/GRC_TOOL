@@ -12,12 +12,11 @@ from core.models import (
 from iam.models import Folder
 
 from test_utils import EndpointTestsQueries
+from test_fixtures import RISK_MATRIX_JSON_DEFINITION
 
 # Generic perimeter data for tests
 RISK_SCENARIO_NAME = "Test scenario"
 RISK_SCENARIO_DESCRIPTION = "Test Description"
-RISK_SCENARIO_existing_controls = "Test Existing Controls"
-RISK_SCENARIO_existing_controls2 = "Test New Existing Controls"
 RISK_SCENARIO_REF_ID = "Ref ID"
 RISK_SCENARIO_CURRENT_PROBABILITIES = {
     "value": 2,
@@ -25,6 +24,10 @@ RISK_SCENARIO_CURRENT_PROBABILITIES = {
     "name": "High",
     "description": "Frequent event",
     "hexcolor": "#FF0000",
+    "annotation": None,
+    "translations": {
+        "de": {"name": "Hoch", "description": "Häufiges Ereignis"},
+    },
 }
 
 RISK_SCENARIO_CURRENT_PROBABILITIES2 = {
@@ -33,6 +36,10 @@ RISK_SCENARIO_CURRENT_PROBABILITIES2 = {
     "name": "Medium",
     "description": "Occasional event",
     "hexcolor": "#FFFF00",
+    "annotation": None,
+    "translations": {
+        "de": {"name": "Mittel", "description": "Gelegentliches Ereignis"},
+    },
 }
 
 RISK_SCENARIO_CURRENT_IMPACT = {
@@ -41,6 +48,10 @@ RISK_SCENARIO_CURRENT_IMPACT = {
     "name": "High",
     "description": "High impact",
     "hexcolor": "#FF0000",
+    "annotation": None,
+    "translations": {
+        "de": {"name": "Hoch", "description": "Hohe Auswirkung"},
+    },
 }
 
 RISK_SCENARIO_CURRENT_IMPACT2 = {
@@ -49,6 +60,10 @@ RISK_SCENARIO_CURRENT_IMPACT2 = {
     "name": "Medium",
     "description": "Medium impact",
     "hexcolor": "#FFFF00",
+    "annotation": None,
+    "translations": {
+        "de": {"name": "Mittel", "description": "Mittlere Auswirkung"},
+    },
 }
 
 RISK_SCENARIO_CURRENT_LEVEL = {
@@ -57,6 +72,10 @@ RISK_SCENARIO_CURRENT_LEVEL = {
     "name": "High",
     "description": "unacceptable risk",
     "hexcolor": "#FF0000",
+    "annotation": None,
+    "translations": {
+        "de": {"name": "Hoch", "description": "Inakzeptables Risiko"},
+    },
 }
 RISK_SCENARIO_CURRENT_LEVEL2 = {
     "value": 1,
@@ -64,6 +83,13 @@ RISK_SCENARIO_CURRENT_LEVEL2 = {
     "name": "Medium",
     "description": "risk requiring mitigation within 2 years",
     "hexcolor": "#FFFF00",
+    "annotation": None,
+    "translations": {
+        "de": {
+            "name": "Mittel",
+            "description": "Risiko mit Behandlungsbedarf innerhalb von 2 Jahren",
+        },
+    },
 }
 
 RISK_SCENARIO_RESIDUAL_PROBABILITIES = {
@@ -72,6 +98,10 @@ RISK_SCENARIO_RESIDUAL_PROBABILITIES = {
     "name": "Medium",
     "description": "Occasional event",
     "hexcolor": "#FFFF00",
+    "annotation": None,
+    "translations": {
+        "de": {"name": "Mittel", "description": "Gelegentliches Ereignis"},
+    },
 }
 RISK_SCENARIO_RESIDUAL_PROBABILITIES2 = {
     "value": 0,
@@ -79,6 +109,10 @@ RISK_SCENARIO_RESIDUAL_PROBABILITIES2 = {
     "name": "Low",
     "description": "Unfrequent event",
     "hexcolor": "#92D050",
+    "annotation": None,
+    "translations": {
+        "de": {"name": "Gering", "description": "Seltenes Ereignis"},
+    },
 }
 
 RISK_SCENARIO_RESIDUAL_IMPACT = {
@@ -87,6 +121,10 @@ RISK_SCENARIO_RESIDUAL_IMPACT = {
     "name": "Medium",
     "description": "Medium impact",
     "hexcolor": "#FFFF00",
+    "annotation": None,
+    "translations": {
+        "de": {"name": "Mittel", "description": "Mittlere Auswirkung"},
+    },
 }
 
 RISK_SCENARIO_RESIDUAL_IMPACT2 = {
@@ -95,6 +133,10 @@ RISK_SCENARIO_RESIDUAL_IMPACT2 = {
     "name": "Low",
     "description": "Low impact",
     "hexcolor": "#92D050",
+    "annotation": None,
+    "translations": {
+        "de": {"name": "Gering", "description": "Geringe Auswirkung"},
+    },
 }
 
 RISK_SCENARIO_RESIDUAL_LEVEL = {
@@ -103,6 +145,13 @@ RISK_SCENARIO_RESIDUAL_LEVEL = {
     "name": "Medium",
     "description": "risk requiring mitigation within 2 years",
     "hexcolor": "#FFFF00",
+    "annotation": None,
+    "translations": {
+        "de": {
+            "name": "Mittel",
+            "description": "Risiko mit Behandlungsbedarf innerhalb von 2 Jahren",
+        },
+    },
 }
 RISK_SCENARIO_RESIDUAL_LEVEL2 = {
     "value": 0,
@@ -110,6 +159,10 @@ RISK_SCENARIO_RESIDUAL_LEVEL2 = {
     "name": "Low",
     "description": "acceptable risk",
     "hexcolor": "#00FF00",
+    "annotation": None,
+    "translations": {
+        "de": {"name": "Gering", "description": "Akzeptables Risiko"},
+    },
 }
 RISK_SCENARIO_TREATMENT_STATUS = ("accept", "accept")
 RISK_SCENARIO_TREATMENT_STATUS2 = ("mitigate", "mitigate")
@@ -137,7 +190,11 @@ class TestRiskScenariosUnauthenticated:
                 "risk_assessment": RiskAssessment.objects.create(
                     name="test",
                     perimeter=Perimeter.objects.create(name="test", folder=folder),
-                    risk_matrix=RiskMatrix.objects.create(name="test", folder=folder),
+                    risk_matrix=RiskMatrix.objects.create(
+                        name="test",
+                        folder=folder,
+                        json_definition=RISK_MATRIX_JSON_DEFINITION,
+                    ),
                 ),
             },
         )
@@ -170,7 +227,11 @@ class TestRiskScenariosUnauthenticated:
                 "risk_assessment": RiskAssessment.objects.create(
                     name="test",
                     perimeter=Perimeter.objects.create(name="test", folder=folder),
-                    risk_matrix=RiskMatrix.objects.create(name="test", folder=folder),
+                    risk_matrix=RiskMatrix.objects.create(
+                        name="test",
+                        folder=folder,
+                        json_definition=RISK_MATRIX_JSON_DEFINITION,
+                    ),
                 ),
                 "threats": [Threat.objects.create(name="test", folder=folder)],
             },
@@ -195,7 +256,11 @@ class TestRiskScenariosUnauthenticated:
                 "risk_assessment": RiskAssessment.objects.create(
                     name="test",
                     perimeter=Perimeter.objects.create(name="test", folder=folder),
-                    risk_matrix=RiskMatrix.objects.create(name="test", folder=folder),
+                    risk_matrix=RiskMatrix.objects.create(
+                        name="test",
+                        folder=folder,
+                        json_definition=RISK_MATRIX_JSON_DEFINITION,
+                    ),
                 ),
                 "threats": [Threat.objects.create(name="test", folder=folder)],
             },
@@ -227,7 +292,6 @@ class TestRiskScenariosAuthenticated:
                 "name": RISK_SCENARIO_NAME,
                 "description": RISK_SCENARIO_DESCRIPTION,
                 "ref_id": RISK_SCENARIO_REF_ID,
-                "existing_controls": RISK_SCENARIO_existing_controls[0],
                 "current_proba": RISK_SCENARIO_CURRENT_PROBABILITIES["value"],
                 "current_impact": RISK_SCENARIO_CURRENT_IMPACT["value"],
                 "current_level": RISK_SCENARIO_CURRENT_LEVEL["value"],
@@ -286,7 +350,6 @@ class TestRiskScenariosAuthenticated:
                 "name": RISK_SCENARIO_NAME,
                 "description": RISK_SCENARIO_DESCRIPTION,
                 "ref_id": RISK_SCENARIO_REF_ID,
-                "existing_controls": RISK_SCENARIO_existing_controls[0],
                 "current_proba": RISK_SCENARIO_CURRENT_PROBABILITIES["value"],
                 "current_impact": RISK_SCENARIO_CURRENT_IMPACT["value"],
                 "current_level": RISK_SCENARIO_CURRENT_LEVEL["value"],
@@ -339,15 +402,12 @@ class TestRiskScenariosAuthenticated:
             perimeter=Perimeter.objects.create(name="test", folder=test.folder),
             risk_matrix=RiskMatrix.objects.all()[0],
         )
-        risk_assessment2 = RiskAssessment.objects.create(
-            name="test2",
-            perimeter=Perimeter.objects.create(name="test2", folder=folder),
-            risk_matrix=RiskMatrix.objects.all()[1],
-        )
         threat = Threat.objects.create(name="test", folder=test.folder)
-        threat2 = Threat.objects.create(name="test2", folder=folder)
-        asset = Asset.objects.create(name="test", folder=folder)
-        applied_controls = AppliedControl.objects.create(name="test", folder=folder)
+        threat2 = Threat.objects.create(name="test2", folder=test.folder)
+        asset = Asset.objects.create(name="test", folder=test.folder)
+        applied_controls = AppliedControl.objects.create(
+            name="test", folder=test.folder
+        )
 
         EndpointTestsQueries.Auth.update_object(
             test.client,
@@ -357,7 +417,6 @@ class TestRiskScenariosAuthenticated:
                 "name": RISK_SCENARIO_NAME,
                 "description": RISK_SCENARIO_DESCRIPTION,
                 "ref_id": RISK_SCENARIO_REF_ID,
-                "existing_controls": RISK_SCENARIO_existing_controls[0],
                 "current_proba": RISK_SCENARIO_CURRENT_PROBABILITIES["value"],
                 "current_impact": RISK_SCENARIO_CURRENT_IMPACT["value"],
                 "current_level": RISK_SCENARIO_CURRENT_LEVEL["value"],
@@ -373,7 +432,6 @@ class TestRiskScenariosAuthenticated:
                 "name": "new " + RISK_SCENARIO_NAME,
                 "description": "new " + RISK_SCENARIO_DESCRIPTION,
                 "ref_id": "n" + RISK_SCENARIO_REF_ID,
-                "existing_controls": RISK_SCENARIO_existing_controls2[0],
                 "current_proba": RISK_SCENARIO_CURRENT_PROBABILITIES2["value"],
                 "current_impact": RISK_SCENARIO_CURRENT_IMPACT2["value"],
                 "current_level": RISK_SCENARIO_CURRENT_LEVEL2["value"],
@@ -382,7 +440,6 @@ class TestRiskScenariosAuthenticated:
                 "residual_level": RISK_SCENARIO_RESIDUAL_LEVEL2["value"],
                 "treatment": RISK_SCENARIO_TREATMENT_STATUS2[0],
                 "justification": "new " + RISK_SCENARIO_JUSTIFICATION,
-                "risk_assessment": str(risk_assessment2.id),
                 "threats": [str(threat2.id)],
                 "assets": [str(asset.id)],
                 "applied_controls": [str(applied_controls.id)],

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
+	import FolderTreeSelect from '../FolderTreeSelect.svelte';
 	import TextField from '../TextField.svelte';
 	import TextArea from '../TextArea.svelte';
 	import Select from '../Select.svelte';
@@ -10,6 +11,7 @@
 	import * as m from '$paraglide/messages.js';
 	import { formFieldProxy } from 'sveltekit-superforms';
 	import NumberField from '../NumberField.svelte';
+	import MarkdownField from '$lib/components/Forms/MarkdownField.svelte';
 
 	interface Props {
 		form: SuperValidated<any>;
@@ -47,15 +49,12 @@
 	let isScheduleTainted = $derived(scheduleTaintedHandler($scheduleTainted));
 </script>
 
-<AutocompleteSelect
+<FolderTreeSelect
 	{form}
-	optionsEndpoint="folders?content_type=DO&content_type=GL"
 	field="folder"
-	pathField="path"
 	cacheLock={cacheLocks['folder']}
 	bind:cachedValue={formDataCache['folder']}
 	label={m.domain()}
-	hidden={initialData.folder}
 />
 {#if !$is_recurrent}
 	<TextField
@@ -91,7 +90,7 @@
 			bind:cachedValue={formDataCache['task_date']}
 		/>
 		<div class="flex w-full items-center space-x-3">
-			<span class="mt-5 font-semibold text-sm text-gray-800">{m.each()}</span>
+			<span class="mt-5 font-semibold text-sm text-surface-950-50">{m.each()}</span>
 			<NumberField
 				{form}
 				field="interval"
@@ -118,7 +117,7 @@
 		</div>
 		<div class="flex w-full items-center space-x-3">
 			{#if $frequency == 'MONTHLY' || $frequency == 'YEARLY'}
-				<span class="mt-5 font-semibold text-sm text-gray-800">{m.the()}</span>
+				<span class="mt-5 font-semibold text-sm text-surface-950-50">{m.the()}</span>
 				<AutocompleteSelect
 					{form}
 					multiple
@@ -165,7 +164,7 @@
 		</div>
 		{#if $frequency == 'YEARLY'}
 			<div class="flex w-full items-center space-x-3">
-				<span class="mt-5 font-semibold text-sm text-gray-800">{m.of()}</span>
+				<span class="mt-5 font-semibold text-sm text-surface-950-50">{m.of()}</span>
 				<AutocompleteSelect
 					{form}
 					multiple
@@ -202,8 +201,8 @@
 			cacheLock={cacheLocks['end_date']}
 			bind:cachedValue={formDataCache['end_date']}
 		/>
-		{#if context == 'edit' && isScheduleTainted}<span class="text-orange-500 italic text-sm"
-				><i class="fa-solid fa-circle-exclamation mr-1"></i>{m.taskScheduleWarning()}</span
+		{#if context == 'edit' && isScheduleTainted}<span class="text-secondary-500 italic text-sm"
+				><i class="fa-solid fa-circle-info mr-1"></i>{m.taskScheduleInfo()}</span
 			>{/if}
 	</Dropdown>
 {:else}
@@ -216,36 +215,36 @@
 		bind:cachedValue={formDataCache['status']}
 		disableDoubleDash={true}
 	/>
-	<AutocompleteSelect
-		multiple
-		{form}
-		optionsEndpoint="evidences"
-		optionsExtraFields={[['folder', 'str']]}
-		optionsLabelField="auto"
-		field="evidences"
-		label={m.evidences()}
-	/>
 {/if}
+<AutocompleteSelect
+	multiple
+	{form}
+	optionsEndpoint="evidences"
+	optionsExtraFields={[['folder', 'str']]}
+	optionsLabelField="auto"
+	helpText={m.taskTemplateEvidenceHelpText()}
+	field="evidences"
+	label={m.evidences()}
+	translateOptions={false}
+/>
 <AutocompleteSelect
 	{form}
 	multiple
-	optionsEndpoint="users?is_third_party=false"
-	optionsLabelField="email"
+	optionsEndpoint="actors?user__is_third_party=False"
+	optionsLabelField="str"
+	optionsInfoFields={{
+		fields: [{ field: 'type', translate: true }],
+		position: 'prefix'
+	}}
 	field="assigned_to"
 	cacheLock={cacheLocks['assigned_to']}
 	bind:cachedValue={formDataCache['assigned_to']}
 	label={m.assignedTo()}
 />
 <Dropdown open={false} style="hover:text-primary-700" icon="fa-solid fa-list" header={m.more()}>
-	<TextField
-		{form}
-		field="ref_id"
-		label={m.refId()}
-		cacheLock={cacheLocks['ref_id']}
-		bind:cachedValue={formDataCache['ref_id']}
-	/>
 	<AutocompleteSelect
 		multiple
+		lazy
 		{form}
 		optionsEndpoint="assets"
 		optionsExtraFields={[['folder', 'str']]}
@@ -282,7 +281,7 @@
 		{form}
 		multiple
 		optionsEndpoint="risk-assessments"
-		optionsExtraFields={[['perimeter', 'str']]}
+		optionsExtraFields={[['folder', 'str']]}
 		optionsLabelField="str"
 		field="risk_assessments"
 		cacheLock={cacheLocks['risk_assessments']}
@@ -299,7 +298,7 @@
 		bind:cachedValue={formDataCache['findings_assessment']}
 		label={m.findingsAssessment()}
 	/>
-	<TextArea
+	<MarkdownField
 		{form}
 		field="observation"
 		label={m.observation()}
@@ -313,6 +312,18 @@
 		helpText={m.linkHelpText()}
 		cacheLock={cacheLocks['link']}
 		bind:cachedValue={formDataCache['link']}
+	/>
+	<AutocompleteSelect
+		multiple
+		{form}
+		createFromSelection={true}
+		optionsEndpoint="filtering-labels"
+		optionsLabelField="label"
+		field="filtering_labels"
+		helpText={m.labelsHelpText()}
+		label={m.labels()}
+		translateOptions={false}
+		allowUserOptions="append"
 	/>
 </Dropdown>
 <Checkbox {form} field="enabled" label={m.enabled()} />

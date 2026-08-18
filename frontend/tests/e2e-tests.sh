@@ -12,7 +12,6 @@ BACKEND_PORT=8173
 MAILER_WEB_SERVER_PORT=8073
 MAILER_SMTP_SERVER_PORT=1073
 
-
 ENTERPRISE_SETTINGS="enterprise_core.settings"
 
 KEYCLOAK_PORT=8080
@@ -105,22 +104,7 @@ if [[ "$(id -u "$(whoami)")" -eq 0 ]]; then
   echo "Running this script with a root account is highly discouraged as it can cause bugs with playwright."
 fi
 
-if python3 -c "
-import socket
-try :
-	s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-	# Using python to check if the port is opened is safer for compatibility
-	# But it increase the execution time of the script with the timeout
-	# A local TCP connection should never reach a 1s delay
-	s.settimeout(1)
-	s.connect(('localhost', $BACKEND_PORT))
-	port_already_in_used = True
-except :
-	port_already_in_used = False
-s.close()
-# We use "not" because 0 is True and 1 is False in bash
-exit(not port_already_in_used)
-"; then
+if nc -z -w1 localhost $BACKEND_PORT 2>/dev/null; then
   echo "The port $BACKEND_PORT is already in use!"
   echo "You can either:"
   echo "- Kill the process which is currently using this port."
@@ -129,7 +113,7 @@ exit(not port_already_in_used)
 fi
 
 for PORT in $MAILER_WEB_SERVER_PORT $MAILER_SMTP_SERVER_PORT; do
-  if python3 -c "import socket;exit(0 if 0 == socket.socket(socket.AF_INET, socket.SOCK_STREAM).connect_ex(('localhost',$PORT)) else 1)"; then
+  if nc -z -w1 localhost $PORT 2>/dev/null; then
     if [[ ! " ${SCRIPT_SHORT_ARGS[@]} " =~ " -m " ]]; then
       echo "The port $PORT is already in use!"
       echo "Please stop the running process using the port or change the mailer port and try again."
@@ -149,11 +133,7 @@ cleanup() {
     kill $BACKEND_PID >/dev/null 2>&1
     echo "| backend server stopped"
   fi
-  if [[ -f "$DB_DIR/$DB_NAME" ]]; then
-    rm "$DB_DIR/$DB_NAME"
-    echo "| test database deleted"
-  fi
-  if [[ "$KEEP_DATABASE_SNAPSHOT" -ne 1 && -f "$DB_DIR/$DB_INIT_NAME" ]]; then
+  if [[ "$KEEP_DATABASE_SNAPSHOT" -ne 1 || ! -f "$DB_DIR/$DB_INIT_NAME" ]]; then
     rm "$DB_DIR/$DB_INIT_NAME"
     echo "| test initial database snapshot deleted"
   fi
@@ -189,7 +169,7 @@ cleanup() {
 
 django_args() {
   if [[ -n "$ENTERPRISE" ]]; then
-    echo "--settings=$ENTERPRISE_SETTINGS"
+    echo " --settings=$ENTERPRISE_SETTINGS"
   fi
 }
 
@@ -210,7 +190,7 @@ compute_frontend_hash() {
     find "$APP_DIR"/enterprise/frontend/.build/frontend/{src,messages} -type f \( -name "*.ts" -o -name "*.svelte" -o -name "*.json" \) -print0 | xargs -0 md5sum | md5sum
     return
   else
-    "$(find "$APP_DIR"/frontend/{src,messages} -type f \( -name "*.ts" -o -name "*.svelte" -o -name "*.json" \) -print0 | xargs -0 md5sum | md5sum)"
+    find "$APP_DIR"/frontend/{src,messages} -type f \( -name "*.ts" -o -name "*.svelte" -o -name "*.json" \) -print0 | xargs -0 md5sum | md5sum
   fi
 }
 
@@ -301,24 +281,24 @@ export CISO_ASSISTANT_BUILD=$(git rev-parse --short HEAD)
 export LICENSE_SEATS=999
 
 cd "$APP_DIR"/backend/ || exit 1
-if [[ -z $KEEP_DATABASE_SNAPSHOT ]]; then
-  poetry run python3 manage.py makemigrations "$(django_args)"
-  poetry run python3 manage.py migrate "$(django_args)"
+if [[ $KEEP_DATABASE_SNAPSHOT -ne 1 ]]; then
+  uv run python3 manage.py makemigrations"$(django_args)"
+  uv run python3 manage.py migrate"$(django_args)"
 elif [[ ! -f "$DB_DIR/$DB_INIT_NAME" ]]; then
-  poetry run python3 manage.py makemigrations "$(django_args)"
-  poetry run python3 manage.py migrate "$(django_args)"
+  uv run python3 manage.py makemigrations"$(django_args)"
+  uv run python3 manage.py migrate"$(django_args)"
   cp "$DB_DIR/$DB_NAME" "$DB_DIR/$DB_INIT_NAME"
 else
   # Copying the initial database instead of applying the migrations saves a lot of time
   cp "$DB_DIR/$DB_INIT_NAME" "$DB_DIR/$DB_NAME"
 fi
 
-poetry run python3 manage.py createsuperuser --noinput "$(django_args)"
+uv run python3 manage.py createsuperuser --noinput"$(django_args)"
 if [[ -n "$STORE_BACKEND_OUTPUT" ]]; then
-  nohup poetry run python3 manage.py runserver "$BACKEND_PORT" "$(django_args)" >"$APP_DIR"/frontend/tests/utils/.testbackendoutput.out 2>&1 &
+  nohup uv run python3 manage.py runserver "$BACKEND_PORT""$(django_args)" >"$APP_DIR"/frontend/tests/utils/.testbackendoutput.out 2>&1 &
   echo "You can view the backend server output at $APP_DIR/frontend/tests/utils/.testbackendoutput.out"
 else
-  nohup poetry run python3 manage.py runserver "$BACKEND_PORT" "$(django_args)" >/dev/null 2>&1 &
+  nohup uv run python3 manage.py runserver "$BACKEND_PORT""$(django_args)" >/dev/null 2>&1 &
 fi
 BACKEND_PID=$!
 echo "Test backend server started on port $BACKEND_PORT (PID: $BACKEND_PID)"

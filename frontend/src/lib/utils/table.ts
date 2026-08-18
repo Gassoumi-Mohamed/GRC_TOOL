@@ -1,13 +1,21 @@
 import AutocompleteSelect from '$lib/components/Forms/AutocompleteSelect.svelte';
 import type { ComponentType } from 'svelte';
 import type { Option } from 'svelte-multiselect';
+import type { urlModel } from './types';
 
 import ChangeStatus from '$lib/components/ContextMenu/applied-controls/ChangeStatus.svelte';
 import ChangeImpact from '$lib/components/ContextMenu/applied-controls/ChangeImpact.svelte';
 import ChangeEffort from '$lib/components/ContextMenu/applied-controls/ChangeEffort.svelte';
+import ChangeCsfFunction from '$lib/components/ContextMenu/applied-controls/ChangeCsfFunction.svelte';
+import EvidenceChangeStatus from '$lib/components/ContextMenu/evidences/ChangeStatus.svelte';
+import TaskNodeChangeStatus from '$lib/components/ContextMenu/task-nodes/ChangeStatus.svelte';
 import { getModelInfo } from './crud';
 import SelectObject from '$lib/components/ContextMenu/ebios-rm/SelectObject.svelte';
 import ChangePriority from '$lib/components/ContextMenu/applied-controls/ChangePriority.svelte';
+import ReplaceWith from '$lib/components/ContextMenu/applied-controls/ReplaceWith.svelte';
+import ChangeAttackStage from '$lib/components/ContextMenu/elementary-actions/ChangeAttackStage.svelte';
+import VulnerabilityChangeStatus from '$lib/components/ContextMenu/vulnerabilities/ChangeStatus.svelte';
+import VulnerabilityChangeSeverity from '$lib/components/ContextMenu/vulnerabilities/ChangeSeverity.svelte';
 
 export function tableSourceMapper(source: any[], keys: string[]): any[] {
 	return source.map((row) => {
@@ -17,9 +25,16 @@ export function tableSourceMapper(source: any[], keys: string[]): any[] {
 	});
 }
 
-interface ListViewFilterConfig {
+export interface ListViewFilterConfig {
 	component: ComponentType;
-	props?: { label: string; optionsEndpoint?: string; multiple?: boolean; options?: Option[] };
+	props?: {
+		label: string;
+		optionsEndpoint?: string;
+		multiple?: boolean;
+		options?: Option[];
+		enableDoubleDash?: boolean;
+		[key: string]: unknown;
+	};
 	hide?: boolean;
 }
 
@@ -27,6 +42,8 @@ interface ListViewFieldsConfig {
 	[key: string]: {
 		head: string[];
 		body: string[];
+		// Extra columns offered via the column selector but hidden by default; `head`/`body` stay the defaults.
+		optionalFields?: { head: string[]; body: string[] };
 		meta?: string[];
 		breadcrumb_link_disabled?: boolean;
 		filters?: {
@@ -53,6 +70,13 @@ const ENTITY_CRITICALITY_OPTIONS = [
 	{ label: '3', value: '3' },
 	{ label: '4', value: '4' }
 ];
+
+const CONTENT_TYPE_OPTIONS = [
+	{ label: 'DOMAIN', value: 'DO' },
+	{ label: 'GLOBAL', value: 'GL' },
+	{ label: 'ENCLAVE', value: 'EN' }
+];
+
 const YES_NO_UNSET_OPTIONS = [
 	{ label: 'YES', value: 'YES' },
 	{ label: 'NO', value: 'NO' },
@@ -64,7 +88,44 @@ const RISK_STAGE_OPTIONS = [
 	{ label: 'Current', value: 'current' },
 	{ label: 'Residual', value: 'residual' }
 ];
-const PERIMETER_STATUS_FILTER: ListViewFilterConfig = {
+const CUSTOM_FIELD_BOOLEAN_OPTIONS = [
+	{ label: 'yes', value: 'true' },
+	{ label: 'no', value: 'false' }
+];
+
+/**
+ * Build ModelTable filter configs for enumerable custom fields (choice / multi_choice / boolean).
+ * The filter key carries the backend lookup: `cf__<key>__in` (any-of) for choices, `cf__<key>` for
+ * booleans — both handled by the backend CustomFieldFilterBackend. The dotless `cf__` prefix keeps
+ * the key a flat field name (superforms treats "." as a nested path). Text/number/date fields
+ * filter via the API but have no dropdown UI here.
+ */
+export function buildCustomFieldFilters(
+	defs: import('./customFields').CustomFieldDef[]
+): Record<string, ListViewFilterConfig> {
+	const filters: Record<string, ListViewFilterConfig> = {};
+	for (const def of defs ?? []) {
+		if (def.filterable === false) continue;
+		if (def.field_type === 'choice' || def.field_type === 'multi_choice') {
+			filters[`cf__${def.key}__in`] = {
+				component: AutocompleteSelect,
+				props: {
+					label: def.label_localized,
+					multiple: true,
+					options: def.choices.map((c) => ({ label: c.label_localized, value: c.value }))
+				}
+			};
+		} else if (def.field_type === 'boolean') {
+			filters[`cf__${def.key}`] = {
+				component: AutocompleteSelect,
+				props: { label: def.label_localized, options: CUSTOM_FIELD_BOOLEAN_OPTIONS }
+			};
+		}
+	}
+	return filters;
+}
+
+export const PERIMETER_STATUS_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'perimeters/lc_status',
@@ -76,7 +137,63 @@ const PERIMETER_STATUS_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const DOMAIN_FILTER: ListViewFilterConfig = {
+export const ACCREDITATION_STATUS_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		optionsEndpoint: 'terminologies?field_path=accreditation.status',
+		optionsLabelField: 'name',
+		label: 'status',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
+
+export const ACCREDITATION_CATEGORY_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		optionsEndpoint: 'terminologies?field_path=accreditation.category',
+		optionsLabelField: 'name',
+		label: 'category',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
+
+export const PROJECT_STATUS_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		optionsEndpoint: 'terminologies?field_path=project.status',
+		optionsLabelField: 'name',
+		label: 'status',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
+
+export const PROJECT_KIND_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		optionsEndpoint: 'projects/kind',
+		optionsLabelField: 'label',
+		optionsValueField: 'value',
+		label: 'kind',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
+
+export const PROJECT_HEALTH_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		optionsEndpoint: 'terminologies?field_path=project.health',
+		optionsLabelField: 'name',
+		label: 'health',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
+
+export const DOMAIN_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'folders?content_type=DO&content_type=GL',
@@ -85,7 +202,7 @@ const DOMAIN_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const LABELS_FILTER: ListViewFilterConfig = {
+export const LABELS_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'filtering-labels',
@@ -95,7 +212,26 @@ const LABELS_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const PRIORITY_FILTER: ListViewFilterConfig = {
+export const LIBRARY_LABELS_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		optionsEndpoint: 'library-filtering-labels',
+		label: 'libraryFilteringLabels',
+		optionsLabelField: 'label',
+		multiple: true
+	}
+};
+
+export const CONTENT_TYPE_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'contentType',
+		options: CONTENT_TYPE_OPTIONS,
+		multiple: true
+	}
+};
+
+export const PRIORITY_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'applied-controls/priority',
@@ -103,11 +239,12 @@ const PRIORITY_FILTER: ListViewFilterConfig = {
 		optionsValueField: 'value',
 		browserCache: 'force-cache',
 		label: 'priority',
+		enableDoubleDash: true,
 		multiple: true
 	}
 };
 
-const EFFORT_FILTER: ListViewFilterConfig = {
+export const EFFORT_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'applied-controls/effort',
@@ -115,11 +252,12 @@ const EFFORT_FILTER: ListViewFilterConfig = {
 		optionsValueField: 'value',
 		browserCache: 'force-cache',
 		label: 'effort',
+		enableDoubleDash: true,
 		multiple: true
 	}
 };
 
-const PERIMETER_FILTER: ListViewFilterConfig = {
+export const PERIMETER_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'perimeter',
@@ -128,7 +266,7 @@ const PERIMETER_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const RISK_ASSESSMENT_STATUS_FILTER: ListViewFilterConfig = {
+export const RISK_ASSESSMENT_STATUS_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		options: [
@@ -147,7 +285,7 @@ const RISK_ASSESSMENT_STATUS_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const QUANT_RISK_SCENARIO_STATUS_FILTER: ListViewFilterConfig = {
+export const QUANT_RISK_SCENARIO_STATUS_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		options: [
@@ -165,7 +303,7 @@ const QUANT_RISK_SCENARIO_STATUS_FILTER: ListViewFilterConfig = {
 		multiple: true
 	}
 };
-const RISK_STAGE_FILTER: ListViewFilterConfig = {
+export const RISK_STAGE_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'risk_stage',
@@ -174,7 +312,7 @@ const RISK_STAGE_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const COMPLIANCE_ASSESSMENT_STATUS_FILTER: ListViewFilterConfig = {
+export const COMPLIANCE_ASSESSMENT_STATUS_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'compliance-assessments/status',
@@ -185,7 +323,7 @@ const COMPLIANCE_ASSESSMENT_STATUS_FILTER: ListViewFilterConfig = {
 		multiple: true
 	}
 };
-const ENTITY_ASSESSMENT_CONCLUSION_FILTER: ListViewFilterConfig = {
+export const ENTITY_ASSESSMENT_CONCLUSION_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'entity-assessments/conclusion',
@@ -197,7 +335,7 @@ const ENTITY_ASSESSMENT_CONCLUSION_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const REQUIREMENT_ASSESSMENT_RESULT_FILTER: ListViewFilterConfig = {
+export const REQUIREMENT_ASSESSMENT_RESULT_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'requirement-assessments/result',
@@ -208,7 +346,7 @@ const REQUIREMENT_ASSESSMENT_RESULT_FILTER: ListViewFilterConfig = {
 		multiple: true
 	}
 };
-const APPLIED_CONTROL_STATUS_FILTER: ListViewFilterConfig = {
+export const APPLIED_CONTROL_STATUS_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'applied-controls/status',
@@ -220,7 +358,7 @@ const APPLIED_CONTROL_STATUS_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const APPLIED_CONTROL_IMPACT_FILTER: ListViewFilterConfig = {
+export const APPLIED_CONTROL_IMPACT_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'applied-controls/control_impact',
@@ -228,11 +366,12 @@ const APPLIED_CONTROL_IMPACT_FILTER: ListViewFilterConfig = {
 		optionsValueField: 'value',
 		label: 'controlImpact',
 		browserCache: 'force-cache',
+		enableDoubleDash: true,
 		multiple: true
 	}
 };
 
-const APPLIED_CONTROL_EFFORT_FILTER: ListViewFilterConfig = {
+export const APPLIED_CONTROL_EFFORT_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'applied-controls/effort',
@@ -244,16 +383,16 @@ const APPLIED_CONTROL_EFFORT_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const RISK_TOLERANCE_FILTER: ListViewFilterConfig = {
+export const RISK_TOLERANCE_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'withinTolerance',
 		options: YES_NO_UNSET_OPTIONS,
-		multiple: true
+		multiple: false
 	}
 };
 
-const TASK_STATUS_FILTER: ListViewFilterConfig = {
+export const TASK_STATUS_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'task-nodes/status',
@@ -265,7 +404,7 @@ const TASK_STATUS_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const INCIDENT_STATUS_FILTER: ListViewFilterConfig = {
+export const INCIDENT_STATUS_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'incidents/status',
@@ -277,7 +416,7 @@ const INCIDENT_STATUS_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const CAMPAIGN_STATUS_FILTER: ListViewFilterConfig = {
+export const CAMPAIGN_STATUS_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'campaigns/status',
@@ -289,7 +428,7 @@ const CAMPAIGN_STATUS_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const INCIDENT_DETECTION_FILTER: ListViewFilterConfig = {
+export const INCIDENT_DETECTION_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'incidents/detection',
@@ -300,7 +439,7 @@ const INCIDENT_DETECTION_FILTER: ListViewFilterConfig = {
 		multiple: true
 	}
 };
-const INCIDENT_SEVERITY_FILTER: ListViewFilterConfig = {
+export const INCIDENT_SEVERITY_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'incidents/severity',
@@ -311,7 +450,7 @@ const INCIDENT_SEVERITY_FILTER: ListViewFilterConfig = {
 		multiple: true
 	}
 };
-const FINDINGS_SEVERITY_FILTER: ListViewFilterConfig = {
+export const FINDINGS_SEVERITY_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'findings/severity',
@@ -322,7 +461,7 @@ const FINDINGS_SEVERITY_FILTER: ListViewFilterConfig = {
 		multiple: true
 	}
 };
-const FINDINGS_STATUS_FILTER: ListViewFilterConfig = {
+export const FINDINGS_STATUS_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'findings/status',
@@ -333,7 +472,18 @@ const FINDINGS_STATUS_FILTER: ListViewFilterConfig = {
 		multiple: true
 	}
 };
-const EXCEPTION_SEVERITY_FILTER: ListViewFilterConfig = {
+export const FINDINGS_PRIORITY_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		optionsEndpoint: 'findings/priority',
+		optionsLabelField: 'label',
+		optionsValueField: 'value',
+		label: 'priority',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
+export const EXCEPTION_SEVERITY_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'security-exceptions/severity',
@@ -344,7 +494,7 @@ const EXCEPTION_SEVERITY_FILTER: ListViewFilterConfig = {
 		multiple: true
 	}
 };
-const EXCEPTION_STATUS_FILTER: ListViewFilterConfig = {
+export const EXCEPTION_STATUS_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'security-exceptions/status',
@@ -355,7 +505,7 @@ const EXCEPTION_STATUS_FILTER: ListViewFilterConfig = {
 		multiple: true
 	}
 };
-const PROCESSING_STATUS_FILTER: ListViewFilterConfig = {
+export const PROCESSING_STATUS_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'processings/status',
@@ -366,10 +516,10 @@ const PROCESSING_STATUS_FILTER: ListViewFilterConfig = {
 		multiple: true
 	}
 };
-const PROCESSING_LEGAL_BASIS_FILTER: ListViewFilterConfig = {
+export const LEGAL_BASIS_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
-		optionsEndpoint: 'processings/legal_basis',
+		optionsEndpoint: 'purposes/legal_basis',
 		optionsLabelField: 'label',
 		optionsValueField: 'value',
 		label: 'legalBasis',
@@ -377,18 +527,16 @@ const PROCESSING_LEGAL_BASIS_FILTER: ListViewFilterConfig = {
 		multiple: true
 	}
 };
-const PROCESSING_NATURE_FILTER: ListViewFilterConfig = {
+export const PROCESSING_NATURE_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'processing-natures',
-		optionsLabelField: 'label',
-		optionsValueField: 'value',
 		label: 'nature',
 		browserCache: 'force-cache',
 		multiple: true
 	}
 };
-const ORGANISATION_OBJECTIVE_STATUS_FILTER: ListViewFilterConfig = {
+export const ORGANISATION_OBJECTIVE_STATUS_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'organisation-objectives/status',
@@ -399,7 +547,7 @@ const ORGANISATION_OBJECTIVE_STATUS_FILTER: ListViewFilterConfig = {
 		multiple: true
 	}
 };
-const ORGANISATION_OBJECTIVE_HEALTH_FILTER: ListViewFilterConfig = {
+export const ORGANISATION_OBJECTIVE_HEALTH_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'organisation-objectives/health',
@@ -410,7 +558,40 @@ const ORGANISATION_OBJECTIVE_HEALTH_FILTER: ListViewFilterConfig = {
 		multiple: true
 	}
 };
-const TREATMENT_FILTER: ListViewFilterConfig = {
+export const ORGANISATION_ISSUE_STATUS_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		optionsEndpoint: 'organisation-issues/status',
+		optionsLabelField: 'label',
+		optionsValueField: 'value',
+		label: 'status',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
+export const ORGANISATION_ISSUE_CATEGORY_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		optionsEndpoint: 'organisation-issues/category',
+		optionsLabelField: 'label',
+		optionsValueField: 'value',
+		label: 'category',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
+export const ORGANISATION_ISSUE_ORIGIN_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		optionsEndpoint: 'organisation-issues/origin',
+		optionsLabelField: 'label',
+		optionsValueField: 'value',
+		label: 'origin',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
+export const TREATMENT_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'risk-scenarios/treatment',
@@ -422,7 +603,7 @@ const TREATMENT_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const STATE_FILTER: ListViewFilterConfig = {
+export const STATE_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'risk-acceptances/state',
@@ -434,7 +615,7 @@ const STATE_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const APPROVER_FILTER: ListViewFilterConfig = {
+export const APPROVER_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'approver',
@@ -444,7 +625,41 @@ const APPROVER_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const RISK_ASSESSMENT_FILTER: ListViewFilterConfig = {
+export const REQUESTER_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'requester',
+		optionsEndpoint: 'users',
+		optionsLabelField: 'email',
+		multiple: true
+	}
+};
+
+export const LINKED_MODELS_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'linkedModels',
+		optionsEndpoint: 'validation-flows/linked_models',
+		optionsLabelField: 'label',
+		optionsValueField: 'value',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
+
+export const APPLIED_CONTROL_LINKED_MODELS_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'linkedModels',
+		optionsEndpoint: 'applied-controls/linked_models',
+		optionsLabelField: 'label',
+		optionsValueField: 'value',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
+
+export const RISK_ASSESSMENT_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'riskAssessment',
@@ -453,7 +668,7 @@ const RISK_ASSESSMENT_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const REFERENCE_CONTROL_FILTER: ListViewFilterConfig = {
+export const REFERENCE_CONTROL_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'referenceControl',
@@ -462,7 +677,7 @@ const REFERENCE_CONTROL_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const COMPLIANCE_ASSESSMENT_FILTER: ListViewFilterConfig = {
+export const COMPLIANCE_ASSESSMENT_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'complianceAssessment',
@@ -471,7 +686,7 @@ const COMPLIANCE_ASSESSMENT_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const PROVIDER_FILTER: ListViewFilterConfig = {
+export const PROVIDER_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'provider',
@@ -482,7 +697,7 @@ const PROVIDER_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const THREAT_FILTER: ListViewFilterConfig = {
+export const THREAT_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'threats',
@@ -491,7 +706,16 @@ const THREAT_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const ASSET_FILTER: ListViewFilterConfig = {
+export const LIBRARY_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'library',
+		optionsEndpoint: 'loaded-libraries',
+		multiple: true
+	}
+};
+
+export const ASSET_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'assets',
@@ -500,7 +724,7 @@ const ASSET_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const PROCESSING_FILTER: ListViewFilterConfig = {
+export const PROCESSING_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'processings',
@@ -509,16 +733,16 @@ const PROCESSING_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const QUALIFICATION_FILTER: ListViewFilterConfig = {
+export const QUALIFICATION_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'qualification',
-		optionsEndpoint: 'qualifications',
+		optionsEndpoint: 'terminologies?field_path=qualifications',
 		multiple: true
 	}
 };
 
-const PERSONAL_DATA_CATEGORY_FILTER: ListViewFilterConfig = {
+export const PERSONAL_DATA_CATEGORY_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'personal-data/category',
@@ -530,7 +754,7 @@ const PERSONAL_DATA_CATEGORY_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const SOLUTION_CRITICALITY_FILTER: ListViewFilterConfig = {
+export const SOLUTION_CRITICALITY_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'criticality',
@@ -539,7 +763,18 @@ const SOLUTION_CRITICALITY_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const ENTITY_CRITICALITY_FILTER: ListViewFilterConfig = {
+export const SOLUTION_OWNER_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'owner',
+		optionsLabelField: 'str',
+		optionsValueField: 'id',
+		optionsEndpoint: 'solutions/owner',
+		multiple: true
+	}
+};
+
+export const ENTITY_CRITICALITY_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'criticality',
@@ -547,7 +782,7 @@ const ENTITY_CRITICALITY_FILTER: ListViewFilterConfig = {
 		multiple: true
 	}
 };
-const RISK_IMPACT_FILTER: ListViewFilterConfig = {
+export const RISK_IMPACT_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'gravity',
@@ -558,7 +793,7 @@ const RISK_IMPACT_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const RISK_PROBABILITY_FILTER: ListViewFilterConfig = {
+export const RISK_PROBABILITY_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'likelihood',
@@ -569,42 +804,54 @@ const RISK_PROBABILITY_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const IS_SELECTED_FILTER: ListViewFilterConfig = {
+export const IS_SELECTED_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'is_selected',
 		options: YES_NO_OPTIONS,
-		multiple: true
+		multiple: false
 	}
 };
 
-const IS_RECURRENT_FILTER: ListViewFilterConfig = {
+export const IS_RECURRENT_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'is_recurrent',
 		options: YES_NO_OPTIONS,
+		multiple: false
+	}
+};
+
+export const TASK_TEMPLATE_ASSIGNED_TO_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'assigned_to',
+		optionsLabelField: 'str',
+		optionsValueField: 'id',
+		optionsEndpoint: 'actors',
 		multiple: true
 	}
 };
-const USER_IS_ACTIVE_FILTER: ListViewFilterConfig = {
+
+export const USER_IS_ACTIVE_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'is_active',
 		options: YES_NO_OPTIONS,
-		multiple: true
+		multiple: false
 	}
 };
 
-const USER_IS_THIRD_PARTY_FILTER: ListViewFilterConfig = {
+export const USER_IS_THIRD_PARTY_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'is_third_party',
 		options: YES_NO_OPTIONS,
-		multiple: true
+		multiple: false
 	}
 };
 
-const IS_ASSESSABLE_FILTER: ListViewFilterConfig = {
+export const IS_ASSESSABLE_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'assessable',
@@ -613,19 +860,18 @@ const IS_ASSESSABLE_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const RISK_ORIGIN_FILTER: ListViewFilterConfig = {
+export const RISK_ORIGIN_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'risk_origin',
-		optionsEndpoint: 'ro-to/risk-origin',
-		optionsLabelField: 'label',
-		optionsValueField: 'value',
+		optionsEndpoint: 'terminologies?field_path=ro_to.risk_origin&is_visible=true',
+		optionsLabelField: 'translated_name',
 		browserCache: 'force-cache',
 		multiple: true
 	}
 };
 
-const FEARED_EVENT_FILTER: ListViewFilterConfig = {
+export const FEARED_EVENT_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'feared_event',
@@ -634,7 +880,7 @@ const FEARED_EVENT_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const PERTINENCE_FILTER: ListViewFilterConfig = {
+export const PERTINENCE_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'pertinence',
@@ -646,7 +892,7 @@ const PERTINENCE_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const ENTITY_FILTER: ListViewFilterConfig = {
+export const ENTITY_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'entity',
@@ -655,7 +901,61 @@ const ENTITY_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const CURRENT_RISK_LEVEL_FILTER: ListViewFilterConfig = {
+export const PARENT_ENTITY_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'parentEntity',
+		optionsEndpoint: 'entities',
+		multiple: true
+	}
+};
+
+export const PROVIDER_ENTITY_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'providerEntity',
+		optionsEndpoint: 'entities',
+		multiple: true
+	}
+};
+export const BENEFICIARY_ENTITY_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'beneficiaryEntity',
+		optionsEndpoint: 'entities',
+		multiple: true
+	}
+};
+export const SOLUTION_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'solutions',
+		optionsEndpoint: 'solutions',
+		multiple: true
+	}
+};
+
+export const ENTITY_RELATIONSHIP_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		optionsEndpoint: 'terminologies?field_path=entity.relationship',
+		optionsLabelField: 'name',
+		label: 'relationship',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
+
+export const ACCREDITATION_AUTHORITY_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'authority',
+		optionsEndpoint: 'entities?relationship__name=accreditation_authority',
+		multiple: true
+	}
+};
+
+export const CURRENT_RISK_LEVEL_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'current_level',
@@ -666,7 +966,7 @@ const CURRENT_RISK_LEVEL_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const RESIDUAL_RISK_LEVEL_FILTER: ListViewFilterConfig = {
+export const RESIDUAL_RISK_LEVEL_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		...CURRENT_RISK_LEVEL_FILTER.props,
@@ -674,7 +974,7 @@ const RESIDUAL_RISK_LEVEL_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const INHERENT_RISK_LEVEL_FILTER: ListViewFilterConfig = {
+export const INHERENT_RISK_LEVEL_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		...CURRENT_RISK_LEVEL_FILTER.props,
@@ -683,19 +983,25 @@ const INHERENT_RISK_LEVEL_FILTER: ListViewFilterConfig = {
 };
 
 // TODO: TEST THIS
-const CURRENT_CRITICALITY_FILTER: ListViewFilterConfig = {
+export const CURRENT_CRITICALITY_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'current_criticality',
 		optionsLabelField: 'label',
 		optionsValueField: 'value',
-		options: [1, 2, 3, 4],
-		multiple: true
+		options: [
+			{ label: '1', value: 1 },
+			{ label: '2', value: 2 },
+			{ label: '3', value: 3 },
+			{ label: '4', value: 4 }
+		],
+		multiple: true,
+		translateOptions: false
 	}
 };
 
 // TODO: TEST THIS
-const RESIDUAL_CRITICALITY_FILTER: ListViewFilterConfig = {
+export const RESIDUAL_CRITICALITY_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		...CURRENT_CRITICALITY_FILTER.props,
@@ -703,7 +1009,7 @@ const RESIDUAL_CRITICALITY_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const STAKEHOLDER_FILTER: ListViewFilterConfig = {
+export const STAKEHOLDER_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'stakeholder',
@@ -713,7 +1019,7 @@ const STAKEHOLDER_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const FRAMEWORK_FILTER: ListViewFilterConfig = {
+export const FRAMEWORK_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'framework',
@@ -722,7 +1028,7 @@ const FRAMEWORK_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const LANGUAGE_FILTER: ListViewFilterConfig = {
+export const LANGUAGE_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'language',
@@ -734,7 +1040,7 @@ const LANGUAGE_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const ASSET_TYPE_FILTER: ListViewFilterConfig = {
+export const ASSET_TYPE_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'type',
@@ -746,18 +1052,25 @@ const ASSET_TYPE_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const ASSET_CLASS_FILTER: ListViewFilterConfig = {
-	//still broken
+export const ASSET_CLASS_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
-		label: 'assetClass',
-		optionsEndpoint: 'asset-class',
-		optionsLabelField: 'full_path',
-		optionsValueField: 'id',
+		label: 'asset_class',
+		optionsEndpoint: 'assets/asset_class',
+		multiple: true
+	}
+};
+
+const ASSET_IS_BUSINESS_FUNCTION_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'is_business_function',
+		options: YES_NO_OPTIONS,
 		multiple: false
 	}
 };
-const REFERENCE_CONTROL_CATEGORY_FILTER: ListViewFilterConfig = {
+
+export const REFERENCE_CONTROL_CATEGORY_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'category',
@@ -768,7 +1081,8 @@ const REFERENCE_CONTROL_CATEGORY_FILTER: ListViewFilterConfig = {
 		optionsValueField: 'value'
 	}
 };
-const FINDINGS_ASSESSMENTS_CATEGORY_FILTER: ListViewFilterConfig = {
+
+export const FINDINGS_ASSESSMENTS_CATEGORY_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'category',
@@ -779,19 +1093,19 @@ const FINDINGS_ASSESSMENTS_CATEGORY_FILTER: ListViewFilterConfig = {
 		optionsValueField: 'value'
 	}
 };
-const STAKEHOLDER_CATEGORY_FILTER: ListViewFilterConfig = {
+
+export const STAKEHOLDER_CATEGORY_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
+		optionsEndpoint: 'terminologies?field_path=entity.relationship',
+		optionsLabelField: 'name',
 		label: 'category',
-		optionsEndpoint: 'stakeholders/category',
-		multiple: true,
-		optionsLabelField: 'label',
 		browserCache: 'force-cache',
-		optionsValueField: 'value'
+		multiple: true
 	}
 };
 
-const CSF_FUNCTION_FILTER: ListViewFilterConfig = {
+export const CSF_FUNCTION_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		optionsEndpoint: 'reference-controls/csf_function',
@@ -803,46 +1117,97 @@ const CSF_FUNCTION_FILTER: ListViewFilterConfig = {
 	}
 };
 
-const OWNER_FILTER: ListViewFilterConfig = {
+export const APPLIED_CONTROL_CATEGORY_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
-		label: 'owner',
-		optionsLabelField: 'email',
-		optionsValueField: 'id',
-		optionsEndpoint: 'applied-controls/owner',
-		multiple: true
+		label: 'category',
+		optionsEndpoint: 'applied-controls/category',
+		multiple: true,
+		optionsLabelField: 'label',
+		browserCache: 'force-cache',
+		enableDoubleDash: true,
+		optionsValueField: 'value'
 	}
 };
-const FINDINGS_OWNER_FILTER: ListViewFilterConfig = {
+
+export const APPLIED_CONTROL_CSF_FUNCTION_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
-		label: 'owner',
-		optionsLabelField: 'email',
-		optionsValueField: 'id',
-		optionsEndpoint: 'findings/owner',
+		optionsEndpoint: 'applied-controls/csf_function',
+		optionsLabelField: 'label',
+		optionsValueField: 'value',
+		label: 'csfFunction',
+		browserCache: 'force-cache',
+		enableDoubleDash: true,
 		multiple: true
 	}
 };
 
-const HAS_UPDATE_FILTER: ListViewFilterConfig = {
+export const OWNER_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'owner',
+		optionsLabelField: 'str',
+		optionsValueField: 'id',
+		optionsEndpoint: 'actors',
+		multiple: true
+	}
+};
+
+export const FINDINGS_OWNER_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'owner',
+		optionsLabelField: 'str',
+		optionsValueField: 'id',
+		optionsEndpoint: 'actors',
+		multiple: true
+	}
+};
+
+export const LAST_OCCURENCE_STATUS_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'last_occurrence_status',
+		optionsEndpoint: 'task-templates/status',
+		optionsLabelField: 'label',
+		optionsValueField: 'value',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
+
+export const NEXT_OCCURENCE_STATUS_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'next_occurrence_status',
+		optionsEndpoint: 'task-templates/status',
+		optionsLabelField: 'label',
+		optionsValueField: 'value',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
+
+export const IS_LOADED_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'loadedLibraries',
+		options: YES_NO_OPTIONS,
+		multiple: false
+	}
+};
+
+export const IS_UPDATE_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'updateAvailable',
 		options: YES_NO_OPTIONS,
-		multiple: true
+		multiple: false
 	}
 };
 
-const MAPPING_SUGGESTED_FILTER: ListViewFilterConfig = {
-	component: AutocompleteSelect,
-	props: {
-		label: 'mappingSuggested',
-		options: YES_NO_OPTIONS,
-		multiple: true
-	}
-};
-
-const LIBRARY_TYPE_FILTER = {
+export const LIBRARY_TYPE_FILTER = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'objectType',
@@ -854,52 +1219,162 @@ const LIBRARY_TYPE_FILTER = {
 	}
 };
 
-const IS_ASSIGNED_FILTER: ListViewFilterConfig = {
+export const IS_ASSIGNED_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'isAssigned',
 		options: YES_NO_OPTIONS,
-		multiple: true
+		multiple: false
 	}
 };
 
-const FIELD_PATH_FILTER: ListViewFilterConfig = {
+export const PAST_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'past',
+		options: YES_NO_OPTIONS,
+		multiple: false
+	}
+};
+
+export const FIELD_PATH_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'field_path',
 		optionsEndpoint: 'terminologies/field_path',
 		optionsLabelField: 'label',
-		optionsValueField: 'label',
+		optionsValueField: 'value',
 		multiple: true
 	}
 };
 
-const BUILTIN_FILTER: ListViewFilterConfig = {
+export const IS_CUSTOM_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'is_custom',
+		options: YES_NO_OPTIONS,
+		multiple: false
+	}
+};
+
+export const BUILTIN_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'builtin',
 		options: YES_NO_OPTIONS,
-		multiple: true
+		multiple: false
 	}
 };
 
-const IS_VISIBLE_FILTER: ListViewFilterConfig = {
+export const IS_VISIBLE_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'is_visible',
 		options: YES_NO_OPTIONS,
+		multiple: false
+	}
+};
+
+export const EVIDENCE_STATUS_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'status',
+		optionsEndpoint: 'evidences/status',
+		optionsLabelField: 'label',
+		optionsValueField: 'value',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
+
+export const CONTRACT_STATUS_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'status',
+		optionsEndpoint: 'contracts/status',
+		optionsLabelField: 'label',
+		optionsValueField: 'value',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
+
+export const EVIDENCE_OWNER_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'owner',
+		optionsLabelField: 'str',
+		optionsValueField: 'id',
+		optionsEndpoint: 'actors',
+		multiple: true
+	}
+};
+
+export const VULNERABILITY_STATUS_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		optionsEndpoint: 'vulnerabilities/status',
+		optionsLabelField: 'label',
+		optionsValueField: 'value',
+		label: 'status',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
+
+export const VULNERABILITY_SEVERITY_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		optionsEndpoint: 'vulnerabilities/severity',
+		optionsLabelField: 'label',
+		optionsValueField: 'value',
+		label: 'severity',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
+
+export const SECURITY_ADVISORY_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		optionsEndpoint: 'security-advisories',
+		label: 'securityAdvisory',
+		multiple: true
+	}
+};
+
+export const CWE_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		optionsEndpoint: 'cwes',
+		label: 'cwe',
 		multiple: true
 	}
 };
 
 export const listViewFields = {
 	folders: {
-		head: ['name', 'description', 'parentDomain'],
-		body: ['name', 'description', 'parent_folder']
+		head: ['name', 'description', 'contentType', 'parentDomain', 'iamGroups', 'labels'],
+		body: [
+			'name',
+			'description',
+			'content_type',
+			'parent_folder',
+			'create_iam_groups',
+			'filtering_labels'
+		],
+		filters: {
+			content_type: CONTENT_TYPE_FILTER,
+			filtering_labels: LABELS_FILTER
+		}
 	},
 	perimeters: {
 		head: ['ref_id', 'name', 'description', 'defaultAssignee', 'domain'],
 		body: ['ref_id', 'name', 'description', 'default_assignee', 'folder'],
+		optionalFields: {
+			head: ['lcStatus', 'createdAt', 'updatedAt'],
+			body: ['lc_status', 'created_at', 'updated_at']
+		},
 		filters: {
 			folder: DOMAIN_FILTER,
 			lc_status: PERIMETER_STATUS_FILTER
@@ -910,36 +1385,83 @@ export const listViewFields = {
 		body: ['label']
 	},
 	'risk-matrices': {
-		head: ['name', 'description', 'provider', 'domain'],
-		body: ['name', 'description', 'provider', 'folder'],
+		head: ['name', 'description', 'provider', 'domain', 'isEnabled'],
+		body: ['name', 'description', 'provider', 'folder', 'is_enabled'],
 		meta: ['id', 'urn'],
 		filters: {
 			folder: DOMAIN_FILTER,
 			provider: {
 				...PROVIDER_FILTER,
 				props: { ...PROVIDER_FILTER.props, optionsEndpoint: 'risk-matrices/provider' }
+			},
+			is_enabled: {
+				component: AutocompleteSelect,
+				props: {
+					label: 'isEnabled',
+					options: YES_NO_OPTIONS,
+					multiple: false
+				}
 			}
 		}
 	},
 	vulnerabilities: {
-		head: ['ref_id', 'name', 'status', 'severity', 'applied_controls', 'folder', 'labels'],
+		head: [
+			'ref_id',
+			'name',
+			'status',
+			'severity',
+			'sla',
+			'dueDate',
+			'applied_controls',
+			'folder',
+			'labels'
+		],
 		body: [
 			'ref_id',
 			'name',
 			'status',
 			'severity',
+			'state',
+			'due_date',
 			'applied_controls',
 			'folder',
 			'filtering_labels'
 		],
 		filters: {
 			folder: DOMAIN_FILTER,
-			filtering_labels: LABELS_FILTER
+			filtering_labels: LABELS_FILTER,
+			status: VULNERABILITY_STATUS_FILTER,
+			severity: VULNERABILITY_SEVERITY_FILTER,
+			assets: ASSET_FILTER,
+			security_advisories: SECURITY_ADVISORY_FILTER,
+			cwes: CWE_FILTER
 		}
 	},
 	'risk-assessments': {
-		head: ['ref_id', 'name', 'riskMatrix', 'status', 'riskScenarios', 'perimeter'],
-		body: ['ref_id', 'str', 'risk_matrix', 'status', 'risk_scenarios_count', 'perimeter'],
+		head: [
+			'ref_id',
+			'name',
+			'riskMatrix',
+			'status',
+			'riskScenarios',
+			'folder',
+			'perimeter',
+			'updatedAt'
+		],
+		body: [
+			'ref_id',
+			'str',
+			'risk_matrix',
+			'status',
+			'risk_scenarios_count',
+			'folder',
+			'perimeter',
+			'updated_at'
+		],
+		optionalFields: {
+			head: ['createdAt'],
+			body: ['created_at']
+		},
 		filters: {
 			folder: DOMAIN_FILTER,
 			perimeter: PERIMETER_FILTER,
@@ -947,8 +1469,12 @@ export const listViewFields = {
 		}
 	},
 	threats: {
-		head: ['ref_id', 'name', 'description', 'provider', 'domain', 'labels'],
-		body: ['ref_id', 'name', 'description', 'provider', 'folder', 'filtering_labels'],
+		head: ['ref_id', 'name', 'description', 'library', 'domain', 'labels'],
+		body: ['ref_id', 'name', 'description', 'library', 'folder', 'filtering_labels'],
+		optionalFields: {
+			head: ['provider', 'createdAt', 'updatedAt'],
+			body: ['provider', 'created_at', 'updated_at']
+		},
 		meta: ['id', 'urn'],
 		filters: {
 			folder: DOMAIN_FILTER,
@@ -956,6 +1482,58 @@ export const listViewFields = {
 				...PROVIDER_FILTER,
 				props: { ...PROVIDER_FILTER.props, optionsEndpoint: 'threats/provider' }
 			},
+			library: LIBRARY_FILTER,
+			filtering_labels: LABELS_FILTER
+		}
+	},
+	'security-advisories': {
+		head: [
+			'ref_id',
+			'name',
+			'source',
+			'description',
+			'cvssBaseScore',
+			'epssScore',
+			'isActivelyExploited',
+			'publishedDate',
+			'domain',
+			'labels'
+		],
+		body: [
+			'ref_id',
+			'name',
+			'source',
+			'description',
+			'cvss_base_score',
+			'epss_score',
+			'is_actively_exploited',
+			'published_date',
+			'folder',
+			'filtering_labels'
+		],
+		meta: ['id', 'urn'],
+		filters: {
+			folder: DOMAIN_FILTER,
+			source: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'security-advisories/source',
+					optionsLabelField: 'label',
+					optionsValueField: 'value',
+					label: 'source',
+					browserCache: 'force-cache',
+					multiple: true
+				}
+			},
+			filtering_labels: LABELS_FILTER
+		}
+	},
+	cwes: {
+		head: ['ref_id', 'name', 'description', 'library', 'domain', 'labels'],
+		body: ['ref_id', 'name', 'description', 'library', 'folder', 'filtering_labels'],
+		meta: ['id', 'urn'],
+		filters: {
+			folder: DOMAIN_FILTER,
 			filtering_labels: LABELS_FILTER
 		}
 	},
@@ -964,6 +1542,7 @@ export const listViewFields = {
 			'ref_id',
 			'threats',
 			'name',
+			'owner',
 			'inherentLevel',
 			'existingAppliedControls',
 			'currentLevel',
@@ -971,14 +1550,13 @@ export const listViewFields = {
 			'extraAppliedControls',
 			'residualLevel',
 			'treatment',
-			'riskAssessment',
-			'control_impact',
-			'effort'
+			'riskAssessment'
 		],
 		body: [
 			'ref_id',
 			'threats',
 			'name',
+			'owner',
 			'inherent_level',
 			'existing_applied_controls',
 			'current_level',
@@ -986,22 +1564,25 @@ export const listViewFields = {
 			'applied_controls',
 			'residual_level',
 			'treatment',
-			'risk_assessment',
-			'control_impact',
-			'effort'
+			'risk_assessment'
 		],
+		optionalFields: {
+			head: ['createdAt', 'updatedAt'],
+			body: ['created_at', 'updated_at']
+		},
 		filters: {
 			folder: DOMAIN_FILTER,
 			perimeter: PERIMETER_FILTER,
 			treatment: TREATMENT_FILTER,
 			risk_assessment: RISK_ASSESSMENT_FILTER,
+			owner: OWNER_FILTER,
 			threats: THREAT_FILTER,
 			assets: ASSET_FILTER,
 			current_level: CURRENT_RISK_LEVEL_FILTER,
 			residual_level: RESIDUAL_RISK_LEVEL_FILTER,
 			within_tolerance: RISK_TOLERANCE_FILTER,
-			control_impact: APPLIED_CONTROL_IMPACT_FILTER,
-			effort: APPLIED_CONTROL_EFFORT_FILTER
+			qualifications: QUALIFICATION_FILTER,
+			filtering_labels: LABELS_FILTER
 		}
 	},
 	'risk-acceptances': {
@@ -1013,24 +1594,91 @@ export const listViewFields = {
 			approver: APPROVER_FILTER
 		}
 	},
-	'applied-controls': {
-		head: ['ref_id', 'name', 'priority', 'status', 'category', 'eta', 'domain', 'owner', 'labels'],
+	'validation-flows': {
+		head: [
+			'ref_id',
+			'status',
+			'createdAt',
+			'requester',
+			'validationDeadline',
+			'approver',
+			'linkedModels',
+			'labels',
+			'domain'
+		],
 		body: [
 			'ref_id',
-			'name',
-			'priority',
 			'status',
-			'category',
-			'eta',
-			'folder',
-			'owner',
-			'filtering_labels'
+			'created_at',
+			'requester',
+			'validation_deadline',
+			'approver',
+			'linked_models',
+			'filtering_labels',
+			'folder'
 		],
 		filters: {
 			folder: DOMAIN_FILTER,
+			status: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'validation-flows/status',
+					optionsLabelField: 'label',
+					optionsValueField: 'value',
+					label: 'status',
+					browserCache: 'force-cache',
+					multiple: true
+				}
+			},
+			requester: REQUESTER_FILTER,
+			approver: APPROVER_FILTER,
+			linked_models: LINKED_MODELS_FILTER,
+			filtering_labels: LABELS_FILTER
+		}
+	},
+	'applied-controls': {
+		head: [
+			'ref_id',
+			'name',
+			'assets',
+			'priority',
+			'status',
+			'owner',
+			'category',
+			'csfFunction',
+			'eta',
+			'domain',
+			'controlImpact',
+			'effort',
+			'linkedModels',
+			'labels'
+		],
+		body: [
+			'ref_id',
+			'name',
+			'assets',
+			'priority',
+			'status',
+			'owner',
+			'category',
+			'csf_function',
+			'eta',
+			'folder',
+			'control_impact',
+			'effort',
+			'linked_models',
+			'filtering_labels'
+		],
+		optionalFields: {
+			head: ['startDate', 'expiryDate', 'createdAt', 'updatedAt'],
+			body: ['start_date', 'expiry_date', 'created_at', 'updated_at']
+		},
+		filters: {
+			folder: DOMAIN_FILTER,
 			status: APPLIED_CONTROL_STATUS_FILTER,
-			category: REFERENCE_CONTROL_CATEGORY_FILTER,
-			csf_function: CSF_FUNCTION_FILTER,
+			assets: ASSET_FILTER,
+			category: APPLIED_CONTROL_CATEGORY_FILTER,
+			csf_function: APPLIED_CONTROL_CSF_FUNCTION_FILTER,
 			priority: PRIORITY_FILTER,
 			effort: EFFORT_FILTER,
 			control_impact: APPLIED_CONTROL_IMPACT_FILTER,
@@ -1038,7 +1686,8 @@ export const listViewFields = {
 			reference_control: REFERENCE_CONTROL_FILTER,
 			eta__lte: undefined,
 			is_assigned: IS_ASSIGNED_FILTER,
-			owner: OWNER_FILTER
+			owner: OWNER_FILTER,
+			linked_models: APPLIED_CONTROL_LINKED_MODELS_FILTER
 		}
 	},
 	policies: {
@@ -1064,6 +1713,10 @@ export const listViewFields = {
 			'folder',
 			'reference_control'
 		],
+		optionalFields: {
+			head: ['startDate', 'expiryDate', 'createdAt', 'updatedAt'],
+			body: ['start_date', 'expiry_date', 'created_at', 'updated_at']
+		},
 		filters: {
 			folder: DOMAIN_FILTER,
 			status: APPLIED_CONTROL_STATUS_FILTER,
@@ -1093,6 +1746,10 @@ export const listViewFields = {
 			'folder',
 			'filtering_labels'
 		],
+		optionalFields: {
+			head: ['createdAt', 'updatedAt'],
+			body: ['created_at', 'updated_at']
+		},
 		meta: ['id', 'urn'],
 		filters: {
 			folder: DOMAIN_FILTER,
@@ -1112,6 +1769,7 @@ export const listViewFields = {
 			'type',
 			'securityObjectives',
 			'disasterRecoveryObjectives',
+			'owner',
 			'domain',
 			'labels'
 		],
@@ -1121,13 +1779,20 @@ export const listViewFields = {
 			'type',
 			'security_objectives',
 			'disaster_recovery_objectives',
+			'owner',
 			'folder',
 			'filtering_labels'
 		],
+		optionalFields: {
+			head: ['referenceLink', 'createdAt', 'updatedAt'],
+			body: ['reference_link', 'created_at', 'updated_at']
+		},
 		filters: {
 			folder: DOMAIN_FILTER,
 			type: ASSET_TYPE_FILTER,
-			filtering_labels: LABELS_FILTER
+			filtering_labels: LABELS_FILTER,
+			asset_class: ASSET_CLASS_FILTER,
+			is_business_function: ASSET_IS_BUSINESS_FUNCTION_FILTER
 		}
 	},
 	'asset-class': {
@@ -1141,8 +1806,10 @@ export const listViewFields = {
 			'lastName',
 			'userGroups',
 			'isActive',
+			'expiryDate',
 			'keep_local_login',
-			'is_third_party'
+			'is_third_party',
+			'hasMfaEnabled'
 		],
 		body: [
 			'email',
@@ -1150,17 +1817,23 @@ export const listViewFields = {
 			'last_name',
 			'user_groups',
 			'is_active',
+			'expiry_date',
 			'keep_local_login',
-			'is_third_party'
+			'is_third_party',
+			'has_mfa_enabled'
 		],
 		filters: {
 			is_active: USER_IS_ACTIVE_FILTER,
 			is_third_party: USER_IS_THIRD_PARTY_FILTER
 		}
 	},
+	teams: {
+		head: ['name', 'description', 'teamEmail'],
+		body: ['name', 'description', 'team_email']
+	},
 	'user-groups': {
 		head: ['name'],
-		body: ['localization_dict'],
+		body: ['name'],
 		meta: ['id', 'builtin']
 	},
 	roles: {
@@ -1168,8 +1841,9 @@ export const listViewFields = {
 		body: ['name', 'description']
 	},
 	'role-assignments': {
-		head: ['user', 'userGroup', 'role', 'perimeter'],
-		body: ['user', 'user_group', 'role', 'perimeter_folders']
+		head: ['users', 'userGroup', 'role', 'domains', 'recursiveRoleAssignment', 'type'],
+		body: ['effective_users', 'user_group', 'role', 'perimeter_folders', 'is_recursive', 'builtin'],
+		meta: ['id', 'builtin']
 	},
 	frameworks: {
 		head: ['name', 'description', 'provider', 'complianceAssessments', 'domain'],
@@ -1184,8 +1858,32 @@ export const listViewFields = {
 		}
 	},
 	'compliance-assessments': {
-		head: ['ref_id', 'name', 'framework', 'perimeter', 'reviewProgress', 'createdAt', 'updatedAt'],
-		body: ['ref_id', 'name', 'framework', 'perimeter', 'progress', 'created_at', 'updated_at'],
+		head: [
+			'ref_id',
+			'name',
+			'version',
+			'framework',
+			'folder',
+			'perimeter',
+			'reviewProgress',
+			'createdAt',
+			'updatedAt'
+		],
+		body: [
+			'ref_id',
+			'name',
+			'version',
+			'framework',
+			'folder',
+			'perimeter',
+			'progress',
+			'created_at',
+			'updated_at'
+		],
+		optionalFields: {
+			head: ['status'],
+			body: ['status']
+		},
 		filters: {
 			folder: DOMAIN_FILTER,
 			perimeter: PERIMETER_FILTER,
@@ -1205,12 +1903,41 @@ export const listViewFields = {
 		}
 	},
 	evidences: {
-		head: ['name', 'file', 'size', 'description', 'folder', 'labels'],
-		body: ['name', 'attachment', 'size', 'description', 'folder', 'filtering_labels'],
+		head: ['name', 'folder', 'owner', 'status', 'updatedAt', 'labels', 'appliedControls'],
+		body: [
+			'name',
+			'folder',
+			'owner',
+			'status',
+			'updated_at',
+			'filtering_labels',
+			'applied_controls'
+		],
+		optionalFields: {
+			head: ['createdAt'],
+			body: ['created_at']
+		},
 		filters: {
 			folder: DOMAIN_FILTER,
+			filtering_labels: LABELS_FILTER,
+			status: EVIDENCE_STATUS_FILTER,
+			owner: EVIDENCE_OWNER_FILTER
+		}
+	},
+	'evidence-revisions': {
+		head: ['version', 'evidence', 'file', 'size', 'updatedAt'],
+		body: ['version', 'evidence', 'attachment', 'size', 'updated_at'],
+		filters: {
 			filtering_labels: LABELS_FILTER
 		}
+	},
+	'document-revisions': {
+		head: ['versionNumber', 'status', 'author', 'changeSummary', 'createdAt'],
+		body: ['version_number', 'status_display', 'author', 'change_summary', 'created_at']
+	},
+	'managed-documents': {
+		head: ['name', 'documentType', 'policy', 'locale', 'domain'],
+		body: ['name', 'document_type', 'policy', 'locale', 'folder']
 	},
 	requirements: {
 		head: ['ref_id', 'name', 'description', 'framework'],
@@ -1219,26 +1946,37 @@ export const listViewFields = {
 	},
 	libraries: {
 		head: ['provider', 'name', 'description', 'language', 'overview'],
-		body: ['provider', 'name', 'description', 'locales', 'overview']
+		body: ['provider', 'name', 'description', 'locales', 'objects_meta']
 	},
 	'stored-libraries': {
-		head: ['provider', 'ref_id', 'name', 'description', 'language', 'overview', 'publication_date'],
-		body: ['provider', 'ref_id', 'name', 'description', 'locales', 'overview', 'publication_date'],
+		head: [
+			'provider',
+			'builtin',
+			'ref_id',
+			'name',
+			'description',
+			'language',
+			'overview',
+			'publication_date'
+		],
+		body: [
+			'provider',
+			'builtin',
+			'ref_id',
+			'name',
+			'description',
+			'locales',
+			'objects_meta',
+			'publication_date'
+		],
 		filters: {
 			locale: LANGUAGE_FILTER,
 			provider: PROVIDER_FILTER,
 			object_type: LIBRARY_TYPE_FILTER,
-			mapping_suggested: MAPPING_SUGGESTED_FILTER
-		}
-	},
-	'loaded-libraries': {
-		head: ['provider', 'ref_id', 'name', 'description', 'language', 'overview', 'publication_date'],
-		body: ['provider', 'ref_id', 'name', 'description', 'locales', 'overview', 'publication_date'],
-		filters: {
-			locale: LANGUAGE_FILTER,
-			provider: PROVIDER_FILTER,
-			object_type: LIBRARY_TYPE_FILTER,
-			has_update: HAS_UPDATE_FILTER
+			is_loaded: IS_LOADED_FILTER,
+			is_custom: IS_CUSTOM_FILTER,
+			filtering_labels: LIBRARY_LABELS_FILTER,
+			is_update: IS_UPDATE_FILTER
 		}
 	},
 	'sso-settings': {
@@ -1249,22 +1987,62 @@ export const listViewFields = {
 		head: ['sourceFramework', 'targetFramework'],
 		body: ['source_framework', 'target_framework'],
 		filters: {
-			library__provider: {
+			provider: {
 				...PROVIDER_FILTER,
 				props: { ...PROVIDER_FILTER.props, optionsEndpoint: 'requirement-mapping-sets/provider' }
 			}
 		}
 	},
 	entities: {
-		head: ['name', 'description', 'domain', 'ownedFolders'],
-		body: ['name', 'description', 'folder', 'owned_folders'],
+		head: [
+			'refId',
+			'name',
+			'description',
+			'domain',
+			'parentEntity',
+			'relationship',
+			'defaultCriticality'
+		],
+		body: [
+			'ref_id',
+			'name',
+			'description',
+			'folder',
+			'parent_entity',
+			'relationship',
+			'default_criticality'
+		],
+		optionalFields: {
+			head: ['referenceLink', 'createdAt', 'updatedAt'],
+			body: ['reference_link', 'created_at', 'updated_at']
+		},
 		filters: {
-			folder: DOMAIN_FILTER
+			folder: DOMAIN_FILTER,
+			parent_entity: PARENT_ENTITY_FILTER,
+			relationship: ENTITY_RELATIONSHIP_FILTER
 		}
 	},
 	'entity-assessments': {
-		head: ['name', 'entity', 'perimeter', 'status', 'dueDate', 'criticality', 'conclusion'],
-		body: ['name', 'entity', 'perimeter', 'status', 'due_date', 'criticality', 'conclusion'],
+		head: [
+			'name',
+			'entity',
+			'perimeter',
+			'status',
+			'dueDate',
+			'criticality',
+			'conclusion',
+			'folder'
+		],
+		body: [
+			'name',
+			'entity',
+			'perimeter',
+			'status',
+			'due_date',
+			'criticality',
+			'conclusion',
+			'folder'
+		],
 		filters: {
 			perimeter: PERIMETER_FILTER,
 			entity: ENTITY_FILTER,
@@ -1274,11 +2052,46 @@ export const listViewFields = {
 		}
 	},
 	solutions: {
-		head: ['name', 'description', 'providerEntity', 'recipientEntity', 'criticality'],
-		body: ['name', 'description', 'provider_entity', 'recipient_entity', 'criticality'],
+		head: ['refId', 'name', 'description', 'providerEntity', 'criticality', 'labels'],
+		body: ['ref_id', 'name', 'description', 'provider_entity', 'criticality', 'filtering_labels'],
+		optionalFields: {
+			head: ['createdAt', 'updatedAt'],
+			body: ['created_at', 'updated_at']
+		},
 		filters: {
 			provider_entity: ENTITY_FILTER,
-			criticality: SOLUTION_CRITICALITY_FILTER
+			criticality: SOLUTION_CRITICALITY_FILTER,
+			filtering_labels: LABELS_FILTER
+		}
+	},
+	contracts: {
+		head: [
+			'refId',
+			'name',
+			'description',
+			'status',
+			'startDate',
+			'endDate',
+			'providerEntity',
+			'beneficiaryEntity',
+			'solutions'
+		],
+		body: [
+			'ref_id',
+			'name',
+			'description',
+			'status',
+			'start_date',
+			'end_date',
+			'provider_entity',
+			'beneficiary_entity',
+			'solutions'
+		],
+		filters: {
+			status: CONTRACT_STATUS_FILTER,
+			provider_entity: PROVIDER_ENTITY_FILTER,
+			beneficiary_entity: BENEFICIARY_ENTITY_FILTER,
+			solutions: SOLUTION_FILTER
 		}
 	},
 	representatives: {
@@ -1289,24 +2102,37 @@ export const listViewFields = {
 		}
 	},
 	'business-impact-analysis': {
-		head: ['name', 'perimeter', 'status'],
-		body: ['name', 'perimeter', 'status']
+		head: ['name', 'perimeter', 'folder', 'status'],
+		body: ['name', 'perimeter', 'folder', 'status'],
+		optionalFields: {
+			head: ['createdAt', 'updatedAt'],
+			body: ['created_at', 'updated_at']
+		},
+		filters: {
+			folder: DOMAIN_FILTER,
+			perimeter: PERIMETER_FILTER,
+			status: RISK_ASSESSMENT_STATUS_FILTER
+		}
 	},
 	'asset-assessments': {
 		head: [
+			'refId',
 			'asset',
 			'folder',
 			'bia',
-			'dependencies',
+			'childrenAssets',
+			'extraDependencies',
 			'associatedControls',
 			'recoveryDocumented',
 			'recoveryTested',
 			'recoveryTargetsMet'
 		],
 		body: [
+			'asset_ref_id',
 			'asset',
 			'asset_folder',
 			'bia',
+			'children_assets',
 			'dependencies',
 			'associated_controls',
 			'recovery_documented',
@@ -1318,56 +2144,236 @@ export const listViewFields = {
 		head: ['pointInTime', 'assetAssessment', 'qualiImpact', 'impactOn', 'justification'],
 		body: ['get_human_pit', 'asset_assessment', 'quali_impact', 'qualifications', 'justification']
 	},
-	processings: {
-		head: ['name', 'description', 'status', 'legalBasis', 'processingNature', 'folder'],
-		body: ['name', 'description', 'status', 'legal_basis', 'nature', 'folder'],
-		filters: {
-			folder: DOMAIN_FILTER,
-			status: PROCESSING_STATUS_FILTER,
-			legal_basis: PROCESSING_LEGAL_BASIS_FILTER
-		}
-	},
-	purposes: {
-		head: ['name', 'description', 'processing'],
-		body: ['name', 'description', 'processing'],
-		filters: {
-			processing: PROCESSING_FILTER
-		}
-	},
-	'personal-data': {
-		head: ['processing', 'name', 'category', 'isSensitive', 'retention', 'deletionPolicy'],
-		body: ['processing', 'name', 'category', 'is_sensitive', 'retention', 'deletion_policy'],
-		filters: {
-			processing: PROCESSING_FILTER,
-			category: PERSONAL_DATA_CATEGORY_FILTER
-		}
-	},
-	'data-subjects': {
-		head: ['name', 'description', 'category'],
-		body: ['name', 'description', 'category']
-	},
-	'data-recipients': {
-		head: ['name', 'description', 'category'],
-		body: ['name', 'description', 'category']
-	},
-	'data-contractors': {
-		head: ['name', 'description', 'entity', 'relationshipType', 'country', 'documentationLink'],
-		body: ['name', 'description', 'entity', 'relationship_type', 'country', 'documentation_link']
-	},
-	'data-transfers': {
-		head: ['name', 'description', 'entity', 'country', 'legalBasis', 'documentationLink'],
-		body: ['name', 'description', 'entity', 'country', 'legal_basis', 'documentation_link']
-	},
-	'ebios-rm': {
-		head: ['name', 'description', 'domain', 'quotationMethod'],
-		body: ['name', 'description', 'folder', 'quotation_method'],
+	'dora-incident-reports': {
+		head: [
+			'incident',
+			'incidentSubmission',
+			'reportCurrency',
+			'submittingEntity',
+			'folder',
+			'createdAt'
+		],
+		body: [
+			'incident',
+			'incident_submission',
+			'report_currency',
+			'submitting_entity',
+			'folder',
+			'created_at'
+		],
 		filters: {
 			folder: DOMAIN_FILTER
 		}
 	},
+	processings: {
+		head: ['refId', 'name', 'description', 'status', 'processingNature', 'labels', 'folder'],
+		body: ['ref_id', 'name', 'description', 'status', 'nature', 'filtering_labels', 'folder'],
+		filters: {
+			folder: DOMAIN_FILTER,
+			assigned_to: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'processings/assigned_to',
+					optionsLabelField: 'str',
+					label: 'assignedTo',
+					multiple: true
+				}
+			},
+			status: PROCESSING_STATUS_FILTER,
+			nature: PROCESSING_NATURE_FILTER,
+			filtering_labels: LABELS_FILTER
+		}
+	},
+	'right-requests': {
+		head: ['refId', 'name', 'requestType', 'status', 'owner', 'requestedOn', 'dueDate', 'folder'],
+		body: [
+			'ref_id',
+			'name',
+			'request_type',
+			'status',
+			'owner',
+			'requested_on',
+			'due_date',
+			'folder'
+		],
+		filters: {
+			folder: DOMAIN_FILTER,
+			owner: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'right-requests/owner',
+					optionsLabelField: 'str',
+					label: 'owner',
+					multiple: true
+				}
+			},
+			request_type: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'right-requests/request_type',
+					optionsLabelField: 'label',
+					optionsValueField: 'value',
+					label: 'requestType',
+					multiple: true
+				}
+			},
+			status: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'right-requests/status',
+					optionsLabelField: 'label',
+					optionsValueField: 'value',
+					label: 'status',
+					multiple: true
+				}
+			},
+			processings: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'processings',
+					label: 'processings',
+					multiple: true
+				}
+			}
+		}
+	},
+	'data-breaches': {
+		head: [
+			'refId',
+			'name',
+			'discoveredOn',
+			'breachType',
+			'riskLevel',
+			'status',
+			'affectedSubjectsCount',
+			'folder'
+		],
+		body: [
+			'ref_id',
+			'name',
+			'discovered_on',
+			'breach_type',
+			'risk_level',
+			'status',
+			'affected_subjects_count',
+			'folder'
+		],
+		filters: {
+			folder: DOMAIN_FILTER,
+			breach_type: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'data-breaches/breach_type',
+					optionsLabelField: 'label',
+					optionsValueField: 'value',
+					label: 'breachType',
+					multiple: true
+				}
+			},
+			risk_level: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'data-breaches/risk_level',
+					optionsLabelField: 'label',
+					optionsValueField: 'value',
+					label: 'riskLevel',
+					multiple: true
+				}
+			},
+			status: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'data-breaches/status',
+					optionsLabelField: 'label',
+					optionsValueField: 'value',
+					label: 'status',
+					multiple: true
+				}
+			},
+			affected_processings: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'processings',
+					label: 'affectedProcessings',
+					multiple: true
+				}
+			}
+		}
+	},
+	purposes: {
+		head: ['legalBasis', 'description', 'customName', 'processing'],
+		body: ['legal_basis', 'description', 'name', 'processing'],
+		filters: {
+			processing: PROCESSING_FILTER,
+			legal_basis: LEGAL_BASIS_FILTER
+		}
+	},
+	'personal-data': {
+		head: [
+			'category',
+			'isSensitive',
+			'retention',
+			'deletionPolicy',
+			'customName',
+			'assets',
+			'processing'
+		],
+		body: [
+			'category',
+			'is_sensitive',
+			'retention',
+			'deletion_policy',
+			'name',
+			'assets',
+			'processing'
+		],
+		filters: {
+			processing: PROCESSING_FILTER,
+			category: PERSONAL_DATA_CATEGORY_FILTER,
+			deletion_policy: { hide: true } as ListViewFilterConfig,
+			is_sensitive: { hide: true } as ListViewFilterConfig
+		}
+	},
+	'data-subjects': {
+		head: ['category', 'description', 'customName'],
+		body: ['category', 'description', 'name']
+	},
+	'data-recipients': {
+		head: ['category', 'description', 'customName'],
+		body: ['category', 'description', 'name']
+	},
+	'data-contractors': {
+		head: ['entity', 'relationshipType', 'country', 'customName', 'documentationLink'],
+		body: ['entity', 'relationship_type', 'country', 'name', 'documentation_link']
+	},
+	'data-transfers': {
+		head: ['entity', 'country', 'transferMechanism', 'customName', 'documentationLink'],
+		body: ['entity', 'country', 'transfer_mechanism', 'name', 'documentation_link'],
+		filters: {
+			transfer_mechanism: { hide: true } as ListViewFilterConfig
+		}
+	},
+	'ebios-rm': {
+		head: ['name', 'description', 'domain', 'status', 'quotationMethod', 'createdAt', 'updatedAt'],
+		body: [
+			'name',
+			'description',
+			'folder',
+			'status',
+			'quotation_method',
+			'created_at',
+			'updated_at'
+		],
+		filters: {
+			folder: DOMAIN_FILTER,
+			category: ORGANISATION_ISSUE_CATEGORY_FILTER,
+			origin: ORGANISATION_ISSUE_ORIGIN_FILTER,
+			status: ORGANISATION_ISSUE_STATUS_FILTER
+		}
+	},
 	'feared-events': {
-		head: ['selected', 'name', 'assets', 'description', 'qualifications', 'gravity'],
-		body: ['is_selected', 'name', 'assets', 'description', 'qualifications', 'gravity'],
+		head: ['selected', 'refId', 'name', 'assets', 'description', 'qualifications', 'gravity'],
+		body: ['is_selected', 'ref_id', 'name', 'assets', 'description', 'qualifications', 'gravity'],
 		filters: {
 			assets: ASSET_FILTER,
 			qualifications: QUALIFICATION_FILTER,
@@ -1405,14 +2411,30 @@ export const listViewFields = {
 		filters: {
 			is_selected: IS_SELECTED_FILTER,
 			entity: ENTITY_FILTER,
-			category: STAKEHOLDER_CATEGORY_FILTER,
-			current_criticality: CURRENT_CRITICALITY_FILTER,
-			residual_criticality: RESIDUAL_CRITICALITY_FILTER
+			category: STAKEHOLDER_CATEGORY_FILTER
 		}
 	},
 	'strategic-scenarios': {
-		head: ['ref_id', 'name', 'description', 'ro_to_couple', 'attackPaths', 'gravity'],
-		body: ['ref_id', 'name', 'description', 'ro_to_couple', 'attack_paths', 'gravity'],
+		head: [
+			'ref_id',
+			'name',
+			'description',
+			'ro_to_couple',
+			'fearedEvents',
+			'focusedFearedEvent',
+			'attackPaths',
+			'gravity'
+		],
+		body: [
+			'ref_id',
+			'name',
+			'description',
+			'ro_to_couple',
+			'feared_events',
+			'focused_feared_event',
+			'attack_paths',
+			'gravity'
+		],
 		filters: {
 			gravity: RISK_IMPACT_FILTER
 		}
@@ -1442,8 +2464,22 @@ export const listViewFields = {
 		}
 	},
 	'operational-scenarios': {
-		head: ['is_selected', 'attackPath', 'operatingModesDescription', 'threats', 'likelihood'],
-		body: ['is_selected', 'attack_path', 'operating_modes_description', 'threats', 'likelihood'],
+		head: [
+			'is_selected',
+			'strategicScenario',
+			'attackPath',
+			'operatingModes',
+			'operatingModesDescription',
+			'likelihood'
+		],
+		body: [
+			'is_selected',
+			'strategic_scenario',
+			'attack_path',
+			'operating_modes',
+			'operating_modes_description',
+			'likelihood'
+		],
 		filters: {
 			threats: THREAT_FILTER,
 			likelihood: RISK_PROBABILITY_FILTER,
@@ -1451,8 +2487,18 @@ export const listViewFields = {
 		}
 	},
 	'elementary-actions': {
-		head: ['ref_id', 'domain', '', 'name', 'attack_stage', 'threat'],
-		body: ['ref_id', 'domain', 'icon_fa_class', 'name', 'attack_stage', 'threat']
+		head: ['ref_id', 'folder', '', 'name', 'attack_stage', 'threat'],
+		body: ['ref_id', 'folder', 'icon_fa_class', 'name', 'attack_stage', 'threat'],
+		filters: {
+			attack_stage: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'elementary-actions/attack_stage',
+					label: 'attackStage',
+					multiple: true
+				}
+			}
+		}
 	},
 	'operating-modes': {
 		head: ['ref_id', 'name', 'likelihood'],
@@ -1463,8 +2509,30 @@ export const listViewFields = {
 		body: ['elementary_action', 'attack_stage', 'antecedents', 'logic_operator']
 	},
 	'security-exceptions': {
-		head: ['ref_id', 'name', 'severity', 'status', 'expiration_date', 'domain'],
-		body: ['ref_id', 'name', 'severity', 'status', 'expiration_date', 'folder'],
+		head: [
+			'ref_id',
+			'name',
+			'severity',
+			'status',
+			'expiration_date',
+			'domain',
+			'associatedObjectsCount',
+			'created_at'
+		],
+		body: [
+			'ref_id',
+			'name',
+			'severity',
+			'status',
+			'expiration_date',
+			'folder',
+			'associated_objects_count',
+			'created_at'
+		],
+		optionalFields: {
+			head: ['updatedAt'],
+			body: ['updated_at']
+		},
 		filters: {
 			folder: DOMAIN_FILTER,
 			severity: EXCEPTION_SEVERITY_FILTER,
@@ -1472,8 +2540,26 @@ export const listViewFields = {
 		}
 	},
 	'findings-assessments': {
-		head: ['ref_id', 'name', 'category', 'evidences', 'findings', 'perimeter'],
-		body: ['ref_id', 'name', 'category', 'evidences', 'findings_count', 'perimeter'],
+		head: [
+			'ref_id',
+			'name',
+			'category',
+			'evidences',
+			'findings',
+			'treatmentProgress',
+			'folder',
+			'perimeter'
+		],
+		body: [
+			'ref_id',
+			'name',
+			'category',
+			'evidences',
+			'findings_count',
+			'treatment_progress',
+			'folder',
+			'perimeter'
+		],
 		filters: {
 			folder: DOMAIN_FILTER,
 			perimeter: PERIMETER_FILTER,
@@ -1484,8 +2570,10 @@ export const listViewFields = {
 		head: [
 			'ref_id',
 			'name',
+			'description',
 			'findings_assessment',
 			'severity',
+			'priority',
 			'owner',
 			'status',
 			'applied_controls',
@@ -1494,17 +2582,24 @@ export const listViewFields = {
 		body: [
 			'ref_id',
 			'name',
+			'description',
 			'findings_assessment',
 			'severity',
+			'priority',
 			'owner',
 			'status',
 			'applied_controls',
 			'filtering_labels'
 		],
+		optionalFields: {
+			head: ['createdAt', 'updatedAt'],
+			body: ['created_at', 'updated_at']
+		},
 		filters: {
 			filtering_labels: LABELS_FILTER,
 			severity: FINDINGS_SEVERITY_FILTER,
 			status: FINDINGS_STATUS_FILTER,
+			priority: FINDINGS_PRIORITY_FILTER,
 			owner: FINDINGS_OWNER_FILTER
 		}
 	},
@@ -1517,6 +2612,8 @@ export const listViewFields = {
 			'detection',
 			'folder',
 			'qualifications',
+			'entities',
+			'reportedAt',
 			'updated_at'
 		],
 		body: [
@@ -1527,14 +2624,22 @@ export const listViewFields = {
 			'detection',
 			'folder',
 			'qualifications',
+			'entities',
+			'reported_at',
 			'updated_at'
 		],
+		optionalFields: {
+			head: ['createdAt'],
+			body: ['created_at']
+		},
 		filters: {
 			folder: DOMAIN_FILTER,
 			qualifications: QUALIFICATION_FILTER,
+			entities: ENTITY_FILTER,
 			status: INCIDENT_STATUS_FILTER,
 			detection: INCIDENT_DETECTION_FILTER,
-			severity: INCIDENT_SEVERITY_FILTER
+			severity: INCIDENT_SEVERITY_FILTER,
+			filtering_labels: LABELS_FILTER
 		}
 	},
 	'timeline-entries': {
@@ -1550,24 +2655,70 @@ export const listViewFields = {
 		}
 	},
 	'organisation-objectives': {
-		head: ['refId', 'name', 'domain', 'status', 'health', 'assignee'],
-		body: ['ref_id', 'name', 'folder', 'status', 'health', 'assigned_to'],
+		head: [
+			'refId',
+			'name',
+			'domain',
+			'status',
+			'health',
+			'isActive',
+			'startDate',
+			'eta',
+			'dueDate',
+			'closingDate',
+			'assignee'
+		],
+		body: [
+			'ref_id',
+			'name',
+			'folder',
+			'status',
+			'health',
+			'is_active',
+			'start_date',
+			'eta',
+			'due_date',
+			'closing_date',
+			'assigned_to'
+		],
 		filters: {
 			folder: DOMAIN_FILTER,
 			status: ORGANISATION_OBJECTIVE_STATUS_FILTER,
-			health: ORGANISATION_OBJECTIVE_HEALTH_FILTER
+			health: ORGANISATION_OBJECTIVE_HEALTH_FILTER,
+			is_active: USER_IS_ACTIVE_FILTER
 		}
 	},
 	'organisation-issues': {
-		head: ['name', 'category', 'origin', 'domain'],
-		body: ['name', 'category', 'origin', 'folder'],
+		head: [
+			'refId',
+			'name',
+			'category',
+			'origin',
+			'status',
+			'startDate',
+			'expirationDate',
+			'domain'
+		],
+		body: [
+			'ref_id',
+			'name',
+			'category',
+			'origin',
+			'status',
+			'start_date',
+			'expiration_date',
+			'folder'
+		],
 		filters: {
-			folder: DOMAIN_FILTER
+			folder: DOMAIN_FILTER,
+			category: ORGANISATION_ISSUE_CATEGORY_FILTER,
+			origin: ORGANISATION_ISSUE_ORIGIN_FILTER,
+			status: ORGANISATION_ISSUE_STATUS_FILTER
 		}
 	},
 	'quantitative-risk-studies': {
-		head: ['name', 'description', 'status', 'domain'],
-		body: ['name', 'description', 'status', 'folder'],
+		head: ['name', 'description', 'status', 'updatedAt', 'domain'],
+		body: ['name', 'description', 'status', 'updated_at', 'folder'],
 		filters: {
 			folder: DOMAIN_FILTER,
 			status: RISK_ASSESSMENT_STATUS_FILTER
@@ -1636,7 +2787,7 @@ export const listViewFields = {
 				props: {
 					label: 'is_selected',
 					options: YES_NO_OPTIONS,
-					multiple: true
+					multiple: false
 				}
 			},
 			risk_stage: RISK_STAGE_FILTER
@@ -1644,38 +2795,60 @@ export const listViewFields = {
 	},
 	'task-templates': {
 		head: [
+			'refId',
 			'name',
 			'is_recurrent',
 			'assigned_to',
+			'startDate',
 			'lastOccurrenceStatus',
 			'nextOccurrence',
 			'nextOccurrenceStatus',
-			'folder'
+			'folder',
+			'labels'
 		],
 		body: [
+			'ref_id',
 			'name',
 			'is_recurrent',
 			'assigned_to',
+			'task_date',
 			'last_occurrence_status',
 			'next_occurrence',
 			'next_occurrence_status',
-			'folder'
+			'folder',
+			'filtering_labels'
 		],
+		optionalFields: {
+			head: ['createdAt', 'updatedAt'],
+			body: ['created_at', 'updated_at']
+		},
 		filters: {
 			folder: DOMAIN_FILTER,
-			is_recurrent: IS_RECURRENT_FILTER
+			assigned_to: TASK_TEMPLATE_ASSIGNED_TO_FILTER,
+			is_recurrent: IS_RECURRENT_FILTER,
+			last_occurrence_status: LAST_OCCURENCE_STATUS_FILTER,
+			next_occurrence_status: NEXT_OCCURENCE_STATUS_FILTER,
+			filtering_labels: LABELS_FILTER
 		}
 	},
 	'task-nodes': {
-		head: ['due_date', 'status', 'evidences'],
-		body: ['due_date', 'status', 'evidences'],
+		head: ['due_date', 'status'],
+		body: ['due_date', 'status'],
 		filters: {
-			status: TASK_STATUS_FILTER
+			status: TASK_STATUS_FILTER,
+			past: PAST_FILTER
 		}
 	},
 	qualifications: {
 		head: ['name', 'abbreviation'],
 		body: ['name', 'abbreviation']
+	},
+	'custom-fields': {
+		head: ['model', 'key', 'label', 'fieldType', 'required', 'domain'],
+		body: ['model_label', 'key', 'label', 'field_type', 'required', 'folder'],
+		filters: {
+			folder: DOMAIN_FILTER
+		}
 	},
 	terminologies: {
 		head: ['field_path', 'name', 'description', 'translations', 'is_visible'],
@@ -1686,6 +2859,250 @@ export const listViewFields = {
 			is_visible: IS_VISIBLE_FILTER
 		}
 	},
+	'generic-collections': {
+		head: ['ref_id', 'name', 'description', 'labels', 'folder'],
+		body: ['ref_id', 'name', 'description', 'filtering_labels', 'folder'],
+		filters: {
+			folder: DOMAIN_FILTER,
+			filtering_labels: LABELS_FILTER
+		}
+	},
+	accreditations: {
+		head: ['ref_id', 'name', 'category', 'status', 'authority', 'author', 'expiry_date', 'folder'],
+		body: ['ref_id', 'name', 'category', 'status', 'authority', 'author', 'expiry_date', 'folder'],
+		filters: {
+			folder: DOMAIN_FILTER,
+			status: ACCREDITATION_STATUS_FILTER,
+			category: ACCREDITATION_CATEGORY_FILTER,
+			authority: ACCREDITATION_AUTHORITY_FILTER,
+			filtering_labels: LABELS_FILTER
+		}
+	},
+	projects: {
+		head: ['kind', 'ref_id', 'name', 'status', 'health', 'owner', 'progress', 'folder'],
+		body: ['kind', 'ref_id', 'name', 'status', 'health', 'owner', 'progress', 'folder'],
+		filters: {
+			folder: DOMAIN_FILTER,
+			kind: PROJECT_KIND_FILTER,
+			status: PROJECT_STATUS_FILTER,
+			health: PROJECT_HEALTH_FILTER,
+			filtering_labels: LABELS_FILTER
+		}
+	},
+	'responsibility-matrices': {
+		head: ['ref_id', 'name', 'preset', 'activities_count', 'folder'],
+		body: ['ref_id', 'name', 'preset', 'activities_count', 'folder'],
+		filters: {
+			folder: DOMAIN_FILTER,
+			filtering_labels: LABELS_FILTER
+		}
+	},
+	'responsibility-roles': {
+		head: ['code', 'name', 'taxonomy', 'color', 'order', 'builtin'],
+		body: ['code', 'name', 'taxonomy', 'color', 'order', 'builtin'],
+		filters: {}
+	},
+	'responsibility-matrix-activities': {
+		head: ['name', 'description', 'order', 'matrix'],
+		body: ['name', 'description', 'order', 'matrix'],
+		filters: {}
+	},
+	'responsibility-assignments': {
+		head: ['activity', 'actor', 'role'],
+		body: ['activity', 'actor', 'role'],
+		filters: {}
+	},
+	'metric-definitions': {
+		head: ['ref_id', 'name', 'description', 'category', 'unit', 'provider', 'labels', 'folder'],
+		body: [
+			'ref_id',
+			'name',
+			'description',
+			'category',
+			'unit',
+			'provider',
+			'filtering_labels',
+			'folder'
+		],
+		filters: {
+			folder: DOMAIN_FILTER,
+			category: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'metric-definitions/category',
+					optionsLabelField: 'label',
+					optionsValueField: 'value',
+					label: 'category',
+					browserCache: 'force-cache',
+					multiple: true
+				}
+			},
+			library: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'loaded-libraries',
+					label: 'library',
+					multiple: true
+				}
+			},
+			provider: {
+				...PROVIDER_FILTER,
+				props: {
+					...PROVIDER_FILTER.props,
+					optionsEndpoint: 'metric-definitions/provider'
+				}
+			},
+			filtering_labels: LABELS_FILTER
+		}
+	},
+	'metric-instances': {
+		head: [
+			'ref_id',
+			'name',
+			'metric_definition',
+			'rawValue',
+			'target_value',
+			'unit',
+			'status',
+			'lastRefresh',
+			'folder'
+		],
+		body: [
+			'ref_id',
+			'name',
+			'metric_definition',
+			'raw_value',
+			'target_value',
+			'unit',
+			'status',
+			'last_refresh',
+			'folder'
+		],
+		filters: {
+			folder: DOMAIN_FILTER,
+			metric_definition: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'metric-definitions',
+					label: 'metricDefinition',
+					multiple: true
+				}
+			},
+			status: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'metric-instances/status',
+					optionsLabelField: 'label',
+					optionsValueField: 'value',
+					label: 'status',
+					browserCache: 'force-cache',
+					multiple: true
+				}
+			},
+			owner: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'actors',
+					optionsLabelField: 'str',
+					label: 'owner',
+					multiple: true
+				}
+			},
+			filtering_labels: LABELS_FILTER
+		}
+	},
+	'custom-metric-samples': {
+		head: ['metric_instance', 'timestamp', 'display_value'],
+		body: ['metric_instance', 'timestamp', 'display_value']
+	},
+	dashboards: {
+		head: ['ref_id', 'name', 'description', 'widget_count', 'labels', 'folder'],
+		body: ['ref_id', 'name', 'description', 'widget_count', 'filtering_labels', 'folder'],
+		filters: {
+			folder: DOMAIN_FILTER,
+			filtering_labels: LABELS_FILTER
+		}
+	},
+	'dashboard-widgets': {
+		head: [
+			'display_title',
+			'metric_instance',
+			'chart_type_display',
+			'time_range_display',
+			'dashboard'
+		],
+		body: [
+			'display_title',
+			'metric_instance',
+			'chart_type_display',
+			'time_range_display',
+			'dashboard'
+		],
+		filters: {
+			folder: DOMAIN_FILTER,
+			dashboard: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'metrology/dashboards',
+					label: 'dashboard',
+					multiple: true
+				}
+			},
+			metric_instance: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'metrology/metric-instances',
+					label: 'metricInstance',
+					multiple: true
+				}
+			},
+			chart_type: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'metrology/dashboard-widgets/chart_type',
+					optionsLabelField: 'label',
+					optionsValueField: 'value',
+					label: 'chartType',
+					browserCache: 'force-cache',
+					multiple: true
+				}
+			}
+		}
+	},
+	'dashboard-text-widgets': {
+		head: ['display_title', 'dashboard'],
+		body: ['display_title', 'dashboard'],
+		filters: {
+			folder: DOMAIN_FILTER,
+			dashboard: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'metrology/dashboards',
+					label: 'dashboard',
+					multiple: true
+				}
+			}
+		}
+	},
+	'dashboard-builtin-widgets': {
+		head: ['display_title', 'dashboard'],
+		body: ['display_title', 'dashboard'],
+		filters: {
+			folder: DOMAIN_FILTER,
+			dashboard: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'metrology/dashboards',
+					label: 'dashboard',
+					multiple: true
+				}
+			}
+		}
+	},
+	actors: {
+		head: ['name', 'type'],
+		body: ['specific', 'type']
+	},
 	extra: {
 		filters: {
 			risk: undefined,
@@ -1693,6 +3110,14 @@ export const listViewFields = {
 			impact: undefined,
 			likelihood: undefined,
 			gravity: undefined
+		},
+		body: ['users']
+	},
+	journeys: {
+		head: ['name', 'preset', 'folder', 'appliedVersion', 'appliedAt', 'appliedBy'],
+		body: ['name', 'preset', 'folder', 'applied_version', 'applied_at', 'applied_by'],
+		filters: {
+			folder: DOMAIN_FILTER
 		}
 	}
 } as const satisfies ListViewFieldsConfig;
@@ -1708,22 +3133,587 @@ export const contextMenuActions = {
 		{ component: ChangeStatus, props: {} },
 		{ component: ChangeImpact, props: {} },
 		{ component: ChangeEffort, props: {} },
-		{ component: ChangePriority, props: {} }
+		{ component: ChangePriority, props: {} },
+		{ component: ChangeCsfFunction, props: {} },
+		{ component: ReplaceWith, props: {} }
 	],
+	evidences: [{ component: EvidenceChangeStatus, props: {} }],
+	'task-nodes': [{ component: TaskNodeChangeStatus, props: {} }],
 	'feared-events': [{ component: SelectObject, props: {} }],
 	'ro-to': [{ component: SelectObject, props: {} }],
 	stakeholders: [{ component: SelectObject, props: {} }],
 	'attack-paths': [{ component: SelectObject, props: {} }],
-	'operational-scenarios': [{ component: SelectObject, props: {} }]
+	'operational-scenarios': [{ component: SelectObject, props: {} }],
+	'elementary-actions': [{ component: ChangeAttackStage, props: {} }],
+	vulnerabilities: [
+		{ component: VulnerabilityChangeStatus, props: {} },
+		{ component: VulnerabilityChangeSeverity, props: {} }
+	]
 };
 
-export const getListViewFields = ({
+// Batch action configuration
+export interface BatchActionConfig {
+	type:
+		| 'delete'
+		| 'change_field'
+		| 'change_m2m'
+		| 'add_m2m'
+		| 'remove_m2m'
+		| 'change_folder'
+		| 'group'
+		| 'merge';
+	label: string;
+	icon: string;
+	field?: string;
+	optionsEndpoint?: string;
+	enableDoubleDash?: boolean;
+	multiSelect?: boolean;
+	children?: BatchActionConfig[];
+	minSelection?: number;
+	maxSelection?: number;
+}
+
+export const batchActions: Partial<Record<urlModel, BatchActionConfig[]>> = {
+	'applied-controls': [
+		{
+			type: 'group',
+			label: 'changeAttributes',
+			icon: 'fa-solid fa-sliders',
+			children: [
+				{
+					type: 'change_field',
+					label: 'changeStatus',
+					icon: 'fa-solid fa-arrow-right-arrow-left',
+					field: 'status',
+					optionsEndpoint: 'applied-controls/status'
+				},
+				{
+					type: 'change_field',
+					label: 'batchChangePriority',
+					icon: 'fa-solid fa-arrow-up-wide-short',
+					field: 'priority',
+					optionsEndpoint: 'applied-controls/priority',
+					enableDoubleDash: true
+				},
+				{
+					type: 'change_field',
+					label: 'changeCsfFunction',
+					icon: 'fa-solid fa-shield-halved',
+					field: 'csf_function',
+					optionsEndpoint: 'applied-controls/csf_function',
+					enableDoubleDash: true
+				}
+			]
+		},
+		{
+			type: 'change_m2m',
+			label: 'changeOwner',
+			icon: 'fa-solid fa-user-pen',
+			field: 'owner',
+			optionsEndpoint: 'actors',
+			multiSelect: true
+		},
+		{
+			type: 'group',
+			label: 'manageLabels',
+			icon: 'fa-solid fa-tags',
+			children: [
+				{
+					type: 'add_m2m',
+					label: 'addLabels',
+					icon: 'fa-solid fa-plus',
+					field: 'filtering_labels',
+					optionsEndpoint: 'filtering-labels',
+					multiSelect: true
+				},
+				{
+					type: 'remove_m2m',
+					label: 'removeLabels',
+					icon: 'fa-solid fa-minus',
+					field: 'filtering_labels',
+					optionsEndpoint: 'filtering-labels',
+					multiSelect: true
+				}
+			]
+		},
+		{
+			type: 'change_folder',
+			label: 'changeDomain',
+			icon: 'fa-solid fa-folder',
+			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
+		},
+		{
+			type: 'merge',
+			label: 'mergeControls',
+			icon: 'fa-solid fa-code-merge',
+			minSelection: 2,
+			maxSelection: 20
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	policies: [
+		{
+			type: 'change_field',
+			label: 'changeStatus',
+			icon: 'fa-solid fa-arrow-right-arrow-left',
+			field: 'status',
+			optionsEndpoint: 'policies/status'
+		},
+		{
+			type: 'change_folder',
+			label: 'changeDomain',
+			icon: 'fa-solid fa-folder',
+			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
+		},
+		{
+			type: 'merge',
+			label: 'mergeControls',
+			icon: 'fa-solid fa-code-merge',
+			minSelection: 2,
+			maxSelection: 20
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	evidences: [
+		{
+			type: 'change_field',
+			label: 'changeStatus',
+			icon: 'fa-solid fa-arrow-right-arrow-left',
+			field: 'status',
+			optionsEndpoint: 'evidences/status'
+		},
+		{
+			type: 'change_m2m',
+			label: 'changeOwner',
+			icon: 'fa-solid fa-user-pen',
+			field: 'owner',
+			optionsEndpoint: 'actors',
+			multiSelect: true
+		},
+		{
+			type: 'change_folder',
+			label: 'changeDomain',
+			icon: 'fa-solid fa-folder',
+			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	incidents: [
+		{
+			type: 'change_field',
+			label: 'changeStatus',
+			icon: 'fa-solid fa-arrow-right-arrow-left',
+			field: 'status',
+			optionsEndpoint: 'incidents/status'
+		},
+		{
+			type: 'change_folder',
+			label: 'changeDomain',
+			icon: 'fa-solid fa-folder',
+			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	'risk-scenarios': [
+		{
+			type: 'change_field',
+			label: 'changeTreatment',
+			icon: 'fa-solid fa-shield-halved',
+			field: 'treatment',
+			optionsEndpoint: 'risk-scenarios/treatment'
+		},
+		{
+			type: 'change_m2m',
+			label: 'changeOwner',
+			icon: 'fa-solid fa-user-pen',
+			field: 'owner',
+			optionsEndpoint: 'actors',
+			multiSelect: true
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	'risk-assessments': [
+		{
+			type: 'change_field',
+			label: 'changeStatus',
+			icon: 'fa-solid fa-arrow-right-arrow-left',
+			field: 'status',
+			optionsEndpoint: 'risk-assessments/status'
+		},
+		{
+			type: 'change_folder',
+			label: 'changeDomain',
+			icon: 'fa-solid fa-folder',
+			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	'compliance-assessments': [
+		{
+			type: 'change_field',
+			label: 'changeStatus',
+			icon: 'fa-solid fa-arrow-right-arrow-left',
+			field: 'status',
+			optionsEndpoint: 'compliance-assessments/status'
+		},
+		{
+			type: 'change_folder',
+			label: 'changeDomain',
+			icon: 'fa-solid fa-folder',
+			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	'business-impact-analysis': [
+		{
+			type: 'change_field',
+			label: 'changeStatus',
+			icon: 'fa-solid fa-arrow-right-arrow-left',
+			field: 'status',
+			optionsEndpoint: 'business-impact-analysis/status'
+		},
+		{
+			type: 'change_folder',
+			label: 'changeDomain',
+			icon: 'fa-solid fa-folder',
+			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	findings: [
+		{
+			type: 'change_field',
+			label: 'changeStatus',
+			icon: 'fa-solid fa-arrow-right-arrow-left',
+			field: 'status',
+			optionsEndpoint: 'findings/status'
+		},
+		{
+			type: 'change_m2m',
+			label: 'changeOwner',
+			icon: 'fa-solid fa-user-pen',
+			field: 'owner',
+			optionsEndpoint: 'actors',
+			multiSelect: true
+		},
+		{
+			type: 'group',
+			label: 'manageLabels',
+			icon: 'fa-solid fa-tags',
+			children: [
+				{
+					type: 'add_m2m',
+					label: 'addLabels',
+					icon: 'fa-solid fa-plus',
+					field: 'filtering_labels',
+					optionsEndpoint: 'filtering-labels',
+					multiSelect: true
+				},
+				{
+					type: 'remove_m2m',
+					label: 'removeLabels',
+					icon: 'fa-solid fa-minus',
+					field: 'filtering_labels',
+					optionsEndpoint: 'filtering-labels',
+					multiSelect: true
+				}
+			]
+		},
+		{
+			type: 'change_folder',
+			label: 'changeDomain',
+			icon: 'fa-solid fa-folder',
+			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	'task-nodes': [
+		{
+			type: 'change_field',
+			label: 'changeStatus',
+			icon: 'fa-solid fa-arrow-right-arrow-left',
+			field: 'status',
+			optionsEndpoint: 'task-nodes/status'
+		}
+	],
+	'requirement-assessments': [
+		{
+			type: 'change_field',
+			label: 'changeResult',
+			icon: 'fa-solid fa-clipboard-check',
+			field: 'result',
+			optionsEndpoint: 'requirement-assessments/result'
+		}
+	],
+	'organisation-objectives': [
+		{
+			type: 'change_field',
+			label: 'changeStatus',
+			icon: 'fa-solid fa-arrow-right-arrow-left',
+			field: 'status',
+			optionsEndpoint: 'organisation-objectives/status'
+		},
+		{
+			type: 'change_field',
+			label: 'changeHealth',
+			icon: 'fa-solid fa-heart-pulse',
+			field: 'health',
+			optionsEndpoint: 'organisation-objectives/health'
+		},
+		{
+			type: 'change_field',
+			label: 'changeIsActive',
+			icon: 'fa-solid fa-toggle-on',
+			field: 'is_active',
+			optionsEndpoint: 'organisation-objectives/is_active'
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	'task-templates': [
+		{
+			type: 'change_m2m',
+			label: 'changeAssignee',
+			icon: 'fa-solid fa-user-pen',
+			field: 'assigned_to',
+			optionsEndpoint: 'actors',
+			multiSelect: true
+		},
+		{
+			type: 'change_folder',
+			label: 'changeDomain',
+			icon: 'fa-solid fa-folder',
+			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	assets: [
+		{
+			type: 'change_m2m',
+			label: 'changeOwner',
+			icon: 'fa-solid fa-user-pen',
+			field: 'owner',
+			optionsEndpoint: 'actors',
+			multiSelect: true
+		},
+		{
+			type: 'change_folder',
+			label: 'changeDomain',
+			icon: 'fa-solid fa-folder',
+			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	'security-exceptions': [
+		{
+			type: 'change_field',
+			label: 'changeStatus',
+			icon: 'fa-solid fa-arrow-right-arrow-left',
+			field: 'status',
+			optionsEndpoint: 'security-exceptions/status'
+		},
+		{
+			type: 'change_folder',
+			label: 'changeDomain',
+			icon: 'fa-solid fa-folder',
+			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	vulnerabilities: [
+		{
+			type: 'change_field',
+			label: 'changeStatus',
+			icon: 'fa-solid fa-arrow-right-arrow-left',
+			field: 'status',
+			optionsEndpoint: 'vulnerabilities/status'
+		},
+		{
+			type: 'change_field',
+			label: 'changeSeverity',
+			icon: 'fa-solid fa-arrow-up-wide-short',
+			field: 'severity',
+			optionsEndpoint: 'vulnerabilities/severity'
+		},
+		{
+			type: 'change_folder',
+			label: 'changeDomain',
+			icon: 'fa-solid fa-folder',
+			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	'security-advisories': [
+		{
+			type: 'change_folder',
+			label: 'changeDomain',
+			icon: 'fa-solid fa-folder',
+			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	cwes: [
+		{
+			type: 'change_folder',
+			label: 'changeDomain',
+			icon: 'fa-solid fa-folder',
+			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	campaigns: [
+		{
+			type: 'change_field',
+			label: 'changeStatus',
+			icon: 'fa-solid fa-arrow-right-arrow-left',
+			field: 'status',
+			optionsEndpoint: 'campaigns/status'
+		},
+		{
+			type: 'change_folder',
+			label: 'changeDomain',
+			icon: 'fa-solid fa-folder',
+			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	contracts: [
+		{
+			type: 'change_field',
+			label: 'changeStatus',
+			icon: 'fa-solid fa-arrow-right-arrow-left',
+			field: 'status',
+			optionsEndpoint: 'contracts/status'
+		},
+		{
+			type: 'change_m2m',
+			label: 'changeOwner',
+			icon: 'fa-solid fa-user-pen',
+			field: 'owner',
+			optionsEndpoint: 'actors',
+			multiSelect: true
+		},
+		{
+			type: 'change_folder',
+			label: 'changeDomain',
+			icon: 'fa-solid fa-folder',
+			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	'organisation-issues': [
+		{
+			type: 'change_folder',
+			label: 'changeDomain',
+			icon: 'fa-solid fa-folder',
+			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	'validation-flows': [{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }],
+	'quantitative-risk-studies': [{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }],
+	'ebios-rm': [{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }],
+	entities: [
+		{
+			type: 'change_folder',
+			label: 'changeDomain',
+			icon: 'fa-solid fa-folder',
+			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	representatives: [{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }],
+	solutions: [{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }],
+	'entity-assessments': [{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }],
+	'data-transfers': [
+		{
+			type: 'change_field',
+			label: 'changeTransferMechanism',
+			icon: 'fa-solid fa-right-left',
+			field: 'transfer_mechanism',
+			optionsEndpoint: 'data-transfers/transfer_mechanism'
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	'personal-data': [
+		{
+			type: 'change_field',
+			label: 'changeDeletionPolicy',
+			icon: 'fa-solid fa-clock-rotate-left',
+			field: 'deletion_policy',
+			optionsEndpoint: 'personal-data/deletion_policy'
+		},
+		{
+			type: 'change_field',
+			label: 'changeIsSensitive',
+			icon: 'fa-solid fa-shield-halved',
+			field: 'is_sensitive',
+			optionsEndpoint: 'personal-data/is_sensitive'
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	processings: [
+		{
+			type: 'change_field',
+			label: 'changeStatus',
+			icon: 'fa-solid fa-arrow-right-arrow-left',
+			field: 'status',
+			optionsEndpoint: 'processings/status'
+		},
+		{
+			type: 'change_folder',
+			label: 'changeDomain',
+			icon: 'fa-solid fa-folder',
+			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	'findings-assessments': [
+		{
+			type: 'change_field',
+			label: 'changeStatus',
+			icon: 'fa-solid fa-arrow-right-arrow-left',
+			field: 'status',
+			optionsEndpoint: 'findings-assessments/status'
+		},
+		{
+			type: 'change_folder',
+			label: 'changeDomain',
+			icon: 'fa-solid fa-folder',
+			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	],
+	'metric-instances': [
+		{
+			type: 'change_field',
+			label: 'changeStatus',
+			icon: 'fa-solid fa-arrow-right-arrow-left',
+			field: 'status',
+			optionsEndpoint: 'metric-instances/status'
+		},
+		{
+			type: 'change_folder',
+			label: 'changeDomain',
+			icon: 'fa-solid fa-folder',
+			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
+		},
+		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
+	]
+};
+
+export function getBatchActions(model: urlModel): BatchActionConfig[] {
+	return batchActions[model] ?? [];
+}
+
+export function getListViewFields({
 	key,
-	featureFlags = {}
+	featureFlags = {},
+	includeOptional = false
 }: {
 	key: string;
 	featureFlags: Record<string, boolean>;
-}) => {
+	includeOptional?: boolean;
+}) {
 	if (!Object.keys(listViewFields).includes(key)) {
 		return { head: [], body: [] };
 	}
@@ -1747,17 +3737,21 @@ export const getListViewFields = ({
 		body = body.filter((_, index) => !indicesToPop.includes(index));
 	}
 
+	// Optional fields are appended after the defaults but are hidden by default in the UI.
+	if (includeOptional && baseEntry.optionalFields) {
+		head = [...head, ...baseEntry.optionalFields.head];
+		body = [...body, ...baseEntry.optionalFields.body];
+	}
+
 	return {
 		...baseEntry,
 		head,
 		body
 	};
-};
-
-function insertField(fields: string[], fieldToInsert: string, afterField: string): string[] {
-	const index = fields.indexOf(afterField);
-	if (index === -1) return fields;
-	const clone = [...fields];
-	clone.splice(index + 1, 0, fieldToInsert);
-	return clone;
 }
+
+export const headData = (model: urlModel) =>
+	listViewFields[model].body.reduce((obj, key, index) => {
+		obj[key] = listViewFields[model].head[index];
+		return obj;
+	}, {});

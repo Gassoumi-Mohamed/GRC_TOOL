@@ -1,0 +1,752 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1880" height="5126" viewBox="0 0 1880 5126">
+<defs>
+<marker id='arrow' markerWidth='10' markerHeight='10' refX='9' refY='3' orient='auto' markerUnits='strokeWidth'>
+<path d='M0,0 L0,6 L9,3 z' fill='#6b7280' />
+</marker>
+</defs>
+<rect width='100%' height='100%' fill='#ffffff'/>
+<text x='40' y='44' font-size='26' font-family='Arial' font-weight='700' fill='#4338ca'>CISO Assistant - Diagramme de classes</text>
+<text x='40' y='72' font-size='14' font-family='Arial' fill='#475569'>128 classes - 326 associations détectées</text>
+<rect x='40' y='142' width='420' height='124' rx='12' fill='#f8fafc' stroke='#cbd5e1'/>
+<rect x='40' y='142' width='420' height='42' rx='12' fill='#ede9fe' stroke='#cbd5e1'/>
+<text x='54' y='169' font-size='15' font-family='Arial' font-weight='700' fill='#312e81'>cal</text>
+<rect x='52' y='196' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='64' y='214' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Event</text>
+<text x='64' y='230' font-size='10' font-family='Arial' fill='#64748b'>4 champs</text>
+<rect x='500' y='142' width='420' height='448' rx='12' fill='#f8fafc' stroke='#cbd5e1'/>
+<rect x='500' y='142' width='420' height='42' rx='12' fill='#ede9fe' stroke='#cbd5e1'/>
+<text x='514' y='169' font-size='15' font-family='Arial' font-weight='700' fill='#312e81'>chat</text>
+<rect x='512' y='196' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='524' y='214' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>AgentAction</text>
+<text x='524' y='230' font-size='10' font-family='Arial' fill='#64748b'>15 champs</text>
+<rect x='512' y='250' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='524' y='268' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>AgentRun</text>
+<text x='524' y='284' font-size='10' font-family='Arial' fill='#64748b'>19 champs</text>
+<rect x='512' y='304' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='524' y='322' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>ChatMessage</text>
+<text x='524' y='338' font-size='10' font-family='Arial' fill='#64748b'>8 champs</text>
+<rect x='512' y='358' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='524' y='376' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>ChatSession</text>
+<text x='524' y='392' font-size='10' font-family='Arial' fill='#64748b'>5 champs</text>
+<rect x='512' y='412' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='524' y='430' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>IndexedDocument</text>
+<text x='524' y='446' font-size='10' font-family='Arial' fill='#64748b'>11 champs</text>
+<rect x='512' y='466' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='524' y='484' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>QuestionnaireQuestion</text>
+<text x='524' y='500' font-size='10' font-family='Arial' fill='#64748b'>7 champs</text>
+<rect x='512' y='520' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='524' y='538' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>QuestionnaireRun</text>
+<text x='524' y='554' font-size='10' font-family='Arial' fill='#64748b'>9 champs</text>
+<rect x='960' y='142' width='420' height='3202' rx='12' fill='#f8fafc' stroke='#cbd5e1'/>
+<rect x='960' y='142' width='420' height='42' rx='12' fill='#ede9fe' stroke='#cbd5e1'/>
+<text x='974' y='169' font-size='15' font-family='Arial' font-weight='700' fill='#312e81'>core</text>
+<rect x='972' y='196' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='214' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Actor</text>
+<text x='984' y='230' font-size='10' font-family='Arial' fill='#64748b'>3 champs</text>
+<rect x='972' y='250' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='268' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Answer</text>
+<text x='984' y='284' font-size='10' font-family='Arial' fill='#64748b'>4 champs</text>
+<rect x='972' y='304' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='322' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>AppliedControl</text>
+<text x='984' y='338' font-size='10' font-family='Arial' fill='#64748b'>21 champs</text>
+<rect x='972' y='358' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='376' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Assessment</text>
+<text x='984' y='392' font-size='10' font-family='Arial' fill='#64748b'>7 champs</text>
+<rect x='972' y='412' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='430' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Asset</text>
+<text x='984' y='446' font-size='10' font-family='Arial' fill='#64748b'>20 champs</text>
+<rect x='972' y='466' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='484' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>AssetCapability</text>
+<text x='984' y='500' font-size='10' font-family='Arial' fill='#64748b'>1 champs</text>
+<rect x='972' y='520' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='538' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>AssetClass</text>
+<text x='984' y='554' font-size='10' font-family='Arial' fill='#64748b'>1 champs</text>
+<rect x='972' y='574' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='592' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Campaign</text>
+<text x='984' y='608' font-size='10' font-family='Arial' fill='#64748b'>5 champs</text>
+<rect x='972' y='628' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='646' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Comment</text>
+<text x='984' y='662' font-size='10' font-family='Arial' fill='#64748b'>9 champs</text>
+<rect x='972' y='682' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='700' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>ComplianceAssessment</text>
+<text x='984' y='716' font-size='10' font-family='Arial' fill='#64748b'>15 champs</text>
+<rect x='972' y='736' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='754' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>CustomEmailTemplate</text>
+<text x='984' y='770' font-size='10' font-family='Arial' fill='#64748b'>5 champs</text>
+<rect x='972' y='790' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='808' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>CustomWordTemplate</text>
+<text x='984' y='824' font-size='10' font-family='Arial' fill='#64748b'>4 champs</text>
+<rect x='972' y='844' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='862' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Evidence</text>
+<text x='984' y='878' font-size='10' font-family='Arial' fill='#64748b'>4 champs</text>
+<rect x='972' y='898' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='916' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>EvidenceRevision</text>
+<text x='984' y='932' font-size='10' font-family='Arial' fill='#64748b'>7 champs</text>
+<rect x='972' y='952' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='970' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>FilteringLabel</text>
+<text x='984' y='986' font-size='10' font-family='Arial' fill='#64748b'>1 champs</text>
+<rect x='972' y='1006' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='1024' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>FilteringLabelMixin</text>
+<text x='984' y='1040' font-size='10' font-family='Arial' fill='#64748b'>1 champs</text>
+<rect x='972' y='1060' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='1078' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Finding</text>
+<text x='984' y='1094' font-size='10' font-family='Arial' fill='#64748b'>12 champs</text>
+<rect x='972' y='1114' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='1132' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>FindingsAssessment</text>
+<text x='984' y='1148' font-size='10' font-family='Arial' fill='#64748b'>3 champs</text>
+<rect x='972' y='1168' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='1186' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>FlowEvent</text>
+<text x='984' y='1202' font-size='10' font-family='Arial' fill='#64748b'>5 champs</text>
+<rect x='972' y='1222' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='1240' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Framework</text>
+<text x='984' y='1256' font-size='10' font-family='Arial' fill='#64748b'>8 champs</text>
+<rect x='972' y='1276' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='1294' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>HistoricalMetric</text>
+<text x='984' y='1310' font-size='10' font-family='Arial' fill='#64748b'>5 champs</text>
+<rect x='972' y='1330' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='1348' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>I18nObjectMixin</text>
+<text x='984' y='1364' font-size='10' font-family='Arial' fill='#64748b'>2 champs</text>
+<rect x='972' y='1384' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='1402' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Incident</text>
+<text x='984' y='1418' font-size='10' font-family='Arial' fill='#64748b'>18 champs</text>
+<rect x='972' y='1438' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='1456' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>LibraryFilteringLabel</text>
+<text x='984' y='1472' font-size='10' font-family='Arial' fill='#64748b'>1 champs</text>
+<rect x='972' y='1492' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='1510' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>LibraryMixin</text>
+<text x='984' y='1526' font-size='10' font-family='Arial' fill='#64748b'>8 champs</text>
+<rect x='972' y='1546' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='1564' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>LoadedLibrary</text>
+<text x='984' y='1580' font-size='10' font-family='Arial' fill='#64748b'>1 champs</text>
+<rect x='972' y='1600' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='1618' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>OrganisationIssue</text>
+<text x='984' y='1634' font-size='10' font-family='Arial' fill='#64748b'>8 champs</text>
+<rect x='972' y='1654' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='1672' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>OrganisationObjective</text>
+<text x='984' y='1688' font-size='10' font-family='Arial' fill='#64748b'>14 champs</text>
+<rect x='972' y='1708' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='1726' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Perimeter</text>
+<text x='984' y='1742' font-size='10' font-family='Arial' fill='#64748b'>3 champs</text>
+<rect x='972' y='1762' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='1780' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Policy</text>
+<text x='984' y='1796' font-size='10' font-family='Arial' fill='#64748b'>1 champs</text>
+<rect x='972' y='1816' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='1834' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Preset</text>
+<text x='984' y='1850' font-size='10' font-family='Arial' fill='#64748b'>10 champs</text>
+<rect x='972' y='1870' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='1888' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>PresetJourney</text>
+<text x='984' y='1904' font-size='10' font-family='Arial' fill='#64748b'>5 champs</text>
+<rect x='972' y='1924' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='1942' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>PresetJourneyStep</text>
+<text x='984' y='1958' font-size='10' font-family='Arial' fill='#64748b'>14 champs</text>
+<rect x='972' y='1978' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='1996' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Question</text>
+<text x='984' y='2012' font-size='10' font-family='Arial' fill='#64748b'>11 champs</text>
+<rect x='972' y='2032' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='2050' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>QuestionChoice</text>
+<text x='984' y='2066' font-size='10' font-family='Arial' fill='#64748b'>12 champs</text>
+<rect x='972' y='2086' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='2104' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>ReferenceControl</text>
+<text x='984' y='2120' font-size='10' font-family='Arial' fill='#64748b'>5 champs</text>
+<rect x='972' y='2140' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='2158' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>ReferentialObjectMixin</text>
+<text x='984' y='2174' font-size='10' font-family='Arial' fill='#64748b'>7 champs</text>
+<rect x='972' y='2194' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='2212' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>RequirementAssessment</text>
+<text x='984' y='2228' font-size='10' font-family='Arial' fill='#64748b'>17 champs</text>
+<rect x='972' y='2248' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='2266' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>RequirementAssignment</text>
+<text x='984' y='2282' font-size='10' font-family='Arial' fill='#64748b'>4 champs</text>
+<rect x='972' y='2302' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='2320' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>RequirementAssignmentEvent</text>
+<text x='984' y='2336' font-size='10' font-family='Arial' fill='#64748b'>4 champs</text>
+<rect x='972' y='2356' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='2374' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>RequirementMapping</text>
+<text x='984' y='2390' font-size='10' font-family='Arial' fill='#64748b'>7 champs</text>
+<rect x='972' y='2410' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='2428' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>RequirementMappingSet</text>
+<text x='984' y='2444' font-size='10' font-family='Arial' fill='#64748b'>3 champs</text>
+<rect x='972' y='2464' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='2482' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>RequirementNode</text>
+<text x='984' y='2498' font-size='10' font-family='Arial' fill='#64748b'>16 champs</text>
+<rect x='972' y='2518' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='2536' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>RequirementNodeAttachment</text>
+<text x='984' y='2552' font-size='10' font-family='Arial' fill='#64748b'>4 champs</text>
+<rect x='972' y='2572' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='2590' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>RiskAcceptance</text>
+<text x='984' y='2606' font-size='10' font-family='Arial' fill='#64748b'>8 champs</text>
+<rect x='972' y='2626' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='2644' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>RiskAssessment</text>
+<text x='984' y='2660' font-size='10' font-family='Arial' fill='#64748b'>5 champs</text>
+<rect x='972' y='2680' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='2698' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>RiskMatrix</text>
+<text x='984' y='2714' font-size='10' font-family='Arial' fill='#64748b'>3 champs</text>
+<rect x='972' y='2734' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='2752' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>RiskScenario</text>
+<text x='984' y='2768' font-size='10' font-family='Arial' fill='#64748b'>27 champs</text>
+<rect x='972' y='2788' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='2806' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>SecurityException</text>
+<text x='984' y='2822' font-size='10' font-family='Arial' fill='#64748b'>9 champs</text>
+<rect x='972' y='2842' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='2860' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>StoredLibrary</text>
+<text x='984' y='2876' font-size='10' font-family='Arial' fill='#64748b'>6 champs</text>
+<rect x='972' y='2896' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='2914' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>TaskNode</text>
+<text x='984' y='2930' font-size='10' font-family='Arial' fill='#64748b'>7 champs</text>
+<rect x='972' y='2950' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='2968' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>TaskTemplate</text>
+<text x='984' y='2984' font-size='10' font-family='Arial' fill='#64748b'>14 champs</text>
+<rect x='972' y='3004' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='3022' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Team</text>
+<text x='984' y='3038' font-size='10' font-family='Arial' fill='#64748b'>5 champs</text>
+<rect x='972' y='3058' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='3076' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Terminology</text>
+<text x='984' y='3092' font-size='10' font-family='Arial' fill='#64748b'>5 champs</text>
+<rect x='972' y='3112' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='3130' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Threat</text>
+<text x='984' y='3146' font-size='10' font-family='Arial' fill='#64748b'>2 champs</text>
+<rect x='972' y='3166' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='3184' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>TimelineEntry</text>
+<text x='984' y='3200' font-size='10' font-family='Arial' fill='#64748b'>8 champs</text>
+<rect x='972' y='3220' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='3238' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>ValidationFlow</text>
+<text x='984' y='3254' font-size='10' font-family='Arial' fill='#64748b'>19 champs</text>
+<rect x='972' y='3274' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='3292' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Vulnerability</text>
+<text x='984' y='3308' font-size='10' font-family='Arial' fill='#64748b'>11 champs</text>
+<rect x='1420' y='142' width='420' height='232' rx='12' fill='#f8fafc' stroke='#cbd5e1'/>
+<rect x='1420' y='142' width='420' height='42' rx='12' fill='#ede9fe' stroke='#cbd5e1'/>
+<text x='1434' y='169' font-size='15' font-family='Arial' font-weight='700' fill='#312e81'>crq</text>
+<rect x='1432' y='196' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='1444' y='214' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>QuantitativeRiskHypothesis</text>
+<text x='1444' y='230' font-size='10' font-family='Arial' fill='#64748b'>11 champs</text>
+<rect x='1432' y='250' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='1444' y='268' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>QuantitativeRiskScenario</text>
+<text x='1444' y='284' font-size='10' font-family='Arial' fill='#64748b'>11 champs</text>
+<rect x='1432' y='304' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='1444' y='322' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>QuantitativeRiskStudy</text>
+<text x='1444' y='338' font-size='10' font-family='Arial' fill='#64748b'>9 champs</text>
+<rect x='40' y='3386' width='420' height='286' rx='12' fill='#f8fafc' stroke='#cbd5e1'/>
+<rect x='40' y='3386' width='420' height='42' rx='12' fill='#ede9fe' stroke='#cbd5e1'/>
+<text x='54' y='3413' font-size='15' font-family='Arial' font-weight='700' fill='#312e81'>doc_management</text>
+<rect x='52' y='3440' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='64' y='3458' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>DocumentAttachment</text>
+<text x='64' y='3474' font-size='10' font-family='Arial' fill='#64748b'>3 champs</text>
+<rect x='52' y='3494' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='64' y='3512' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>DocumentEdit</text>
+<text x='64' y='3528' font-size='10' font-family='Arial' fill='#64748b'>4 champs</text>
+<rect x='52' y='3548' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='64' y='3566' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>DocumentRevision</text>
+<text x='64' y='3582' font-size='10' font-family='Arial' fill='#64748b'>12 champs</text>
+<rect x='52' y='3602' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='64' y='3620' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>ManagedDocument</text>
+<text x='64' y='3636' font-size='10' font-family='Arial' fill='#64748b'>6 champs</text>
+<rect x='500' y='3386' width='420' height='610' rx='12' fill='#f8fafc' stroke='#cbd5e1'/>
+<rect x='500' y='3386' width='420' height='42' rx='12' fill='#ede9fe' stroke='#cbd5e1'/>
+<text x='514' y='3413' font-size='15' font-family='Arial' font-weight='700' fill='#312e81'>ebios_rm</text>
+<rect x='512' y='3440' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='524' y='3458' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>AttackPath</text>
+<text x='524' y='3474' font-size='10' font-family='Arial' fill='#64748b'>6 champs</text>
+<rect x='512' y='3494' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='524' y='3512' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>EbiosRMStudy</text>
+<text x='524' y='3528' font-size='10' font-family='Arial' fill='#64748b'>12 champs</text>
+<rect x='512' y='3548' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='524' y='3566' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>ElementaryAction</text>
+<text x='524' y='3582' font-size='10' font-family='Arial' fill='#64748b'>4 champs</text>
+<rect x='512' y='3602' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='524' y='3620' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>FearedEvent</text>
+<text x='524' y='3636' font-size='10' font-family='Arial' fill='#64748b'>7 champs</text>
+<rect x='512' y='3656' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='524' y='3674' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>KillChain</text>
+<text x='524' y='3690' font-size='10' font-family='Arial' fill='#64748b'>7 champs</text>
+<rect x='512' y='3710' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='524' y='3728' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>OperatingMode</text>
+<text x='524' y='3744' font-size='10' font-family='Arial' fill='#64748b'>4 champs</text>
+<rect x='512' y='3764' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='524' y='3782' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>OperationalScenario</text>
+<text x='524' y='3798' font-size='10' font-family='Arial' fill='#64748b'>7 champs</text>
+<rect x='512' y='3818' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='524' y='3836' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>RoTo</text>
+<text x='524' y='3852' font-size='10' font-family='Arial' fill='#64748b'>10 champs</text>
+<rect x='512' y='3872' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='524' y='3890' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Stakeholder</text>
+<text x='524' y='3906' font-size='10' font-family='Arial' fill='#64748b'>14 champs</text>
+<rect x='512' y='3926' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='524' y='3944' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>StrategicScenario</text>
+<text x='524' y='3960' font-size='10' font-family='Arial' fill='#64748b'>4 champs</text>
+<rect x='960' y='3386' width='420' height='124' rx='12' fill='#f8fafc' stroke='#cbd5e1'/>
+<rect x='960' y='3386' width='420' height='42' rx='12' fill='#ede9fe' stroke='#cbd5e1'/>
+<text x='974' y='3413' font-size='15' font-family='Arial' font-weight='700' fill='#312e81'>global_settings</text>
+<rect x='972' y='3440' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='3458' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>GlobalSettings</text>
+<text x='984' y='3474' font-size='10' font-family='Arial' fill='#64748b'>2 champs</text>
+<rect x='1420' y='3386' width='420' height='448' rx='12' fill='#f8fafc' stroke='#cbd5e1'/>
+<rect x='1420' y='3386' width='420' height='42' rx='12' fill='#ede9fe' stroke='#cbd5e1'/>
+<text x='1434' y='3413' font-size='15' font-family='Arial' font-weight='700' fill='#312e81'>iam</text>
+<rect x='1432' y='3440' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='1444' y='3458' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Folder</text>
+<text x='1444' y='3474' font-size='10' font-family='Arial' fill='#64748b'>5 champs</text>
+<rect x='1432' y='3494' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='1444' y='3512' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>FolderMixin</text>
+<text x='1444' y='3528' font-size='10' font-family='Arial' fill='#64748b'>1 champs</text>
+<rect x='1432' y='3548' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='1444' y='3566' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>PersonalAccessToken</text>
+<text x='1444' y='3582' font-size='10' font-family='Arial' fill='#64748b'>2 champs</text>
+<rect x='1432' y='3602' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='1444' y='3620' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Role</text>
+<text x='1444' y='3636' font-size='10' font-family='Arial' fill='#64748b'>2 champs</text>
+<rect x='1432' y='3656' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='1444' y='3674' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>RoleAssignment</text>
+<text x='1444' y='3690' font-size='10' font-family='Arial' fill='#64748b'>6 champs</text>
+<rect x='1432' y='3710' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='1444' y='3728' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>User</text>
+<text x='1444' y='3744' font-size='10' font-family='Arial' fill='#64748b'>14 champs</text>
+<rect x='1432' y='3764' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='1444' y='3782' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>UserGroup</text>
+<text x='1444' y='3798' font-size='10' font-family='Arial' fill='#64748b'>1 champs</text>
+<rect x='40' y='4038' width='420' height='124' rx='12' fill='#f8fafc' stroke='#cbd5e1'/>
+<rect x='40' y='4038' width='420' height='42' rx='12' fill='#ede9fe' stroke='#cbd5e1'/>
+<text x='54' y='4065' font-size='15' font-family='Arial' font-weight='700' fill='#312e81'>iam.sso</text>
+<rect x='52' y='4092' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='64' y='4110' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>SSOSettings</text>
+<text x='64' y='4126' font-size='10' font-family='Arial' fill='#64748b'>10 champs</text>
+<rect x='500' y='4038' width='420' height='286' rx='12' fill='#f8fafc' stroke='#cbd5e1'/>
+<rect x='500' y='4038' width='420' height='42' rx='12' fill='#ede9fe' stroke='#cbd5e1'/>
+<text x='514' y='4065' font-size='15' font-family='Arial' font-weight='700' fill='#312e81'>integrations</text>
+<rect x='512' y='4092' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='524' y='4110' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>IntegrationConfiguration</text>
+<text x='524' y='4126' font-size='10' font-family='Arial' fill='#64748b'>7 champs</text>
+<rect x='512' y='4146' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='524' y='4164' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>IntegrationProvider</text>
+<text x='524' y='4180' font-size='10' font-family='Arial' fill='#64748b'>3 champs</text>
+<rect x='512' y='4200' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='524' y='4218' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>SyncEvent</text>
+<text x='524' y='4234' font-size='10' font-family='Arial' fill='#64748b'>7 champs</text>
+<rect x='512' y='4254' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='524' y='4272' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>SyncMapping</text>
+<text x='524' y='4288' font-size='10' font-family='Arial' fill='#64748b'>11 champs</text>
+<rect x='960' y='4038' width='420' height='502' rx='12' fill='#f8fafc' stroke='#cbd5e1'/>
+<rect x='960' y='4038' width='420' height='42' rx='12' fill='#ede9fe' stroke='#cbd5e1'/>
+<text x='974' y='4065' font-size='15' font-family='Arial' font-weight='700' fill='#312e81'>pmbok</text>
+<rect x='972' y='4092' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='4110' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Accreditation</text>
+<text x='984' y='4126' font-size='10' font-family='Arial' fill='#64748b'>13 champs</text>
+<rect x='972' y='4146' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='4164' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>GenericCollection</text>
+<text x='984' y='4180' font-size='10' font-family='Arial' fill='#64748b'>11 champs</text>
+<rect x='972' y='4200' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='4218' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Project</text>
+<text x='984' y='4234' font-size='10' font-family='Arial' fill='#64748b'>31 champs</text>
+<rect x='972' y='4254' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='4272' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>ResponsibilityAssignment</text>
+<text x='984' y='4288' font-size='10' font-family='Arial' fill='#64748b'>3 champs</text>
+<rect x='972' y='4308' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='4326' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>ResponsibilityMatrix</text>
+<text x='984' y='4342' font-size='10' font-family='Arial' fill='#64748b'>4 champs</text>
+<rect x='972' y='4362' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='4380' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>ResponsibilityMatrixActivity</text>
+<text x='984' y='4396' font-size='10' font-family='Arial' fill='#64748b'>11 champs</text>
+<rect x='972' y='4416' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='4434' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>ResponsibilityMatrixActor</text>
+<text x='984' y='4450' font-size='10' font-family='Arial' fill='#64748b'>3 champs</text>
+<rect x='972' y='4470' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='4488' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>ResponsibilityRole</text>
+<text x='984' y='4504' font-size='10' font-family='Arial' fill='#64748b'>8 champs</text>
+<rect x='1420' y='4038' width='420' height='610' rx='12' fill='#f8fafc' stroke='#cbd5e1'/>
+<rect x='1420' y='4038' width='420' height='42' rx='12' fill='#ede9fe' stroke='#cbd5e1'/>
+<text x='1434' y='4065' font-size='15' font-family='Arial' font-weight='700' fill='#312e81'>privacy</text>
+<rect x='1432' y='4092' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='1444' y='4110' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>DataBreach</text>
+<text x='1444' y='4126' font-size='10' font-family='Arial' fill='#64748b'>19 champs</text>
+<rect x='1432' y='4146' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='1444' y='4164' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>DataContractor</text>
+<text x='1444' y='4180' font-size='10' font-family='Arial' fill='#64748b'>6 champs</text>
+<rect x='1432' y='4200' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='1444' y='4218' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>DataRecipient</text>
+<text x='1444' y='4234' font-size='10' font-family='Arial' fill='#64748b'>3 champs</text>
+<rect x='1432' y='4254' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='1444' y='4272' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>DataSubject</text>
+<text x='1444' y='4288' font-size='10' font-family='Arial' fill='#64748b'>3 champs</text>
+<rect x='1432' y='4308' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='1444' y='4326' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>DataTransfer</text>
+<text x='1444' y='4342' font-size='10' font-family='Arial' fill='#64748b'>7 champs</text>
+<rect x='1432' y='4362' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='1444' y='4380' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>PersonalData</text>
+<text x='1444' y='4396' font-size='10' font-family='Arial' fill='#64748b'>7 champs</text>
+<rect x='1432' y='4416' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='1444' y='4434' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Processing</text>
+<text x='1444' y='4450' font-size='10' font-family='Arial' fill='#64748b'>13 champs</text>
+<rect x='1432' y='4470' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='1444' y='4488' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>ProcessingNature</text>
+<text x='1444' y='4504' font-size='10' font-family='Arial' fill='#64748b'>1 champs</text>
+<rect x='1432' y='4524' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='1444' y='4542' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Purpose</text>
+<text x='1444' y='4558' font-size='10' font-family='Arial' fill='#64748b'>4 champs</text>
+<rect x='1432' y='4578' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='1444' y='4596' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>RightRequest</text>
+<text x='1444' y='4612' font-size='10' font-family='Arial' fill='#64748b'>8 champs</text>
+<rect x='40' y='4690' width='420' height='286' rx='12' fill='#f8fafc' stroke='#cbd5e1'/>
+<rect x='40' y='4690' width='420' height='42' rx='12' fill='#ede9fe' stroke='#cbd5e1'/>
+<text x='54' y='4717' font-size='15' font-family='Arial' font-weight='700' fill='#312e81'>resilience</text>
+<rect x='52' y='4744' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='64' y='4762' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>AssetAssessment</text>
+<text x='64' y='4778' font-size='10' font-family='Arial' fill='#64748b'>9 champs</text>
+<rect x='52' y='4798' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='64' y='4816' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>BusinessImpactAnalysis</text>
+<text x='64' y='4832' font-size='10' font-family='Arial' fill='#64748b'>1 champs</text>
+<rect x='52' y='4852' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='64' y='4870' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>DoraIncidentReport</text>
+<text x='64' y='4886' font-size='10' font-family='Arial' fill='#64748b'>42 champs</text>
+<rect x='52' y='4906' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='64' y='4924' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>EscalationThreshold</text>
+<text x='64' y='4940' font-size='10' font-family='Arial' fill='#64748b'>7 champs</text>
+<rect x='500' y='4690' width='420' height='178' rx='12' fill='#f8fafc' stroke='#cbd5e1'/>
+<rect x='500' y='4690' width='420' height='42' rx='12' fill='#ede9fe' stroke='#cbd5e1'/>
+<text x='514' y='4717' font-size='15' font-family='Arial' font-weight='700' fill='#312e81'>sec_intel</text>
+<rect x='512' y='4744' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='524' y='4762' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>CWE</text>
+<text x='524' y='4778' font-size='10' font-family='Arial' fill='#64748b'>2 champs</text>
+<rect x='512' y='4798' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='524' y='4816' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>SecurityAdvisory</text>
+<text x='524' y='4832' font-size='10' font-family='Arial' fill='#64748b'>12 champs</text>
+<rect x='960' y='4690' width='420' height='394' rx='12' fill='#f8fafc' stroke='#cbd5e1'/>
+<rect x='960' y='4690' width='420' height='42' rx='12' fill='#ede9fe' stroke='#cbd5e1'/>
+<text x='974' y='4717' font-size='15' font-family='Arial' font-weight='700' fill='#312e81'>tprm</text>
+<rect x='972' y='4744' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='4762' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Contract</text>
+<text x='984' y='4778' font-size='10' font-family='Arial' fill='#64748b'>19 champs</text>
+<rect x='972' y='4798' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='4816' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Entity</text>
+<text x='984' y='4832' font-size='10' font-family='Arial' fill='#64748b'>21 champs</text>
+<rect x='972' y='4852' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='4870' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>EntityAssessment</text>
+<text x='984' y='4886' font-size='10' font-family='Arial' fill='#64748b'>12 champs</text>
+<rect x='972' y='4906' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='4924' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Representative</text>
+<text x='984' y='4940' font-size='10' font-family='Arial' fill='#64748b'>9 champs</text>
+<rect x='972' y='4960' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='4978' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>Solution</text>
+<text x='984' y='4994' font-size='10' font-family='Arial' fill='#64748b'>21 champs</text>
+<rect x='972' y='5014' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='984' y='5032' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>SolutionSubcontractor</text>
+<text x='984' y='5048' font-size='10' font-family='Arial' fill='#64748b'>3 champs</text>
+<rect x='1420' y='4690' width='420' height='178' rx='12' fill='#f8fafc' stroke='#cbd5e1'/>
+<rect x='1420' y='4690' width='420' height='42' rx='12' fill='#ede9fe' stroke='#cbd5e1'/>
+<text x='1434' y='4717' font-size='15' font-family='Arial' font-weight='700' fill='#312e81'>webhooks</text>
+<rect x='1432' y='4744' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='1444' y='4762' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>WebhookEndpoint</text>
+<text x='1444' y='4778' font-size='10' font-family='Arial' fill='#64748b'>12 champs</text>
+<rect x='1432' y='4798' width='396' height='42' rx='8' fill='#ffffff' stroke='#d7dce8'/>
+<text x='1444' y='4816' font-size='13' font-family='Arial' font-weight='700' fill='#111827'>WebhookEventType</text>
+<text x='1444' y='4832' font-size='10' font-family='Arial' fill='#64748b'>2 champs</text>
+<line x1='710' y1='376' x2='1630' y2='3728' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='322' x2='710' y2='376' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='538' x2='1630' y2='3728' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='484' x2='710' y2='538' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='268' x2='1630' y2='3728' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='268' x2='710' y2='376' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='214' x2='710' y2='268' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='214' x2='1630' y2='3728' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1024' x2='1170' y2='970' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2860' x2='1170' y2='1456' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3130' x2='1170' y2='1564' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2104' x2='1170' y2='1564' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2698' x2='1170' y2='1564' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1240' x2='1170' y2='1564' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2482' x2='1170' y2='3130' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2482' x2='1170' y2='2104' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2482' x2='1170' y2='1240' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2536' x2='1170' y2='2482' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2536' x2='1630' y2='3728' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2536' x2='1170' y2='1240' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1996' x2='1170' y2='2482' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2050' x2='1170' y2='1996' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2428' x2='1170' y2='1564' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2428' x2='1170' y2='1240' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2428' x2='1170' y2='1240' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2374' x2='1170' y2='2428' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2374' x2='1170' y2='2482' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2374' x2='1170' y2='2482' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2806' x2='1170' y2='214' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2806' x2='1630' y2='3728' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='430' x2='1170' y2='484' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='430' x2='1170' y2='214' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='430' x2='1170' y2='2806' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='430' x2='1170' y2='538' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='862' x2='1170' y2='214' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='916' x2='1170' y2='862' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='916' x2='1170' y2='2914' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1402' x2='1170' y2='3130' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1402' x2='1170' y2='214' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1402' x2='1170' y2='430' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1402' x2='1170' y2='3076' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1402' x2='1170' y2='4816' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1402' x2='1170' y2='322' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1402' x2='1170' y2='2968' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3184' x2='1170' y2='1402' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3184' x2='1170' y2='214' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3184' x2='1170' y2='862' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='646' x2='1630' y2='3728' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='646' x2='1170' y2='2212' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='646' x2='1170' y2='2752' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='646' x2='1170' y2='322' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='646' x2='1170' y2='1078' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='322' x2='1170' y2='2104' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='322' x2='1170' y2='862' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='322' x2='1170' y2='430' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='322' x2='1170' y2='214' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='322' x2='1170' y2='2806' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='322' x2='1170' y2='1672' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1618' x2='1170' y2='430' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1672' x2='1170' y2='1618' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1672' x2='1170' y2='430' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1672' x2='1170' y2='2968' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1672' x2='1170' y2='214' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3292' x2='1170' y2='322' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3292' x2='1170' y2='430' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3292' x2='1170' y2='2806' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3292' x2='710' y2='4816' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3292' x2='710' y2='4762' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='376' x2='1170' y2='1726' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='376' x2='1170' y2='214' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='376' x2='1170' y2='214' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2644' x2='1170' y2='2698' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2644' x2='710' y2='3512' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2752' x2='1170' y2='2644' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2752' x2='710' y2='3782' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2752' x2='1170' y2='430' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2752' x2='1170' y2='3292' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2752' x2='1170' y2='1402' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2752' x2='1170' y2='322' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2752' x2='1170' y2='3130' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2752' x2='1170' y2='3076' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2752' x2='1170' y2='322' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2752' x2='1170' y2='214' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2752' x2='1170' y2='3076' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2752' x2='1170' y2='2806' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='592' x2='1170' y2='1240' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='592' x2='1170' y2='1726' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='700' x2='1170' y2='1240' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='700' x2='1170' y2='430' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='700' x2='1170' y2='592' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='700' x2='1170' y2='862' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2212' x2='1170' y2='862' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2212' x2='1170' y2='700' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2212' x2='1170' y2='2482' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2212' x2='1170' y2='322' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2212' x2='1170' y2='2806' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2266' x2='1170' y2='700' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2266' x2='1170' y2='214' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2266' x2='1170' y2='2212' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2320' x2='1170' y2='2266' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2320' x2='1630' y2='3728' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='268' x2='1170' y2='2212' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='268' x2='1170' y2='1996' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='268' x2='1170' y2='2050' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1132' x2='1170' y2='862' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1078' x2='1170' y2='1132' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1078' x2='1170' y2='3130' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1078' x2='1170' y2='3292' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1078' x2='1170' y2='2104' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1078' x2='1170' y2='322' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1078' x2='1170' y2='214' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1078' x2='1170' y2='862' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2590' x2='1170' y2='2752' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2590' x2='1630' y2='3728' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2968' x2='1170' y2='214' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2968' x2='1170' y2='862' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2968' x2='1170' y2='430' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2968' x2='1170' y2='322' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2968' x2='1170' y2='700' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2968' x2='1170' y2='2644' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2968' x2='1170' y2='1132' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2914' x2='1170' y2='2968' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='2914' x2='1170' y2='862' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3238' x2='1170' y2='700' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3238' x2='1170' y2='2644' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3238' x2='250' y2='4816' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3238' x2='1630' y2='322' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3238' x2='710' y2='3512' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3238' x2='1170' y2='4870' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3238' x2='1170' y2='1132' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3238' x2='1170' y2='862' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3238' x2='1170' y2='2806' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3238' x2='1170' y2='1780' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3238' x2='1630' y2='4434' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3238' x2='1170' y2='4110' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3238' x2='1170' y2='4762' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3238' x2='1630' y2='3728' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3238' x2='1630' y2='3728' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1186' x2='1170' y2='3238' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1186' x2='1630' y2='3728' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3022' x2='1630' y2='3728' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3022' x2='1630' y2='3728' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='3022' x2='1630' y2='3728' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='214' x2='1630' y2='3728' stroke='#16a34a' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='214' x2='1170' y2='3022' stroke='#16a34a' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='214' x2='1170' y2='4816' stroke='#16a34a' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1888' x2='1170' y2='1834' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1888' x2='1630' y2='3728' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1942' x2='1170' y2='1888' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='1942' x2='1630' y2='3728' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='322' x2='1170' y2='214' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='322' x2='1170' y2='214' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='268' x2='1630' y2='322' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='268' x2='1170' y2='430' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='268' x2='1170' y2='214' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='268' x2='1170' y2='3292' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='268' x2='1170' y2='3130' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='268' x2='1170' y2='3076' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='214' x2='1630' y2='268' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='214' x2='1170' y2='322' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='214' x2='1170' y2='322' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='214' x2='1170' y2='322' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='250' y1='3620' x2='1170' y2='1780' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='250' y1='3620' x2='250' y2='3566' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='250' y1='3566' x2='250' y2='3620' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='250' y1='3566' x2='1630' y2='3728' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='250' y1='3566' x2='1630' y2='3728' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='250' y1='3566' x2='1630' y2='3728' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='250' y1='3458' x2='250' y2='3620' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='250' y1='3458' x2='1630' y2='3728' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='250' y1='3512' x2='250' y2='3566' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='250' y1='3512' x2='1630' y2='3728' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3512' x2='1170' y2='2698' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3512' x2='1170' y2='430' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3512' x2='1170' y2='700' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3512' x2='1170' y2='4816' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3512' x2='1170' y2='214' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3512' x2='1170' y2='214' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3620' x2='710' y2='3512' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3620' x2='1170' y2='430' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3620' x2='1170' y2='3076' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3836' x2='710' y2='3512' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3836' x2='710' y2='3620' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3836' x2='1170' y2='3076' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3890' x2='710' y2='3512' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3890' x2='1170' y2='4816' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3890' x2='1170' y2='322' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3890' x2='1170' y2='3076' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3944' x2='710' y2='3512' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3944' x2='710' y2='3836' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3944' x2='710' y2='3620' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3458' x2='710' y2='3512' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3458' x2='710' y2='3944' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3458' x2='710' y2='3890' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3566' x2='1170' y2='3130' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3728' x2='710' y2='3782' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3782' x2='710' y2='3512' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3782' x2='710' y2='3458' stroke='#16a34a' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3782' x2='1170' y2='3130' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3674' x2='710' y2='3728' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3674' x2='710' y2='3566' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='3674' x2='710' y2='3566' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='3458' x2='1170' y2='970' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='3512' x2='1630' y2='3458' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='3728' x2='1630' y2='3782' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='3674' x2='1630' y2='3458' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='3674' x2='1630' y2='3728' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='3674' x2='1630' y2='3782' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='3674' x2='1630' y2='3620' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='4110' x2='710' y2='4164' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='4272' x2='710' y2='4110' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='4218' x2='710' y2='4272' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4164' x2='1170' y2='700' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4164' x2='1170' y2='2644' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4164' x2='1630' y2='322' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4164' x2='710' y2='3512' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4164' x2='1170' y2='4870' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4164' x2='1170' y2='1132' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4164' x2='1170' y2='862' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4164' x2='1170' y2='2806' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4164' x2='1170' y2='1780' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4110' x2='1170' y2='3076' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4110' x2='1170' y2='4816' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4110' x2='1170' y2='3076' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4110' x2='1170' y2='214' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4110' x2='1170' y2='4164' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4110' x2='1170' y2='700' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4110' x2='1170' y2='862' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4218' x2='1170' y2='214' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4218' x2='1170' y2='214' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4218' x2='1170' y2='3076' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4218' x2='1170' y2='3076' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4218' x2='1170' y2='4164' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4326' x2='1170' y2='4488' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4326' x2='1170' y2='4218' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4380' x2='1170' y2='4326' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4380' x2='1170' y2='430' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4380' x2='1170' y2='322' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4380' x2='1170' y2='2968' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4380' x2='1170' y2='2644' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4380' x2='1170' y2='700' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4380' x2='1170' y2='1132' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4380' x2='250' y2='4816' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4434' x2='1170' y2='4326' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4434' x2='1170' y2='214' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4272' x2='1170' y2='4380' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4272' x2='1170' y2='214' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4272' x2='1170' y2='4488' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4434' x2='1630' y2='4488' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4434' x2='1170' y2='214' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4434' x2='1170' y2='322' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4434' x2='1170' y2='214' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4434' x2='1170' y2='862' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4434' x2='1170' y2='1726' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4542' x2='1630' y2='4434' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4380' x2='1630' y2='4434' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4380' x2='1170' y2='430' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4272' x2='1630' y2='4434' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4218' x2='1630' y2='4434' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4164' x2='1630' y2='4434' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4164' x2='1170' y2='4816' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4326' x2='1630' y2='4434' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4326' x2='1170' y2='4816' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4596' x2='1170' y2='214' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4596' x2='1630' y2='4434' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4110' x2='1170' y2='214' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4110' x2='1630' y2='4434' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4110' x2='1630' y2='4380' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4110' x2='1170' y2='4816' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4110' x2='1170' y2='322' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4110' x2='1170' y2='1402' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='250' y1='4816' x2='1170' y2='2698' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='250' y1='4762' x2='1170' y2='430' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='250' y1='4762' x2='1170' y2='430' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='250' y1='4762' x2='1170' y2='322' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='250' y1='4762' x2='1170' y2='862' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='250' y1='4762' x2='250' y2='4816' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='250' y1='4924' x2='1170' y2='3076' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='250' y1='4924' x2='250' y2='4762' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='250' y1='4870' x2='1170' y2='1402' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='250' y1='4870' x2='1170' y2='4816' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='250' y1='4870' x2='1170' y2='4816' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='250' y1='4870' x2='1170' y2='4816' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='4816' x2='1170' y2='1564' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='710' y1='4762' x2='1170' y2='1564' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4816' x2='1630' y2='3458' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4816' x2='1170' y2='3076' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4870' x2='1630' y2='3728' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4870' x2='1170' y2='4816' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4870' x2='1170' y2='4978' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4870' x2='1170' y2='700' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4870' x2='1170' y2='862' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4924' x2='1170' y2='4816' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4924' x2='1630' y2='3728' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4978' x2='1170' y2='4816' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4978' x2='1170' y2='4816' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4978' x2='1170' y2='214' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4978' x2='1170' y2='430' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='5032' x2='1170' y2='4978' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='5032' x2='1170' y2='4816' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='5032' x2='1170' y2='4816' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4762' x2='1170' y2='214' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4762' x2='1170' y2='4816' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4762' x2='1170' y2='4816' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4762' x2='1170' y2='862' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1170' y1='4762' x2='1170' y2='4978' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4762' x2='1170' y2='214' stroke='#2563eb' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4762' x2='1630' y2='4816' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<line x1='1630' y1='4762' x2='1630' y2='3458' stroke='#dc2626' stroke-width='1.2' stroke-opacity='0.22' marker-end='url(#arrow)'/>
+<text x='40' y='5098' font-size='12' font-family='Arial' fill='#475569'>Légende : FK=ForeignKey, O2O=OneToOneField, M2M=ManyToManyField. Le détail complet est dans le rapport HTML/TXT.</text>
+</svg>

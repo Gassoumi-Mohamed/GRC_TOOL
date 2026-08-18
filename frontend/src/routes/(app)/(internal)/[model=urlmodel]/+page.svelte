@@ -1,14 +1,19 @@
 <script lang="ts">
 	import { handlers } from 'svelte/legacy';
+	import { page } from '$app/state';
 
 	import CreateModal from '$lib/components/Modals/CreateModal.svelte';
+	import ExportModal, {
+		type ExportGroup,
+		type ExportOption
+	} from '$lib/components/Modals/ExportModal.svelte';
 	import ModelTable from '$lib/components/ModelTable/ModelTable.svelte';
+	import { buildCustomFieldFilters, listViewFields } from '$lib/utils/table';
 	import { safeTranslate } from '$lib/utils/i18n';
 	import { driverInstance } from '$lib/utils/stores';
 	import { m } from '$paraglide/messages';
 	import type { ActionData, PageData } from './$types';
 	import Anchor from '$lib/components/Anchor/Anchor.svelte';
-
 	import { onMount } from 'svelte';
 	import {
 		getModalStore,
@@ -16,6 +21,8 @@
 		type ModalSettings,
 		type ModalStore
 	} from '$lib/components/Modals/stores';
+	import { getToastStore } from '$lib/components/Toast/stores';
+	import { invalidateAll } from '$app/navigation';
 
 	interface Props {
 		data: PageData;
@@ -23,9 +30,115 @@
 	}
 
 	let { data, form }: Props = $props();
+	const toastStore = getToastStore();
 	let URLModel = $derived(data.URLModel);
+	/* Model-specific export filtering is no longer needed because every table exposes XLSX only.
+	const THIRD_PARTY_EXPORT_MODELS = new Set<string>([
+		'entities',
+		'representatives',
+		'solutions',
+		'contracts',
+		'entity-assessments'
+	]);
+	const isThirdPartySectionModel = $derived(THIRD_PARTY_EXPORT_MODELS.has(URLModel));
+	*/
+	function getStaticFilters(model: keyof typeof listViewFields) {
+		const config = listViewFields[model];
+		return 'filters' in config ? config.filters : {};
+	}
+
+	// Static (per-model) filters merged with dynamic custom-field filters.
+	const tableFilters = $derived({
+		...getStaticFilters(URLModel as keyof typeof listViewFields),
+		...buildCustomFieldFilters(data.customFields ?? [])
+	});
+	let pullCatalogOpen = $state(false);
+	let currentFilterSearch = $state(page.url.search);
+
+	function handleFilterChange(filters: Record<string, any>) {
+		const params = new URLSearchParams();
+		for (const [field, values] of Object.entries(filters)) {
+			if (Array.isArray(values)) {
+				for (const v of values) {
+					if (v?.value) params.append(field, v.value);
+				}
+			}
+		}
+		const search = params.toString();
+		currentFilterSearch = search ? `?${search}` : '';
+	}
 
 	const modalStore: ModalStore = getModalStore();
+
+	function buildTableExportOptions(filterSearch: string): ExportOption[] {
+		const opts: ExportOption[] = [
+			/* CSV export hidden globally; XLSX is the only table export format exposed in the UI.
+			{
+				titleKey: 'exportTableCsv',
+				descriptionKey: 'exportTableCsvDesc',
+				format: 'CSV',
+				href: `${URLModel}/export/${filterSearch}`,
+				testId: filterSearch ? 'export-option-csv-filtered' : 'export-option-csv-all'
+			},
+			*/
+			{
+				titleKey: 'exportTableXlsx',
+				descriptionKey: 'exportTableXlsxDesc',
+				format: 'XLSX',
+				href: `${URLModel}/export/xlsx/${filterSearch}`,
+				testId: filterSearch ? 'export-option-xlsx-filtered' : 'export-option-xlsx-all'
+			}
+		];
+		/* Additional ecosystem export hidden for the Third parties section.
+		if (URLModel === 'entities') {
+			opts.push({
+				titleKey: 'exportTableEcosystem',
+				descriptionKey: 'exportTableEcosystemDesc',
+				format: 'XLSX',
+				href: `/entities/export/ecosystem/${filterSearch}`,
+					testId: filterSearch ? 'export-option-ecosystem-filtered' : 'export-option-ecosystem-all'
+			});
+		}
+		*/
+		/*
+		if (URLModel === 'applied-controls') {
+			opts.push({
+				titleKey: 'exportTableMss',
+				descriptionKey: 'exportTableMssDesc',
+				format: 'XLSX',
+				href: `/applied-controls/export/mss-xlsx/${filterSearch}`,
+				testId: filterSearch ? 'export-option-mss-filtered' : 'export-option-mss-all'
+			});
+		}
+		*/
+		return opts;
+	}
+
+	function modalExport(): void {
+		const hasFilters = currentFilterSearch.length > 0;
+		const groups: ExportGroup[] = hasFilters
+			? [
+					{
+						titleKey: 'exportGroupCurrentView',
+						options: buildTableExportOptions(currentFilterSearch)
+					},
+					{ titleKey: 'exportGroupEntireTable', options: buildTableExportOptions('') }
+				]
+			: [{ titleKey: '', options: buildTableExportOptions('') }];
+
+		const modalComponent: ModalComponent = {
+			ref: ExportModal,
+			props: {
+				title: m.exportOptionsTitle(),
+				groups
+			}
+		};
+		const modal: ModalSettings = {
+			type: 'component',
+			component: modalComponent
+		};
+		modalStore.trigger(modal);
+	}
 
 	function modalCreateForm(): void {
 		let modalComponent: ModalComponent = {
@@ -48,8 +161,8 @@
 		let modalComponent: ModalComponent = {
 			ref: CreateModal,
 			props: {
-				form: data.model['folderImportForm'],
-				model: data.model['folderImportModel'],
+				form: data.model.folderImportForm,
+				model: data.model.folderImportModel,
 				importFolder: true,
 				formAction: '?/importFolder',
 				enctype: 'multipart/form-data',
@@ -67,14 +180,11 @@
 
 	function handleKeyDown(event: KeyboardEvent) {
 		if (event.metaKey || event.ctrlKey) return;
-		if (document.activeElement?.tagName !== 'BODY') return;
+		const activeElementTag = document.activeElement?.tagName;
+		if (activeElementTag !== 'BODY') return;
 
 		// Check if 'c' is pressed and no input fields are currently focused
-		if (
-			event.key.toLowerCase() === 'c' &&
-			document.activeElement?.tagName !== 'INPUT' &&
-			document.activeElement?.tagName !== 'TEXTAREA'
-		) {
+		if (event.key.toLowerCase() === 'c') {
 			// Prevent default 'c' key behavior
 			event.preventDefault();
 
@@ -84,8 +194,9 @@
 					'risk-matrices',
 					'frameworks',
 					'requirement-mapping-sets',
-					'user-groups',
-					'role-assignments'
+					'user-groups'
+					// 'role-assignments' now has a dedicated creation form.
+					// 'role-assignments'
 				].includes(URLModel)
 			) {
 				modalCreateForm();
@@ -98,6 +209,22 @@
 			$driverInstance?.moveNext();
 		}, 300);
 	}
+
+	function submitSelectedFile(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		input.form?.requestSubmit();
+	}
+
+	const addButtonDisabledModels = [
+		'risk-matrices',
+		'frameworks',
+		'requirement-mapping-sets',
+		'user-groups',
+		// 'role-assignments' now has a dedicated creation form.
+		// 'role-assignments',
+		'qualifications'
+	];
+
 	onMount(() => {
 		// Add event listener when component mounts
 		window.addEventListener('keydown', handleKeyDown);
@@ -112,30 +239,197 @@
 {#if data?.table}
 	<div class="shadow-lg">
 		{#key URLModel}
-			<ModelTable source={data.table} deleteForm={data.deleteForm} {URLModel}>
+			<ModelTable
+				source={data.table}
+				{tableFilters}
+				deleteForm={data.deleteForm}
+				{URLModel}
+				disableEdit={['user-groups', 'validation-flows'].includes(URLModel)}
+				disableDelete={['user-groups'].includes(URLModel)}
+				onFilterChange={handleFilterChange}
+			>
 				{#snippet addButton()}
-					<div>
-						<span class="inline-flex overflow-hidden rounded-md border bg-white shadow-xs">
-							{#if !['risk-matrices', 'frameworks', 'requirement-mapping-sets', 'user-groups', 'role-assignments', 'qualifications'].includes(URLModel)}
+					<div class="relative">
+						<div class="inline-flex overflow-hidden rounded-md border bg-surface-50-950 shadow-xs">
+							{#if !addButtonDisabledModels.includes(URLModel)}
 								<button
 									class="inline-block p-3 btn-mini-primary w-12 focus:relative"
 									data-testid="add-button"
 									id="add-button"
 									title={safeTranslate('add-' + data.model.localName)}
+									aria-label={safeTranslate('add-' + data.model.localName)}
 									onclick={handlers(modalCreateForm, handleClickForGT)}
 									><i class="fa-solid fa-file-circle-plus"></i>
 								</button>
-								{#if ['applied-controls', 'assets'].includes(URLModel)}
-									<a
-										href="{URLModel}/export/"
+								{#if ['applied-controls', 'assets', 'incidents', 'security-exceptions', 'risk-scenarios', 'processings', 'task-templates', 'entities', 'solutions', 'contracts'].includes(URLModel)}
+									<button
 										class="inline-block p-3 btn-mini-tertiary w-12 focus:relative"
 										title={m.exportButton()}
-										data-testid="export-button"><i class="fa-solid fa-download mr-2"></i></a
+										data-testid="export-button"
+										onclick={modalExport}
+									>
+										<i class="fa-solid fa-download"></i>
+									</button>
+								{/if}
+								{#if URLModel === 'vulnerabilities'}
+									<button
+										class="inline-block p-3 btn-mini-tertiary w-12 focus:relative"
+										title={m.refreshDueDates()}
+										aria-label={m.refreshDueDates()}
+										data-testid="refresh-due-dates-button"
+										onclick={() => {
+											modalStore.trigger({
+												type: 'confirm',
+												title: m.refreshDueDates(),
+												body: m.refreshDueDatesConfirm(),
+												response: async (confirmed) => {
+													if (!confirmed) return;
+													try {
+														const res = await fetch('/vulnerabilities/refresh-due-dates', {
+															method: 'POST'
+														});
+														const result = await res.json();
+														toastStore.trigger({
+															message: result.detail || result.error,
+															background: res.ok ? 'variant-filled-success' : 'variant-filled-error'
+														});
+														if (res.ok) invalidateAll();
+													} catch {
+														toastStore.trigger({
+															message: m.refreshDueDatesFailed(),
+															background: 'variant-filled-error'
+														});
+													}
+												}
+											});
+										}}><i class="fa-solid fa-clock-rotate-left"></i></button
 									>
 								{/if}
-								{#if ['threats', 'reference-controls'].includes(URLModel)}
+								{#if URLModel === 'applied-controls'}
+									<!-- Flash mode button intentionally hidden from the interface. -->
+									<!--
+									<a
+										href="{URLModel}/flash-mode/{currentFilterSearch}"
+										class="inline-block p-3 btn-mini-secondary w-12 focus:relative"
+										title={m.flashMode()}
+										aria-label={m.flashMode()}
+										data-testid="flash-mode-button"><i class="fa-solid fa-bolt mr-2"></i></a
+									>
+									-->
+									<!--
+									<a
+										href="{URLModel}/kanban-mode/{currentFilterSearch}"
+										class="inline-block p-3 btn-mini-quaternary w-12 focus:relative"
+										title={m.kanbanMode()}
+										aria-label={m.kanbanMode()}
+										data-testid="kanban-mode-button"><i class="fa-solid fa-table-columns"></i></a
+									>
+									-->
+									<a
+										href="{URLModel}/analytics/{currentFilterSearch}"
+										class="inline-block p-3 btn-mini-secondary w-12 focus:relative"
+										title={m.appliedControlsAnalytics()}
+										aria-label={m.appliedControlsAnalytics()}
+										data-testid="analytics-button"><i class="fa-solid fa-chart-pie"></i></a
+									>
+								{/if}
+								{#if URLModel === 'security-advisories'}
+									<button
+										class="inline-block p-3 w-12 focus:relative bg-blue-100 hover:bg-blue-200 dark:bg-blue-500/20 dark:hover:bg-blue-500/30"
+										title={m.syncKev()}
+										aria-label={m.syncKev()}
+										data-testid="sync-kev-button"
+										onclick={() => {
+											modalStore.trigger({
+												type: 'confirm',
+												title: m.pullCatalog(),
+												body: m.syncKev(),
+												response: async (confirmed) => {
+													if (!confirmed) return;
+													try {
+														const res = await fetch('/security-advisories/sync-kev', {
+															method: 'POST'
+														});
+														const result = await res.json();
+														toastStore.trigger({
+															message: result.detail || result.error,
+															background: res.ok ? 'variant-filled-success' : 'variant-filled-error'
+														});
+														if (res.ok) invalidateAll();
+													} catch {
+														toastStore.trigger({
+															message: m.syncKevFailed(),
+															background: 'variant-filled-error'
+														});
+													}
+												}
+											});
+										}}>🇺🇸</button
+									>
+									<button
+										class="inline-block p-3 w-12 focus:relative bg-yellow-100 hover:bg-yellow-200 dark:bg-yellow-500/20 dark:hover:bg-yellow-500/30"
+										title={m.syncEuvd()}
+										aria-label={m.syncEuvd()}
+										data-testid="sync-euvd-button"
+										onclick={() => {
+											modalStore.trigger({
+												type: 'confirm',
+												title: m.pullCatalog(),
+												body: m.syncEuvd(),
+												response: async (confirmed) => {
+													if (!confirmed) return;
+													try {
+														const res = await fetch('/security-advisories/sync-euvd', {
+															method: 'POST'
+														});
+														const result = await res.json();
+														toastStore.trigger({
+															message: result.detail || result.error,
+															background: res.ok ? 'variant-filled-success' : 'variant-filled-error'
+														});
+														if (res.ok) invalidateAll();
+													} catch {
+														toastStore.trigger({
+															message: m.syncEuvdFailed(),
+															background: 'variant-filled-error'
+														});
+													}
+												}
+											});
+										}}>🇪🇺</button
+									>
+								{/if}
+								{#if URLModel === 'cwes'}
+									<button
+										class="inline-block p-3 btn-mini-tertiary w-12 focus:relative"
+										title={m.syncCweCatalog()}
+										aria-label={m.syncCweCatalog()}
+										data-testid="sync-cwe-button"
+										onclick={async () => {
+											try {
+												const res = await fetch('/cwes/sync-catalog', { method: 'POST' });
+												const result = await res.json();
+												toastStore.trigger({
+													message: result.detail || result.error,
+													background: res.ok ? 'variant-filled-success' : 'variant-filled-error'
+												});
+												if (res.ok) invalidateAll();
+											} catch {
+												toastStore.trigger({
+													message: m.syncCweCatalogFailed(),
+													background: 'variant-filled-error'
+												});
+											}
+										}}><i class="fa-solid fa-satellite-dish"></i></button
+									>
+								{/if}
+								{#if ['threats', 'reference-controls', 'metric-definitions'].includes(URLModel)}
 									{@const title =
-										URLModel === 'threats' ? m.importThreats() : m.importReferenceControls()}
+										URLModel === 'threats'
+											? m.importThreats()
+											: URLModel === 'reference-controls'
+												? m.importReferenceControls()
+												: m.importMetricDefinitions()}
 									<Anchor
 										href={`/libraries?object_type=${URLModel.replace(/-/g, '_')}`}
 										label={m.libraries()}
@@ -146,6 +440,31 @@
 									>
 								{/if}
 								{#if URLModel === 'assets'}
+									<form method="POST" action="?/importAssets" enctype="multipart/form-data">
+										<input
+											type="hidden"
+											name="folder"
+											value={page.data.user?.root_folder_id ?? ''}
+										/>
+										<input
+											id="asset-excel-import"
+											class="hidden"
+											type="file"
+											name="file"
+											accept=".xlsx,.xls"
+											onchange={submitSelectedFile}
+										/>
+										<button
+											type="button"
+											class="inline-block p-3 btn-mini-tertiary w-12 focus:relative"
+											title="Import assets from Excel"
+											aria-label="Import assets from Excel"
+											data-testid="asset-excel-import-button"
+											onclick={() => document.getElementById('asset-excel-import')?.click()}
+										>
+											<i class="fa-solid fa-file-excel"></i>
+										</button>
+									</form>
 									<Anchor
 										href="assets/graph/"
 										class="inline-block p-3 btn-mini-secondary w-12 focus:relative"
@@ -154,11 +473,21 @@
 										data-testid="viz-button"><i class="fa-solid fa-diagram-project"></i></Anchor
 									>
 								{/if}
+								{#if URLModel === 'entities'}
+									<Anchor
+										href="entities/graph/"
+										class="inline-block p-3 btn-mini-secondary w-12 focus:relative"
+										title={m.exploreButton()}
+										label={m.inspect()}
+										data-testid="viz-button"><i class="fa-solid fa-diagram-project"></i></Anchor
+									>
+								{/if}
 								{#if URLModel === 'folders'}
 									<button
-										class="text-gray-50 inline-block border-e p-3 bg-sky-400 hover:bg-sky-300 w-12 focus:relative"
+										class="text-white inline-block border-e p-3 bg-sky-400 hover:bg-sky-300 w-12 focus:relative"
 										data-testid="import-button"
 										title={safeTranslate('importFolder')}
+										aria-label={safeTranslate('importFolder')}
 										onclick={modalFolderImportForm}
 										><i class="fa-solid fa-file-import"></i>
 									</button>
@@ -168,6 +497,15 @@
 										title={m.exploreButton()}
 										label={m.inspect()}
 										data-testid="viz-button"><i class="fa-solid fa-diagram-project"></i></Anchor
+									>
+								{/if}
+								{#if URLModel === 'vulnerabilities'}
+									<Anchor
+										href="vulnerabilities/treemap/"
+										class="inline-block p-3 btn-mini-secondary w-12 focus:relative"
+										title={m.visualizeButton()}
+										label={m.visualize()}
+										data-testid="viz-button"><i class="fa-solid fa-chart-pie"></i></Anchor
 									>
 								{/if}
 							{:else if ['risk-matrices', 'frameworks', 'requirement-mapping-sets'].includes(URLModel)}
@@ -187,8 +525,17 @@
 									id="add-button"
 									{title}><i class="fa-solid fa-file-import mr-2"></i></Anchor
 								>
+								{#if URLModel === 'requirement-mapping-sets'}
+									<Anchor
+										href="requirement-mapping-sets/graph/"
+										class="inline-block p-3 btn-mini-secondary w-12 focus:relative"
+										title={m.exploreButton()}
+										label={m.inspect()}
+										data-testid="viz-button"><i class="fa-solid fa-diagram-project"></i></Anchor
+									>
+								{/if}
 							{/if}
-						</span>
+						</div>
 					</div>
 				{/snippet}
 				{#snippet badge(key, row)}
@@ -201,7 +548,6 @@
 						{/if}
 					{/if}
 				{/snippet}
-				{#if URLModel === 'risk-assessments'}{/if}
 			</ModelTable>
 		{/key}
 	</div>

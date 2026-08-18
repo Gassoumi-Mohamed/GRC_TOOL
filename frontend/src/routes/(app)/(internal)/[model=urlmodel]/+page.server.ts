@@ -5,25 +5,32 @@ import {
 	urlParamModelForeignKeyFields,
 	urlParamModelSelectFields
 } from '$lib/utils/crud';
+import { formatSelectFieldData } from '$lib/utils/load';
 import { modelSchema } from '$lib/utils/schemas';
-import type { ModelInfo } from '$lib/utils/types';
+import type { ModelInfo, urlModel } from '$lib/utils/types';
 import { type Actions } from '@sveltejs/kit';
 import { fail, superValidate, withFiles, setError, message } from 'sveltekit-superforms';
-import { zod } from 'sveltekit-superforms/adapters';
+import { zod4 as zod } from 'sveltekit-superforms/adapters';
 import { z } from 'zod';
 import type { PageServerLoad } from './$types';
 import { setFlash } from 'sveltekit-flash-message/server';
 import { m } from '$paraglide/messages';
 import { safeTranslate } from '$lib/utils/i18n';
 
+type ListPageModelInfo = ModelInfo & {
+	selectOptions: Record<string, any>;
+	folderImportForm?: any;
+	folderImportModel?: { urlModel: 'folders-import' };
+};
+
 export const load: PageServerLoad = async ({ params, fetch }) => {
 	const schema = z.object({ id: z.string().uuid() });
 	const deleteForm = await superValidate(zod(schema));
-	const URLModel = params.model!;
-	const createSchema = modelSchema(params.model!);
+	const URLModel = params.model as urlModel;
+	const createSchema = modelSchema(URLModel);
 	const createForm = await superValidate(zod(createSchema));
-	const model: ModelInfo = getModelInfo(params.model!);
-	const selectFields = urlParamModelSelectFields(params.model);
+	const model = getModelInfo(URLModel) as ListPageModelInfo;
+	const selectFields = urlParamModelSelectFields(URLModel);
 
 	const selectOptions: Record<string, any> = {};
 
@@ -32,27 +39,24 @@ export const load: PageServerLoad = async ({ params, fetch }) => {
 		const url = model.endpointUrl
 			? `${BASE_API_URL}/${model.endpointUrl}/${selectField.field}/`
 			: `${BASE_API_URL}/${params.model}/${selectField.field}/`;
+
 		const response = await fetch(url);
 		if (response.ok) {
-			selectOptions[selectField.field] = await response.json().then((data) =>
-				Object.entries(data).map(([key, value]) => ({
-					label: value,
-					value: selectField.valueType === 'number' ? parseInt(key) : key
-				}))
-			);
+			const responseData = await response.json();
+			selectOptions[selectField.field] = formatSelectFieldData(responseData, selectField);
 		} else {
 			console.error(`Failed to fetch data for ${selectField.field}: ${response.statusText}`);
 		}
 	}
 
-	model['selectOptions'] = selectOptions;
+	model.selectOptions = selectOptions;
 
 	if (model.urlModel === 'folders') {
 		const folderImportForm = await superValidate(zod(modelSchema('folders-import')), {
 			errors: false
 		});
-		model['folderImportForm'] = folderImportForm;
-		model['folderImportModel'] = { urlModel: 'folders-import' };
+		model.folderImportForm = folderImportForm;
+		model.folderImportModel = { urlModel: 'folders-import' };
 	}
 
 	return { createForm, deleteForm, model, URLModel };
@@ -64,7 +68,8 @@ export const actions: Actions = {
 			event.params.model === 'entity-assessments' ||
 				event.params.model === 'quantitative-risk-hypotheses' ||
 				event.params.model === 'quantitative-risk-studies' ||
-				event.params.model === 'quantitative-risk-scenarios'
+				event.params.model === 'quantitative-risk-scenarios' ||
+				event.params.model === 'risk-assessments'
 		);
 		return defaultWriteFormAction({
 			event,
@@ -75,6 +80,54 @@ export const actions: Actions = {
 	},
 	delete: async (event) => {
 		return defaultDeleteFormAction({ event, urlModel: event.params.model! });
+	},
+	importAssets: async (event) => {
+		if (event.params.model !== 'assets') {
+			return fail(400, { error: 'Invalid import target' });
+		}
+
+		const formData = await event.request.formData();
+		const file = formData.get('file');
+		const folderId = formData.get('folder')?.toString() || event.locals.user?.root_folder_id;
+
+		if (!(file instanceof File) || file.size === 0) {
+			setFlash({ type: 'error', message: 'No Excel file selected' }, event);
+			return fail(400, { error: 'No Excel file selected' });
+		}
+
+		const response = await event.fetch(`${BASE_API_URL}/data-wizard/load-file/`, {
+			method: 'POST',
+			headers: {
+				'Content-Disposition': `attachment; filename="${file.name}"`,
+				'Content-Type': 'application/octet-stream',
+				'X-Model-Type': 'Asset',
+				...(folderId ? { 'X-Folder-Id': folderId } : {})
+			},
+			body: file
+		});
+		const res = await response.json().catch(() => ({}));
+
+		if (!response.ok) {
+			setFlash(
+				{ type: 'error', message: safeTranslate(res.error || res.detail || 'Import failed') },
+				event
+			);
+			return fail(response.status, { error: res.error || res.detail || 'Import failed' });
+		}
+
+		const results = res.results ?? {};
+		const created = results.created ?? results.successful ?? 0;
+		const updated = results.updated ?? 0;
+		const failed = results.failed ?? 0;
+		setFlash(
+			{
+				type: failed > 0 ? 'warning' : 'success',
+				message: `Assets import finished: ${created} created, ${updated} updated, ${failed} failed`
+			},
+			event
+		);
+
+		return { imported: true, results };
 	},
 	importFolder: async (event) => {
 		const formData = await event.request.formData();
@@ -94,7 +147,7 @@ export const actions: Actions = {
 			headers: {
 				'Content-Disposition': `attachment; filename="${file.name}"`,
 				'Content-Type': file.type,
-				'X-CISOAssistantDomainName': form.data.name
+				'X-CISOAssistantDomainName': String(form.data.name ?? '')
 			},
 			body: file
 		});
@@ -116,7 +169,8 @@ export const actions: Actions = {
 				return withFiles({ form });
 			}
 			Object.entries(res).forEach(([key, value]) => {
-				setError(form, key, safeTranslate(value));
+				const errorMessage = Array.isArray(value) ? value.join(', ') : String(value);
+				setError(form, key, safeTranslate(errorMessage));
 			});
 			return fail(400, withFiles({ form }));
 		}

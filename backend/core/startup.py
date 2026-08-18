@@ -1,22 +1,27 @@
 import os
 
-from django.apps import AppConfig
 from django.core.management import call_command
-from django.db.models.signals import post_migrate
 from structlog import get_logger
 
-from ciso_assistant.settings import CISO_ASSISTANT_SUPERUSER_EMAIL
+from django.conf import settings
 from core.utils import RoleCodename, UserGroupCodename
 
 logger = get_logger(__name__)
 
 READER_PERMISSIONS_LIST = [
+    "view_customfielddefinition",
+    "view_compliance_assessment_full",
+    "view_object_audittrail",
     "view_appliedcontrol",
     "view_asset",
     "view_complianceassessment",
     "view_entity",
     "view_entityassessment",
     "view_evidence",
+    "view_evidencerevision",
+    "view_manageddocument",
+    "view_documentrevision",
+    "view_documentattachment",
     "view_folder",
     "view_framework",
     "view_loadedlibrary",
@@ -25,18 +30,28 @@ READER_PERMISSIONS_LIST = [
     "view_referencecontrol",
     "view_representative",
     "view_requirementassessment",
+    "view_requirementassignment",
     "view_requirementmapping",
     "view_requirementmappingset",
     "view_requirementnode",
+    "view_question",
+    "view_questionchoice",
+    "view_answer",
     "view_riskacceptance",
     "view_riskassessment",
     "view_riskmatrix",
     "view_riskscenario",
+    "view_validationflow",
     "view_solution",
+    "view_contract",
     "view_storedlibrary",
     "view_threat",
+    "view_securityadvisory",
+    "view_cwe",
     "view_vulnerability",
     "view_user",
+    "view_actor",
+    "view_team",
     "view_usergroup",
     "view_ebiosrmstudy",
     "view_fearedevent",
@@ -52,12 +67,15 @@ READER_PERMISSIONS_LIST = [
     "view_findingsassessment",
     "view_incident",
     "view_timelineentry",
+    "view_comment",
     "view_tasknode",
     "view_tasktemplate",
     "view_businessimpactanalysis",
     "view_assetassessment",
     "view_escalationthreshold",
+    "view_doraincidentreport",
     "view_assetclass",
+    "view_assetcapability",
     # privacy,
     "view_processing",
     "view_processingnature",
@@ -67,6 +85,8 @@ READER_PERMISSIONS_LIST = [
     "view_datarecipient",
     "view_datacontractor",
     "view_datatransfer",
+    "view_rightrequest",
+    "view_databreach",
     # campaigns,
     "view_campaign",
     # operating modes
@@ -77,9 +97,47 @@ READER_PERMISSIONS_LIST = [
     "view_quantitativeriskstudy",
     "view_quantitativeriskscenario",
     "view_quantitativeriskhypothesis",
+    # pmbok
+    "view_genericcollection",
+    "view_accreditation",
+    "view_project",
+    "view_responsibilityrole",
+    "view_responsibilitymatrix",
+    "view_responsibilitymatrixactivity",
+    "view_responsibilitymatrixactor",
+    "view_responsibilityassignment",
+    # metrology
+    "view_metricdefinition",
+    "view_metricinstance",
+    "view_custommetricsample",
+    "view_dashboard",
+    "view_dashboardwidget",
+    # integrations
+    "view_syncmapping",
+    "view_filteringlabel",
+    # presets
+    "view_preset",
+    "view_presetjourney",
+    "view_presetjourneystep",
+    # chat
+    "add_chatsession",
+    "view_chatsession",
+    "change_chatsession",
+    "delete_chatsession",
+    "view_chatmessage",
+    "view_indexeddocument",
+    # Questionnaire Autopilot — read-only at this role. AgentAction is the
+    # AI's audit trail and must stay immutable; QuestionnaireRun is shared
+    # across users in a domain. Write permissions live in ANALYST and up.
+    "view_questionnairerun",
+    "view_questionnairequestion",
+    "view_agentrun",
+    "view_agentaction",
 ]
 
 APPROVER_PERMISSIONS_LIST = [
+    "view_customfielddefinition",
+    "view_compliance_assessment_full",
     "view_perimeter",
     "view_riskassessment",
     "view_appliedcontrol",
@@ -87,8 +145,12 @@ APPROVER_PERMISSIONS_LIST = [
     "view_riskscenario",
     "view_riskacceptance",
     "approve_riskacceptance",
+    "view_validationflow",
+    "change_validationflow",
     "view_asset",
     "view_threat",
+    "view_securityadvisory",
+    "view_cwe",
     "view_vulnerability",
     "view_referencecontrol",
     "view_folder",
@@ -96,12 +158,23 @@ APPROVER_PERMISSIONS_LIST = [
     "view_riskmatrix",
     "view_complianceassessment",
     "view_requirementassessment",
+    "view_requirementassignment",
+    "transition_requirementassignment",
     "view_requirementnode",
+    "view_question",
+    "view_questionchoice",
+    "view_answer",
     "view_evidence",
+    "view_evidencerevision",
+    "view_manageddocument",
+    "view_documentrevision",
+    "view_documentattachment",
     "view_framework",
     "view_storedlibrary",
     "view_loadedlibrary",
     "view_user",
+    "view_actor",
+    "view_team",
     "view_requirementmappingset",
     "view_requirementmapping",
     "view_ebiosrmstudy",
@@ -123,7 +196,9 @@ APPROVER_PERMISSIONS_LIST = [
     "view_businessimpactanalysis",
     "view_assetassessment",
     "view_escalationthreshold",
+    "view_doraincidentreport",
     "view_assetclass",
+    "view_assetcapability",
     # campaigns,
     "view_campaign",
     # privacy,
@@ -135,6 +210,7 @@ APPROVER_PERMISSIONS_LIST = [
     "view_datarecipient",
     "view_datacontractor",
     "view_datatransfer",
+    "view_rightrequest",
     # operating modes
     "view_elementaryaction",
     "view_operatingmode",
@@ -143,11 +219,44 @@ APPROVER_PERMISSIONS_LIST = [
     "view_quantitativeriskstudy",
     "view_quantitativeriskscenario",
     "view_quantitativeriskhypothesis",
+    # pmbok
+    "view_genericcollection",
+    "view_accreditation",
+    "view_project",
+    "view_responsibilityrole",
+    "view_responsibilitymatrix",
+    "view_responsibilitymatrixactivity",
+    "view_responsibilitymatrixactor",
+    "view_responsibilityassignment",
+    # integrations
+    "view_syncmapping",
+    # presets
+    "view_preset",
+    "view_presetjourney",
+    "view_presetjourneystep",
+    # chat
+    "add_chatsession",
+    "view_chatsession",
+    "change_chatsession",
+    "delete_chatsession",
+    "view_chatmessage",
+    "view_indexeddocument",
+    # Questionnaire Autopilot — read-only at this role. AgentAction is the
+    # AI's audit trail and must stay immutable; QuestionnaireRun is shared
+    # across users in a domain. Write permissions live in ANALYST and up.
+    "view_questionnairerun",
+    "view_questionnairequestion",
+    "view_agentrun",
+    "view_agentaction",
 ]
 
 ANALYST_PERMISSIONS_LIST = [
+    "view_customfielddefinition",
+    "view_compliance_assessment_full",
+    "view_object_audittrail",
     "add_filteringlabel",
     "view_filteringlabel",
+    "view_libraryfilteringlabel",
     "add_appliedcontrol",
     "add_asset",
     "add_complianceassessment",
@@ -158,7 +267,10 @@ ANALYST_PERMISSIONS_LIST = [
     "add_riskassessment",
     "add_riskscenario",
     "add_solution",
+    "add_contract",
     "add_threat",
+    "add_securityadvisory",
+    "add_cwe",
     "add_vulnerability",
     "change_appliedcontrol",
     "change_asset",
@@ -172,11 +284,24 @@ ANALYST_PERMISSIONS_LIST = [
     "change_vulnerability",
     "change_representative",
     "change_requirementassessment",
+    "add_answer",
+    "change_answer",
+    "add_requirementassignment",
+    "change_requirementassignment",
+    "delete_requirementassignment",
+    "view_requirementassignment",
+    "transition_requirementassignment",
     "change_riskacceptance",
     "change_riskassessment",
     "change_riskscenario",
     "change_solution",
+    "change_contract",
     "change_threat",
+    "change_securityadvisory",
+    "change_cwe",
+    "add_validationflow",
+    "view_validationflow",
+    "change_validationflow",
     "delete_appliedcontrol",
     "delete_asset",
     "delete_complianceassessment",
@@ -192,7 +317,10 @@ ANALYST_PERMISSIONS_LIST = [
     "delete_riskassessment",
     "delete_riskscenario",
     "delete_solution",
+    "delete_contract",
     "delete_threat",
+    "delete_securityadvisory",
+    "delete_cwe",
     "view_appliedcontrol",
     "view_asset",
     "view_complianceassessment",
@@ -205,20 +333,28 @@ ANALYST_PERMISSIONS_LIST = [
     "view_policy",
     "view_perimeter",
     "view_referencecontrol",
+    "view_securityadvisory",
+    "view_cwe",
     "view_vulnerability",
     "view_representative",
     "view_requirementassessment",
     "view_requirementmapping",
     "view_requirementmappingset",
     "view_requirementnode",
+    "view_question",
+    "view_questionchoice",
+    "view_answer",
     "view_riskacceptance",
     "view_riskassessment",
     "view_riskmatrix",
     "view_riskscenario",
     "view_solution",
+    "view_contract",
     "view_storedlibrary",
     "view_threat",
     "view_user",
+    "view_actor",
+    "view_team",
     "view_usergroup",
     "add_ebiosrmstudy",
     "view_ebiosrmstudy",
@@ -270,6 +406,11 @@ ANALYST_PERMISSIONS_LIST = [
     "view_timelineentry",
     "change_timelineentry",
     "delete_timelineentry",
+    # comments
+    "add_comment",
+    "view_comment",
+    "change_comment",
+    "delete_comment",
     # tasks
     "add_tasktemplate",
     "view_tasktemplate",
@@ -291,7 +432,11 @@ ANALYST_PERMISSIONS_LIST = [
     "view_assetassessment",
     "change_assetassessment",
     "delete_assetassessment",
+    "add_doraincidentreport",
+    "view_doraincidentreport",
+    "change_doraincidentreport",
     "view_assetclass",
+    "view_assetcapability",
     # campaigns,
     "view_campaign",
     # privacy,
@@ -350,11 +495,137 @@ ANALYST_PERMISSIONS_LIST = [
     "add_quantitativeriskhypothesis",
     "change_quantitativeriskhypothesis",
     "delete_quantitativeriskhypothesis",
+    "add_evidencerevision",
+    "view_evidencerevision",
+    "change_evidencerevision",
+    "delete_evidencerevision",
+    # document management
+    "add_manageddocument",
+    "view_manageddocument",
+    "change_manageddocument",
+    "delete_manageddocument",
+    "add_documentrevision",
+    "view_documentrevision",
+    "change_documentrevision",
+    "delete_documentrevision",
+    "view_documentedit",
+    "add_documentattachment",
+    "view_documentattachment",
+    "change_documentattachment",
+    "delete_documentattachment",
+    "add_rightrequest",
+    "change_rightrequest",
+    "view_rightrequest",
+    "delete_rightrequest",
+    "add_databreach",
+    "change_databreach",
+    "view_databreach",
+    "delete_databreach",
+    # pmbok
+    "view_genericcollection",
+    "add_genericcollection",
+    "change_genericcollection",
+    "delete_genericcollection",
+    "view_accreditation",
+    "add_accreditation",
+    "change_accreditation",
+    "delete_accreditation",
+    "view_project",
+    "add_project",
+    "change_project",
+    "delete_project",
+    "view_responsibilityrole",
+    "add_responsibilityrole",
+    "change_responsibilityrole",
+    "delete_responsibilityrole",
+    "view_responsibilitymatrix",
+    "add_responsibilitymatrix",
+    "change_responsibilitymatrix",
+    "delete_responsibilitymatrix",
+    "view_responsibilitymatrixactivity",
+    "add_responsibilitymatrixactivity",
+    "change_responsibilitymatrixactivity",
+    "delete_responsibilitymatrixactivity",
+    "view_responsibilitymatrixactor",
+    "add_responsibilitymatrixactor",
+    "change_responsibilitymatrixactor",
+    "delete_responsibilitymatrixactor",
+    "view_responsibilityassignment",
+    "add_responsibilityassignment",
+    "change_responsibilityassignment",
+    "delete_responsibilityassignment",
+    # metrology
+    "view_metricdefinition",
+    "view_metricinstance",
+    "add_metricinstance",
+    "change_metricinstance",
+    "delete_metricinstance",
+    "view_custommetricsample",
+    "add_custommetricsample",
+    "change_custommetricsample",
+    "delete_custommetricsample",
+    "view_dashboard",
+    "add_dashboard",
+    "change_dashboard",
+    "delete_dashboard",
+    "view_dashboardwidget",
+    "add_dashboardwidget",
+    "change_dashboardwidget",
+    "delete_dashboardwidget",
+    # integrations
+    "view_integrationconfiguration",
+    "add_syncmapping",
+    "view_syncmapping",
+    "change_syncmapping",
+    "delete_syncmapping",
+    # presets
+    "view_preset",
+    "view_presetjourney",
+    "add_preset",
+    "add_presetjourney",
+    "change_preset",
+    "change_presetjourney",
+    "delete_preset",
+    "delete_presetjourney",
+    "view_presetjourneystep",
+    "change_presetjourneystep",
+    # chat
+    "add_chatsession",
+    "view_chatsession",
+    "change_chatsession",
+    "delete_chatsession",
+    "view_chatmessage",
+    "add_indexeddocument",
+    "view_indexeddocument",
+    "delete_indexeddocument",
+    "add_questionnairerun",
+    "view_questionnairerun",
+    "change_questionnairerun",
+    "delete_questionnairerun",
+    "add_questionnairequestion",
+    "view_questionnairequestion",
+    "change_questionnairequestion",
+    "delete_questionnairequestion",
+    "add_agentrun",
+    "view_agentrun",
+    "change_agentrun",
+    "delete_agentrun",
+    "add_agentaction",
+    "view_agentaction",
+    "change_agentaction",
+    "delete_agentaction",
 ]
 
 DOMAIN_MANAGER_PERMISSIONS_LIST = [
+    "add_customfielddefinition",
+    "view_customfielddefinition",
+    "change_customfielddefinition",
+    "delete_customfielddefinition",
+    "view_compliance_assessment_full",
+    "view_object_audittrail",
     "add_filteringlabel",
     "view_filteringlabel",
+    "view_libraryfilteringlabel",
     "add_appliedcontrol",
     "add_asset",
     "add_complianceassessment",
@@ -369,7 +640,10 @@ DOMAIN_MANAGER_PERMISSIONS_LIST = [
     "add_riskmatrix",
     "add_riskscenario",
     "add_solution",
+    "add_contract",
     "add_threat",
+    "add_securityadvisory",
+    "add_cwe",
     "change_appliedcontrol",
     "change_asset",
     "change_complianceassessment",
@@ -382,12 +656,26 @@ DOMAIN_MANAGER_PERMISSIONS_LIST = [
     "change_referencecontrol",
     "change_representative",
     "change_requirementassessment",
+    "add_answer",
+    "change_answer",
+    "add_requirementassignment",
+    "change_requirementassignment",
+    "delete_requirementassignment",
+    "view_requirementassignment",
+    "transition_requirementassignment",
     "change_riskacceptance",
     "change_riskassessment",
     "change_riskmatrix",
     "change_riskscenario",
     "change_solution",
+    "change_contract",
     "change_threat",
+    "change_securityadvisory",
+    "change_cwe",
+    "add_validationflow",
+    "view_validationflow",
+    "change_validationflow",
+    "delete_validationflow",
     "delete_appliedcontrol",
     "delete_asset",
     "delete_complianceassessment",
@@ -408,7 +696,10 @@ DOMAIN_MANAGER_PERMISSIONS_LIST = [
     "delete_vulnerability",
     "delete_riskscenario",
     "delete_solution",
+    "delete_contract",
     "delete_threat",
+    "delete_securityadvisory",
+    "delete_cwe",
     "view_appliedcontrol",
     "view_asset",
     "view_complianceassessment",
@@ -416,25 +707,50 @@ DOMAIN_MANAGER_PERMISSIONS_LIST = [
     "view_entityassessment",
     "view_evidence",
     "view_folder",
+    "add_framework",
     "view_framework",
+    "change_framework",
+    "delete_framework",
     "view_loadedlibrary",
     "view_policy",
     "view_perimeter",
     "view_referencecontrol",
+    "view_securityadvisory",
+    "view_cwe",
     "view_representative",
     "view_requirementassessment",
     "view_requirementmapping",
     "view_requirementmappingset",
     "view_requirementnode",
+    "add_requirementnode",
+    "change_requirementnode",
+    "delete_requirementnode",
+    "view_question",
+    "add_question",
+    "change_question",
+    "delete_question",
+    "view_questionchoice",
+    "add_questionchoice",
+    "change_questionchoice",
+    "delete_questionchoice",
+    "view_answer",
     "view_riskacceptance",
     "view_riskassessment",
     "view_riskmatrix",
     "view_riskscenario",
     "view_solution",
+    "view_contract",
     "view_storedlibrary",
     "view_threat",
     "view_user",
+    "view_actor",
+    "add_team",
+    "view_team",
+    "change_team",
+    "delete_team",
     "view_usergroup",
+    "change_usergroup",
+    "delete_usergroup",
     "add_ebiosrmstudy",
     "view_ebiosrmstudy",
     "change_ebiosrmstudy",
@@ -485,6 +801,11 @@ DOMAIN_MANAGER_PERMISSIONS_LIST = [
     "view_timelineentry",
     "change_timelineentry",
     "delete_timelineentry",
+    # comments
+    "add_comment",
+    "view_comment",
+    "change_comment",
+    "delete_comment",
     # tasks
     "add_tasktemplate",
     "view_tasktemplate",
@@ -506,7 +827,12 @@ DOMAIN_MANAGER_PERMISSIONS_LIST = [
     "view_assetassessment",
     "change_assetassessment",
     "delete_assetassessment",
+    "add_doraincidentreport",
+    "view_doraincidentreport",
+    "change_doraincidentreport",
+    "delete_doraincidentreport",
     "view_assetclass",
+    "view_assetcapability",
     # campaigns,
     "add_campaign",
     "view_campaign",
@@ -578,14 +904,152 @@ DOMAIN_MANAGER_PERMISSIONS_LIST = [
     "add_quantitativeriskhypothesis",
     "change_quantitativeriskhypothesis",
     "delete_quantitativeriskhypothesis",
+    "add_evidencerevision",
+    "view_evidencerevision",
+    "change_evidencerevision",
+    "delete_evidencerevision",
+    # document management
+    "add_manageddocument",
+    "view_manageddocument",
+    "change_manageddocument",
+    "delete_manageddocument",
+    "add_documentrevision",
+    "view_documentrevision",
+    "change_documentrevision",
+    "delete_documentrevision",
+    "view_documentedit",
+    "add_documentattachment",
+    "view_documentattachment",
+    "change_documentattachment",
+    "delete_documentattachment",
+    "add_rightrequest",
+    "change_rightrequest",
+    "view_rightrequest",
+    "delete_rightrequest",
+    "add_databreach",
+    "change_databreach",
+    "view_databreach",
+    "delete_databreach",
+    # pmbok
+    "view_genericcollection",
+    "add_genericcollection",
+    "change_genericcollection",
+    "delete_genericcollection",
+    "view_accreditation",
+    "add_accreditation",
+    "change_accreditation",
+    "delete_accreditation",
+    "view_project",
+    "add_project",
+    "change_project",
+    "delete_project",
+    "view_responsibilityrole",
+    "add_responsibilityrole",
+    "change_responsibilityrole",
+    "delete_responsibilityrole",
+    "view_responsibilitymatrix",
+    "add_responsibilitymatrix",
+    "change_responsibilitymatrix",
+    "delete_responsibilitymatrix",
+    "view_responsibilitymatrixactivity",
+    "add_responsibilitymatrixactivity",
+    "change_responsibilitymatrixactivity",
+    "delete_responsibilitymatrixactivity",
+    "view_responsibilitymatrixactor",
+    "add_responsibilitymatrixactor",
+    "change_responsibilitymatrixactor",
+    "delete_responsibilitymatrixactor",
+    "view_responsibilityassignment",
+    "add_responsibilityassignment",
+    "change_responsibilityassignment",
+    "delete_responsibilityassignment",
+    # metrology
+    "view_metricdefinition",
+    "add_metricdefinition",
+    "change_metricdefinition",
+    "delete_metricdefinition",
+    "view_metricinstance",
+    "add_metricinstance",
+    "change_metricinstance",
+    "delete_metricinstance",
+    "view_custommetricsample",
+    "add_custommetricsample",
+    "change_custommetricsample",
+    "delete_custommetricsample",
+    "view_dashboard",
+    "add_dashboard",
+    "change_dashboard",
+    "delete_dashboard",
+    "view_dashboardwidget",
+    "add_dashboardwidget",
+    "change_dashboardwidget",
+    "delete_dashboardwidget",
+    # integrations
+    "add_integrationconfiguration",
+    "view_integrationconfiguration",
+    "delete_integrationconfiguration",
+    "add_syncmapping",
+    "view_syncmapping",
+    "change_syncmapping",
+    "delete_syncmapping",
+    # presets
+    "view_preset",
+    "view_presetjourney",
+    "add_preset",
+    "add_presetjourney",
+    "change_preset",
+    "change_presetjourney",
+    "delete_preset",
+    "delete_presetjourney",
+    "view_presetjourneystep",
+    "change_presetjourneystep",
+    # chat
+    "add_chatsession",
+    "view_chatsession",
+    "change_chatsession",
+    "delete_chatsession",
+    "view_chatmessage",
+    "add_indexeddocument",
+    "view_indexeddocument",
+    "delete_indexeddocument",
+    "add_questionnairerun",
+    "view_questionnairerun",
+    "change_questionnairerun",
+    "delete_questionnairerun",
+    "add_questionnairequestion",
+    "view_questionnairequestion",
+    "change_questionnairequestion",
+    "delete_questionnairequestion",
+    "add_agentrun",
+    "view_agentrun",
+    "change_agentrun",
+    "delete_agentrun",
+    "add_agentaction",
+    "view_agentaction",
+    "change_agentaction",
+    "delete_agentaction",
 ]
 
 ADMINISTRATOR_PERMISSIONS_LIST = [
+    "add_customfielddefinition",
+    "view_customfielddefinition",
+    "change_customfielddefinition",
+    "delete_customfielddefinition",
+    "view_central_auditlog",
+    "view_compliance_assessment_full",
+    "view_object_audittrail",
     "add_user",
     "view_user",
+    "view_actor",
+    "add_team",
+    "view_team",
+    "change_team",
+    "delete_team",
     "change_user",
     "delete_user",
     "view_usergroup",
+    "change_usergroup",
+    "delete_usergroup",
     "add_event",
     "view_event",
     "change_event",
@@ -598,10 +1062,19 @@ ADMINISTRATOR_PERMISSIONS_LIST = [
     "view_assetclass",
     "change_assetclass",
     "delete_assetclass",
+    "view_assetcapability",
     "add_threat",
     "view_threat",
     "change_threat",
     "delete_threat",
+    "add_securityadvisory",
+    "view_securityadvisory",
+    "change_securityadvisory",
+    "delete_securityadvisory",
+    "add_cwe",
+    "view_cwe",
+    "change_cwe",
+    "delete_cwe",
     "add_referencecontrol",
     "view_referencecontrol",
     "change_referencecontrol",
@@ -639,6 +1112,10 @@ ADMINISTRATOR_PERMISSIONS_LIST = [
     "change_riskacceptance",
     "delete_riskacceptance",
     "approve_riskacceptance",
+    "add_validationflow",
+    "view_validationflow",
+    "change_validationflow",
+    "delete_validationflow",
     "add_riskmatrix",
     "view_riskmatrix",
     "change_riskmatrix",
@@ -649,14 +1126,53 @@ ADMINISTRATOR_PERMISSIONS_LIST = [
     "delete_complianceassessment",
     "view_requirementassessment",
     "change_requirementassessment",
+    "add_answer",
+    "change_answer",
+    "add_requirementassignment",
+    "change_requirementassignment",
+    "delete_requirementassignment",
+    "view_requirementassignment",
+    "transition_requirementassignment",
+    # evidence
     "add_evidence",
     "view_evidence",
     "change_evidence",
     "delete_evidence",
+    "add_evidencerevision",
+    "view_evidencerevision",
+    "change_evidencerevision",
+    "delete_evidencerevision",
+    # document management
+    "add_manageddocument",
+    "view_manageddocument",
+    "change_manageddocument",
+    "delete_manageddocument",
+    "add_documentrevision",
+    "view_documentrevision",
+    "change_documentrevision",
+    "delete_documentrevision",
+    "view_documentedit",
+    "add_documentattachment",
+    "view_documentattachment",
+    "change_documentattachment",
+    "delete_documentattachment",
     "add_framework",
     "view_framework",
+    "change_framework",
     "delete_framework",
     "view_requirementnode",
+    "add_requirementnode",
+    "change_requirementnode",
+    "delete_requirementnode",
+    "view_question",
+    "view_questionchoice",
+    "view_answer",
+    "add_question",
+    "change_question",
+    "delete_question",
+    "add_questionchoice",
+    "change_questionchoice",
+    "delete_questionchoice",
     "view_storedlibrary",
     "add_storedlibrary",
     "delete_storedlibrary",
@@ -667,6 +1183,14 @@ ADMINISTRATOR_PERMISSIONS_LIST = [
     "restore",
     "view_globalsettings",
     "change_globalsettings",
+    "view_customemailtemplate",
+    "add_customemailtemplate",
+    "change_customemailtemplate",
+    "delete_customemailtemplate",
+    "view_customwordtemplate",
+    "add_customwordtemplate",
+    "change_customwordtemplate",
+    "delete_customwordtemplate",
     "view_ssosettings",
     "change_ssosettings",
     "view_requirementmappingset",
@@ -685,6 +1209,10 @@ ADMINISTRATOR_PERMISSIONS_LIST = [
     "change_solution",
     "view_solution",
     "delete_solution",
+    "add_contract",
+    "change_contract",
+    "view_contract",
+    "delete_contract",
     "add_entityassessment",
     "change_entityassessment",
     "view_entityassessment",
@@ -693,6 +1221,10 @@ ADMINISTRATOR_PERMISSIONS_LIST = [
     "view_filteringlabel",
     "change_filteringlabel",
     "delete_filteringlabel",
+    "add_libraryfilteringlabel",
+    "view_libraryfilteringlabel",
+    "change_libraryfilteringlabel",
+    "delete_libraryfilteringlabel",
     "add_ebiosrmstudy",
     "view_ebiosrmstudy",
     "change_ebiosrmstudy",
@@ -775,6 +1307,14 @@ ADMINISTRATOR_PERMISSIONS_LIST = [
     "change_datatransfer",
     "view_datatransfer",
     "delete_datatransfer",
+    "add_rightrequest",
+    "change_rightrequest",
+    "view_rightrequest",
+    "delete_rightrequest",
+    "add_databreach",
+    "change_databreach",
+    "view_databreach",
+    "delete_databreach",
     # incidents,
     "add_incident",
     "view_incident",
@@ -784,6 +1324,11 @@ ADMINISTRATOR_PERMISSIONS_LIST = [
     "view_timelineentry",
     "change_timelineentry",
     "delete_timelineentry",
+    # comments
+    "add_comment",
+    "view_comment",
+    "change_comment",
+    "delete_comment",
     # tasks,
     "add_tasktemplate",
     "view_tasktemplate",
@@ -792,7 +1337,6 @@ ADMINISTRATOR_PERMISSIONS_LIST = [
     "view_tasknode",
     "change_tasknode",
     "delete_tasknode",
-    "view_logentry",
     # resilience,
     "add_businessimpactanalysis",
     "view_businessimpactanalysis",
@@ -806,6 +1350,10 @@ ADMINISTRATOR_PERMISSIONS_LIST = [
     "view_assetassessment",
     "change_assetassessment",
     "delete_assetassessment",
+    "add_doraincidentreport",
+    "view_doraincidentreport",
+    "change_doraincidentreport",
+    "delete_doraincidentreport",
     # campaigns,
     "add_campaign",
     "view_campaign",
@@ -839,59 +1387,210 @@ ADMINISTRATOR_PERMISSIONS_LIST = [
     "view_terminology",
     "change_terminology",
     "delete_terminology",
+    # pmbok
+    "view_genericcollection",
+    "add_genericcollection",
+    "change_genericcollection",
+    "delete_genericcollection",
+    "view_accreditation",
+    "add_accreditation",
+    "change_accreditation",
+    "delete_accreditation",
+    "view_project",
+    "add_project",
+    "change_project",
+    "delete_project",
+    "view_responsibilityrole",
+    "add_responsibilityrole",
+    "change_responsibilityrole",
+    "delete_responsibilityrole",
+    "view_responsibilitymatrix",
+    "add_responsibilitymatrix",
+    "change_responsibilitymatrix",
+    "delete_responsibilitymatrix",
+    "view_responsibilitymatrixactivity",
+    "add_responsibilitymatrixactivity",
+    "change_responsibilitymatrixactivity",
+    "delete_responsibilitymatrixactivity",
+    "view_responsibilitymatrixactor",
+    "add_responsibilitymatrixactor",
+    "change_responsibilitymatrixactor",
+    "delete_responsibilitymatrixactor",
+    "view_responsibilityassignment",
+    "add_responsibilityassignment",
+    "change_responsibilityassignment",
+    "delete_responsibilityassignment",
+    # metrology
+    "view_metricdefinition",
+    "add_metricdefinition",
+    "change_metricdefinition",
+    "delete_metricdefinition",
+    "view_metricinstance",
+    "add_metricinstance",
+    "change_metricinstance",
+    "delete_metricinstance",
+    "view_custommetricsample",
+    "add_custommetricsample",
+    "change_custommetricsample",
+    "delete_custommetricsample",
+    "view_dashboard",
+    "add_dashboard",
+    "change_dashboard",
+    "delete_dashboard",
+    "view_dashboardwidget",
+    "add_dashboardwidget",
+    "change_dashboardwidget",
+    "delete_dashboardwidget",
     # roles,
     "add_role",
     "view_role",
     "change_role",
     "delete_role",
     "view_permission",
+    # integrations
+    "add_integrationconfiguration",
+    "view_integrationconfiguration",
+    "change_integrationconfiguration",
+    "delete_integrationconfiguration",
+    "add_syncmapping",
+    "view_syncmapping",
+    "change_syncmapping",
+    "delete_syncmapping",
+    # webhooks
+    "add_webhookendpoint",
+    "view_webhookendpoint",
+    "change_webhookendpoint",
+    "delete_webhookendpoint",
+    "view_webhookeventtype",
+    # presets
+    "view_preset",
+    "view_presetjourney",
+    "add_preset",
+    "add_presetjourney",
+    "change_preset",
+    "change_presetjourney",
+    "delete_preset",
+    "delete_presetjourney",
+    "view_presetjourneystep",
+    "change_presetjourneystep",
+    # chat
+    "add_chatsession",
+    "view_chatsession",
+    "change_chatsession",
+    "delete_chatsession",
+    "view_chatmessage",
+    "add_indexeddocument",
+    "view_indexeddocument",
+    "change_indexeddocument",
+    "delete_indexeddocument",
+    "add_questionnairerun",
+    "view_questionnairerun",
+    "change_questionnairerun",
+    "delete_questionnairerun",
+    "add_questionnairequestion",
+    "view_questionnairequestion",
+    "change_questionnairequestion",
+    "delete_questionnairequestion",
+    "add_agentrun",
+    "view_agentrun",
+    "change_agentrun",
+    "delete_agentrun",
+    "add_agentaction",
+    "view_agentaction",
+    "change_agentaction",
+    "delete_agentaction",
 ]
 
 THIRD_PARTY_RESPONDENT_PERMISSIONS_LIST = [
     "view_complianceassessment",
     "view_requirementassessment",
     "change_requirementassessment",
+    "view_question",
+    "view_questionchoice",
+    "view_answer",
+    "add_answer",
+    "change_answer",
     "view_evidence",
     "add_evidence",
     "change_evidence",
     "delete_evidence",
+    "add_evidencerevision",
+    "view_evidencerevision",
+    "change_evidencerevision",
+    "delete_evidencerevision",
     "view_folder",
+    "view_requirementassignment",
+    "transition_requirementassignment",
+    "add_comment",
+    "view_comment",
+    "change_comment",
+    "delete_comment",
+]
+
+AUDITEE_PERMISSIONS_LIST = [
+    "view_complianceassessment",
+    "view_requirementassessment",
+    "change_requirementassessment",
+    "view_question",
+    "view_questionchoice",
+    "view_answer",
+    "add_answer",
+    "change_answer",
+    "view_evidence",
+    "add_evidence",
+    "change_evidence",
+    "delete_evidence",
+    "view_evidencerevision",
+    "add_evidencerevision",
+    "change_evidencerevision",
+    "delete_evidencerevision",
+    "view_folder",
+    "view_requirementassignment",
+    "transition_requirementassignment",
+    "view_appliedcontrol",
+    "add_appliedcontrol",
+    "change_appliedcontrol",
+    "delete_appliedcontrol",
+    "view_framework",
+    # comments
+    "add_comment",
+    "view_comment",
+    "change_comment",
+    "delete_comment",
 ]
 
 
-def startup(sender: AppConfig, **kwargs):
+def startup(sender=None, **kwargs):
     """
-    Implement CISO Assistant 1.0 default Roles and User Groups during migrate
-    This makes sure root folder and global groups are defined before any other object is created
-    Create superuser if CISO_ASSISTANT_SUPERUSER_EMAIL defined
+    Implement CISO Assistant 1.0 default Roles and User Groups during migrate.
+    This makes sure root folder and global groups are defined before any other
+    object is created.  Create superuser if CISO_ASSISTANT_SUPERUSER_EMAIL defined.
+
+    Connected to ``post_migrate`` without a sender filter.  Django emits
+    that signal once per app in ``INSTALLED_APPS`` order, but only for apps
+    that have a ``models`` module.  We wait for the last such app so that
+    every permission row (including those from apps after ``core`` such as
+    ``integrations`` and ``webhooks``) already exists when we call
+    ``role.permissions.set()``.
     """
+    from django.apps import apps
+
+    migratable = [c for c in apps.get_app_configs() if c.models_module is not None]
+    if sender != migratable[-1]:
+        return
+
     from django.contrib.auth.models import Permission
 
-    from core.models import AssetClass, Terminology
+    from core.models import AssetCapability, AssetClass, Terminology
     from iam.models import Folder, Role, RoleAssignment, User, UserGroup
     from tprm.models import Entity
     from privacy.models import ProcessingNature
     from global_settings.models import GlobalSettings
+    from integrations.models import IntegrationProvider
+
+    from core.mappings.engine import engine
 
     print("startup handler: initialize database")
-
-    reader_permissions = Permission.objects.filter(codename__in=READER_PERMISSIONS_LIST)
-
-    approver_permissions = Permission.objects.filter(
-        codename__in=APPROVER_PERMISSIONS_LIST
-    )
-
-    analyst_permissions = Permission.objects.filter(
-        codename__in=ANALYST_PERMISSIONS_LIST
-    )
-
-    domain_manager_permissions = Permission.objects.filter(
-        codename__in=DOMAIN_MANAGER_PERMISSIONS_LIST
-    )
-
-    administrator_permissions = Permission.objects.filter(
-        codename__in=ADMINISTRATOR_PERMISSIONS_LIST
-    )
 
     # if root folder does not exist, then create it
     if not Folder.objects.filter(content_type=Folder.ContentType.ROOT).exists():
@@ -904,17 +1603,22 @@ def startup(sender: AppConfig, **kwargs):
             name="Main", folder=Folder.get_root_folder(), builtin=True
         )
         main.owned_folders.add(Folder.get_root_folder())
-    # update builtin roles to facilitate migrations
-    reader, created = Role.objects.get_or_create(name="BI-RL-AUD", builtin=True)
-    reader.permissions.set(reader_permissions)
-    approver, created = Role.objects.get_or_create(name="BI-RL-APP", builtin=True)
-    approver.permissions.set(approver_permissions)
-    analyst, created = Role.objects.get_or_create(name="BI-RL-ANA", builtin=True)
-    analyst.permissions.set(analyst_permissions)
-    domain_manager, created = Role.objects.get_or_create(name="BI-RL-DMA", builtin=True)
-    domain_manager.permissions.set(domain_manager_permissions)
-    administrator, created = Role.objects.get_or_create(name="BI-RL-ADM", builtin=True)
-    administrator.permissions.set(administrator_permissions)
+
+    # Sync builtin role permissions — all permission rows exist at this point
+    for name, perm_list in (
+        ("BI-RL-AUD", READER_PERMISSIONS_LIST),
+        ("BI-RL-APP", APPROVER_PERMISSIONS_LIST),
+        ("BI-RL-ANA", ANALYST_PERMISSIONS_LIST),
+        ("BI-RL-DMA", DOMAIN_MANAGER_PERMISSIONS_LIST),
+        ("BI-RL-ADM", ADMINISTRATOR_PERMISSIONS_LIST),
+        (
+            RoleCodename.THIRD_PARTY_RESPONDENT.value,
+            THIRD_PARTY_RESPONDENT_PERMISSIONS_LIST,
+        ),
+        (RoleCodename.AUDITEE.value, AUDITEE_PERMISSIONS_LIST),
+    ):
+        role, _ = Role.objects.get_or_create(name=name, builtin=True)
+        role.permissions.set(Permission.objects.filter(codename__in=perm_list))
     # if global administrators user group does not exist, then create it
     if not UserGroup.objects.filter(
         name="BI-UG-ADM", folder=Folder.get_root_folder()
@@ -981,58 +1685,144 @@ def startup(sender: AppConfig, **kwargs):
         )
         ra2.perimeter_folders.add(global_approvers.folder)
 
-    third_party_respondent_permissions = Permission.objects.filter(
-        codename__in=THIRD_PARTY_RESPONDENT_PERMISSIONS_LIST
-    )
-    third_party_respondent, created = Role.objects.get_or_create(
-        name=RoleCodename.THIRD_PARTY_RESPONDENT.value, builtin=True
-    )
-    third_party_respondent.permissions.set(third_party_respondent_permissions)
+    # if global auditees user group does not exist, then create it
+    if not UserGroup.objects.filter(
+        name=UserGroupCodename.GLOBAL_AUDITEE.value, folder=Folder.get_root_folder()
+    ).exists():
+        global_auditees = UserGroup.objects.create(
+            name=UserGroupCodename.GLOBAL_AUDITEE.value,
+            folder=Folder.get_root_folder(),
+            builtin=True,
+        )
+        ra = RoleAssignment.objects.create(
+            user_group=global_auditees,
+            role=Role.objects.get(name=RoleCodename.AUDITEE.value),
+            is_recursive=True,
+            builtin=True,
+            folder=Folder.get_root_folder(),
+        )
+        ra.perimeter_folders.add(global_auditees.folder)
 
     # Create default Qualifications
     try:
         Terminology.create_default_qualifications()
     except Exception as e:
-        logger.error("Error creating default qualifications", exc_info=e)
+        logger.error("Error creating default qualifications", exc_info=True)
+
+    # Create default accreditation status
+    try:
+        Terminology.create_default_accreditations_status()
+    except Exception as e:
+        logger.error("Error creating default accreditation status", exc_info=True)
+
+    # Create default accreditation category
+    try:
+        Terminology.create_default_accreditations_category()
+    except Exception as e:
+        logger.error("Error creating default accreditation category", exc_info=True)
 
     # Create default Processing natures
     try:
         ProcessingNature.create_default_values()
     except Exception as e:
-        logger.error("Error creating default ProcessingNature", exc_info=e)
+        logger.error("Error creating default ProcessingNature", exc_info=True)
 
     # Create default AssetClass
     try:
         AssetClass.create_default_values()
     except Exception as e:
-        logger.error("Error creating default AssetClass", exc_info=e)
+        logger.error("Error creating default AssetClass", exc_info=True)
+
+    # Create default AssetCapability
+    try:
+        AssetCapability.create_default_values()
+    except Exception as e:
+        logger.error("Error creating default AssetCapability", exc_info=True)
 
     # Create default Terminologies
     try:
         Terminology.create_default_roto_risk_origins()
     except Exception as e:
-        logger.error("Error creating default ROTO Risk Origins", exc_info=e)
+        logger.error("Error creating default ROTO Risk Origins", exc_info=True)
+
+    # Create default Entity Relationships
+    try:
+        Terminology.create_default_entity_relationships()
+    except Exception as e:
+        logger.error("Error creating default Entity Relationships", exc_info=True)
+
+    try:
+        Terminology.create_default_metric_units()
+    except Exception as e:
+        logger.error("Error creating default Metric Units", exc_info=True)
+
+    try:
+        Terminology.create_default_project_statuses()
+    except Exception as e:
+        logger.error("Error creating default Project Statuses", exc_info=True)
+
+    try:
+        Terminology.create_default_project_health()
+    except Exception as e:
+        logger.error("Error creating default Project Health", exc_info=True)
+
+    try:
+        from pmbok.models import ResponsibilityRole
+
+        ResponsibilityRole.create_default_roles()
+    except Exception as e:
+        logger.error("Error creating default Responsibility Roles", exc_info=True)
+
+    # Init integration providers
+
+    try:
+        IntegrationProvider.objects.get_or_create(
+            name="jira",
+            defaults={"provider_type": IntegrationProvider.ProviderType.ITSM},
+        )
+    except Exception as e:
+        logger.error("Error creating Jira IntegrationProvider", exc_info=True)
+    try:
+        IntegrationProvider.objects.get_or_create(
+            name="servicenow",
+            defaults={"provider_type": IntegrationProvider.ProviderType.ITSM},
+        )
+    except Exception as e:
+        logger.error("Error creating servicenow IntegrationProvider", exc_info=True)
 
     call_command("storelibraries")
+    call_command("autoloadlibraries")
+    call_command("sync_event_types")
 
-    # if superuser defined and does not exist, then create it
-    if (
-        CISO_ASSISTANT_SUPERUSER_EMAIL
-        and not User.objects.filter(email=CISO_ASSISTANT_SUPERUSER_EMAIL).exists()
-    ):
-        try:
-            User.objects.create_superuser(
-                email=CISO_ASSISTANT_SUPERUSER_EMAIL, is_superuser=True
-            )
-        except Exception as e:
-            logger.error("Error creating superuser", exc_info=e)
+    try:
+        call_command("backfill_builtin_metrics")
+    except Exception as e:
+        logger.error("Error backfilling builtin metrics", exc_info=True)
 
     # add administrators group to superusers (for resiliency)
     administrators = UserGroup.objects.get(
         name="BI-UG-ADM", folder=Folder.get_root_folder()
     )
-    for u in User.objects.filter(is_superuser=True):
-        u.user_groups.add(administrators)
+    if (
+        User.objects.filter(user_groups=administrators).distinct().count() == 0
+        or settings.FORCE_CREATE_ADMIN
+    ):
+        # if superuser defined and does not exist, then create it
+        if (
+            settings.CISO_ASSISTANT_SUPERUSER_EMAIL
+            and not User.objects.filter(
+                email=settings.CISO_ASSISTANT_SUPERUSER_EMAIL
+            ).exists()
+        ):
+            try:
+                User.objects.create_superuser(
+                    email=settings.CISO_ASSISTANT_SUPERUSER_EMAIL, is_superuser=True
+                )
+            except Exception as e:
+                logger.error("Error creating superuser", exc_info=True)
+
+        for u in User.objects.filter(is_superuser=True):
+            u.user_groups.add(administrators)
 
     # reset global setings in case of an issue
     default_settings = {
@@ -1045,12 +1835,16 @@ def startup(sender: AppConfig, **kwargs):
         "interface_agg_scenario_matrix": False,
         "currency": "€",
         "daily_rate": 500,
+        "mapping_max_depth": 3,
+        "show_warning_external_links": True,
+        "allow_assignments_to_entities": False,
+        "enforce_mfa": False,
     }
     try:
-        settings, _ = GlobalSettings.objects.get_or_create(
+        global_settings, _ = GlobalSettings.objects.get_or_create(
             name="general", defaults={"value": default_settings}
         )
-        current_value = settings.value or {}
+        current_value = global_settings.value or {}
 
         ebios_radar_max = current_value.get("ebios_radar_max")
 
@@ -1059,22 +1853,66 @@ def startup(sender: AppConfig, **kwargs):
             logger.warning(
                 "ebios radar settings are invalid (None or 0). Reverting to default settings."
             )
-            updated_value = {**current_value, **default_settings}
-            settings.value = updated_value
-            settings.save()
+            # Merge defaults first, then apply current values to preserve user settings
+            # Finally force-reset the invalid ebios_radar_max to default
+            updated_value = {**default_settings, **current_value}
+            updated_value["ebios_radar_max"] = default_settings["ebios_radar_max"]
+            global_settings.value = updated_value
+            global_settings.save()
             logger.info(
                 "Global settings have been reset to defaults due to invalid ebios_radar_max."
             )
     except Exception as e:
         logger.error(f"Failed to reset global settings: {e}")
 
+    vulnerability_sla_defaults = {
+        "critical": 15,
+        "high": 30,
+        "medium": 90,
+        "low": 180,
+        "info": 365,
+    }
+    try:
+        sla_settings, sla_created = GlobalSettings.objects.get_or_create(
+            name="vulnerability-sla",
+            defaults={
+                "value": vulnerability_sla_defaults,
+                "is_published": True,
+                "folder": Folder.get_root_folder(),
+            },
+        )
+        if not sla_created and not sla_settings.value:
+            sla_settings.value = vulnerability_sla_defaults
+            sla_settings.save(update_fields=["value"])
+    except Exception as e:
+        logger.error(f"Failed to create vulnerability SLA settings: {e}")
 
-class CoreConfig(AppConfig):
-    default_auto_field = "django.db.models.BigAutoField"
-    name = "core"
-    verbose_name = "Core"
+    sec_intel_defaults = {
+        "kev_feed_enabled": False,
+        "epss_feed_enabled": False,
+        "nvd_enrich_enabled": False,
+        "network_timeout": 30,
+    }
+    try:
+        sec_intel_settings, created = GlobalSettings.objects.get_or_create(
+            name="sec-intel-feeds",
+            defaults={
+                "value": sec_intel_defaults,
+                "is_published": True,
+                "folder": Folder.get_root_folder(),
+            },
+        )
+        if not created and not sec_intel_settings.value:
+            sec_intel_settings.value = sec_intel_defaults
+            sec_intel_settings.save(update_fields=["value"])
+    except Exception as e:
+        logger.error(f"Failed to create sec-intel-feeds settings: {e}")
 
-    def ready(self):
-        # avoid post_migrate handler if we are in the main, as it interferes with restore
-        if not os.environ.get("RUN_MAIN"):
-            post_migrate.connect(startup, sender=self)
+    # Pre-warm the chat knowledge graph (reads YAML files, no DB needed)
+    if getattr(settings, "ENABLE_CHAT", False):
+        try:
+            from chat.knowledge_graph import get_graph
+
+            get_graph()
+        except Exception as e:
+            logger.debug("knowledge_graph_prewarm_skipped", error=e)

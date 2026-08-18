@@ -1,5 +1,6 @@
 <script lang="ts">
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
+	import FolderTreeSelect from '../FolderTreeSelect.svelte';
 	import HiddenInput from '../HiddenInput.svelte';
 	import TextField from '$lib/components/Forms/TextField.svelte';
 	import Select from '../Select.svelte';
@@ -9,13 +10,15 @@
 	import { type ModalComponent, type ModalSettings } from '@skeletonlabs/skeleton-svelte';
 	import { onMount } from 'svelte';
 	import { getModelInfo } from '$lib/utils/crud';
-	import { zod } from 'sveltekit-superforms/adapters';
+	import { zod4 as zod } from 'sveltekit-superforms/adapters';
 	import { safeTranslate } from '$lib/utils/i18n';
 	import { invalidateAll } from '$app/navigation';
 	import { AppliedControlSchema } from '$lib/utils/schemas';
 	import { page } from '$app/state';
 	import CreateModal from '$lib/components/Modals/CreateModal.svelte';
 	import { getModalStore } from '$lib/components/Modals/stores';
+	import MarkdownField from '../MarkdownField.svelte';
+	import { formFieldProxy } from 'sveltekit-superforms';
 
 	interface Props {
 		form: SuperValidated<any>;
@@ -78,31 +81,38 @@
 		};
 		modalStore.trigger(modal);
 	}
+
+	function getTodayDateString(): string {
+		const today = new Date();
+		const year = today.getFullYear();
+		const month = String(today.getMonth() + 1).padStart(2, '0');
+		const day = String(today.getDate()).padStart(2, '0');
+		return `${year}-${month}-${day}`;
+	}
+
+	const { value: expirationDate } = formFieldProxy(form, 'expiration_date');
+	const today = getTodayDateString();
+
+	let isExpirationDateInPast = $derived(Boolean($expirationDate) && $expirationDate < today);
 </script>
 
 <HiddenInput {form} field="requirement_assessments" />
-<AutocompleteSelect
+<FolderTreeSelect
 	{form}
-	optionsEndpoint="folders?content_type=DO&content_type=GL"
 	field="folder"
-	pathField="path"
 	cacheLock={cacheLocks['folder']}
 	bind:cachedValue={formDataCache['folder']}
 	label={m.domain()}
-	hidden={initialData.folder}
-/>
-<TextField
-	{form}
-	field="ref_id"
-	label={m.refId()}
-	cacheLock={cacheLocks['ref_id']}
-	bind:cachedValue={formDataCache['ref_id']}
 />
 <AutocompleteSelect
 	{form}
 	multiple
-	optionsEndpoint="users?is_third_party=false"
-	optionsLabelField="email"
+	optionsEndpoint="actors"
+	optionsLabelField="str"
+	optionsInfoFields={{
+		fields: [{ field: 'type', translate: true }],
+		position: 'prefix'
+	}}
 	field="owners"
 	cacheLock={cacheLocks['owners']}
 	bind:cachedValue={formDataCache['owners']}
@@ -136,6 +146,14 @@
 	disableDoubleDash="true"
 	bind:cachedValue={formDataCache['status']}
 />
+<MarkdownField
+	{form}
+	field="observation"
+	label={m.observation()}
+	helpText={m.observationHelpText()}
+	cacheLock={cacheLocks['observation']}
+	bind:cachedValue={formDataCache['observation']}
+/>
 <TextField
 	type="date"
 	{form}
@@ -143,6 +161,31 @@
 	label={m.expirationDate()}
 	cacheLock={cacheLocks['expiration_date']}
 	bind:cachedValue={formDataCache['expiration_date']}
+/>
+{#if isExpirationDateInPast}
+	<p class="mt-1 text-sm text-orange-600">
+		<i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+		{m.expirationDateIsInThePastWarning()}
+	</p>
+{/if}
+<TextField
+	{form}
+	label={m.link()}
+	field="link"
+	bind:cachedValue={formDataCache['link']}
+	cacheLock={cacheLocks['link']}
+/>
+<AutocompleteSelect
+	multiple
+	lazy
+	{form}
+	optionsEndpoint="assets"
+	optionsLabelField="auto"
+	pathField="path"
+	field="assets"
+	cacheLock={cacheLocks['assets']}
+	bind:cachedValue={formDataCache['assets']}
+	label={m.assets()}
 />
 <div class="flex flex-row space-x-2 items-center">
 	<div class="w-full">
@@ -160,7 +203,8 @@
 	{#if context !== 'create'}
 		<div class="mt-4">
 			<button
-				class="btn bg-gray-300 h-10 w-10"
+				class="btn bg-surface-300-700 h-10 w-10"
+				aria-label={m.addAppliedControl()}
 				onclick={(_) => modalAppliedControlCreateForm('applied_controls')}
 				type="button"><i class="fa-solid fa-plus text-sm"></i></button
 			>

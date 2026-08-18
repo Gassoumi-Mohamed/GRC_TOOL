@@ -1,19 +1,23 @@
 <script lang="ts">
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
+	import DomainPerimeterSelect from '../DomainPerimeterSelect.svelte';
 	import TextField from '$lib/components/Forms/TextField.svelte';
 	import TextArea from '$lib/components/Forms/TextArea.svelte';
 	import Select from '../Select.svelte';
 	import Checkbox from '../Checkbox.svelte';
-	import type { SuperValidated } from 'sveltekit-superforms';
+	import type { SuperForm } from 'sveltekit-superforms';
 	import type { ModelInfo, CacheLock } from '$lib/utils/types';
 	import * as m from '$paraglide/messages.js';
 
+	type SubmitGuard = () => Promise<boolean>;
+
 	interface Props {
-		form: SuperValidated<any>;
+		form: SuperForm<any>;
 		model: ModelInfo;
 		cacheLocks?: Record<string, CacheLock>;
 		formDataCache?: Record<string, any>;
 		initialData?: Record<string, any>;
+		registerSubmitGuard?: (guard?: SubmitGuard) => void;
 	}
 
 	let {
@@ -21,17 +25,10 @@
 		model,
 		cacheLocks = {},
 		formDataCache = $bindable({}),
-		initialData = {}
+		initialData = {},
+		registerSubmitGuard = () => {}
 	}: Props = $props();
 </script>
-
-<!-- <TextField -->
-<!-- 	{form} -->
-<!-- 	field="ref_id" -->
-<!-- 	label={m.refId()} -->
-<!-- 	cacheLock={cacheLocks['ref_id']} -->
-<!-- 	bind:cachedValue={formDataCache['ref_id']} -->
-<!-- /> -->
 
 <AutocompleteSelect
 	{form}
@@ -42,29 +39,36 @@
 	label={m.status()}
 />
 <AutocompleteSelect
+	{form}
+	multiple
+	optionsEndpoint="actors?user__is_third_party=False"
+	optionsLabelField="str"
+	optionsInfoFields={{
+		fields: [{ field: 'type', translate: true }],
+		position: 'prefix'
+	}}
+	field="assigned_to"
+	cacheLock={cacheLocks['assigned_to']}
+	bind:cachedValue={formDataCache['assigned_to']}
+	label={m.assignedTo()}
+/>
+<AutocompleteSelect
 	multiple
 	{form}
 	optionsEndpoint="processing-natures"
 	field="nature"
 	label={m.processingNature()}
 />
-<AutocompleteSelect
+<DomainPerimeterSelect
 	{form}
-	field="legal_basis"
-	options={model.selectOptions['legal_basis']}
-	cacheLock={cacheLocks['legal_basis']}
-	bind:cachedValue={formDataCache['legal_basis']}
-	label={m.legalBasis()}
-/>
-<AutocompleteSelect
-	{form}
-	optionsEndpoint="folders?content_type=DO&content_type=GL"
-	field="folder"
-	pathField="path"
-	cacheLock={cacheLocks['folder']}
-	bind:cachedValue={formDataCache['folder']}
-	label={m.domain()}
-	hidden={initialData.folder}
+	perimeterField="perimeters"
+	folderLabel={m.domain()}
+	perimeterLabel={m.perimeters()}
+	multiple
+	{cacheLocks}
+	bind:formDataCache
+	{initialData}
+	{registerSubmitGuard}
 />
 <AutocompleteSelect
 	multiple
@@ -90,7 +94,7 @@
 	{form}
 	field="dpia_reference"
 	label={m.dpiaReference()}
-	helpText={m.linkHelpText()}
+	helpText={m.dpiaReferenceHelpText()}
 	cacheLock={cacheLocks['dpia_reference']}
 	bind:cachedValue={formDataCache['dpia_reference']}
 />
@@ -103,6 +107,16 @@
 	cacheLock={cacheLocks['associated_controls']}
 	bind:cachedValue={formDataCache['associated_controls']}
 	label={m.associatedAppliedControls()}
+/>
+<AutocompleteSelect
+	{form}
+	multiple
+	optionsEndpoint="evidences"
+	optionsExtraFields={[['folder', 'str']]}
+	field="evidences"
+	cacheLock={cacheLocks['evidences']}
+	bind:cachedValue={formDataCache['evidences']}
+	label={m.evidences()}
 />
 <!-- author = models.ForeignKey( -->
 <!--     User, on_delete=models.SET_NULL, null=True, related_name="authored_processings" -->

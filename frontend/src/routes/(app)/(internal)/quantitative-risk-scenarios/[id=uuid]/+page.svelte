@@ -2,6 +2,7 @@
 	import type { PageData } from './$types';
 	import DetailView from '$lib/components/DetailView/DetailView.svelte';
 	import { onMount } from 'svelte';
+	import { m } from '$paraglide/messages';
 
 	interface Props {
 		data: PageData;
@@ -13,18 +14,31 @@
 		if (data.lec?.curves?.length > 0) {
 			//temporary embedded chart for now
 			const echarts = await import('echarts');
-			const chart = echarts.init(document.getElementById('combined-lec-chart'));
+			const chart = echarts.init(
+				document.getElementById('combined-lec-chart'),
+				document.documentElement.classList.contains('dark') ? 'dark' : null
+			);
 
 			const currency = data.lec.currency || '€';
 			const lossThreshold = data.lec.loss_threshold;
 
 			const series = data.lec.curves.map((curve: any, index: number) => {
-				// Define specific styling for current risk and risk tolerance curves
+				// Define specific styling for inherent, current risk, and risk tolerance curves
 				let lineStyle: any = { width: 3 };
 				let itemStyle: any = {};
 				let markLine: any = {};
 
-				if (curve.name === 'Current Risk' || curve.name === 'Combined Current Risk') {
+				if (curve.type === 'inherent' || curve.name === m.inherentRisk()) {
+					// Inherent risk: bold orange line
+					lineStyle = {
+						width: 4,
+						color: '#ff9800',
+						type: 'solid'
+					};
+					itemStyle = {
+						color: '#ff9800'
+					};
+				} else if (curve.name === m.currentRisk() || curve.name === m.combinedCurrentRisk()) {
 					// Current risk: bold red line
 					lineStyle = {
 						width: 4,
@@ -43,7 +57,7 @@
 							label: {
 								show: true,
 								position: 'end',
-								formatter: `Loss Threshold: ${currency}${lossThreshold.toLocaleString()}`,
+								formatter: `${m.lossThresholdLabel()}: ${currency}${lossThreshold.toLocaleString()}`,
 								fontSize: 12,
 								color: '#7c3aed',
 								backgroundColor: 'rgba(255, 255, 255, 0.9)',
@@ -60,13 +74,13 @@
 							data: [
 								{
 									xAxis: lossThreshold,
-									name: 'Loss Threshold'
+									name: m.lossThresholdLabel()
 								}
 							]
 						};
 					}
-				} else if (curve.name === 'Risk Tolerance') {
-					// Risk tolerance: dashed orange line
+				} else if (curve.name === m.riskTolerance()) {
+					// Risk tolerance: dashed green line
 					lineStyle = {
 						width: 3,
 						color: '#7CCF00',
@@ -109,7 +123,7 @@
 						if (params.length === 0) return '';
 
 						const lossAmount = params[0].value[0];
-						let tooltip = `Loss Amount: ${currency}${lossAmount.toLocaleString()}<br/>`;
+						let tooltip = `${m.lossAmount()}: ${currency}${lossAmount.toLocaleString()}<br/>`;
 
 						// Add each curve's probability value
 						params.forEach((param: any) => {
@@ -119,11 +133,11 @@
 							// Use different colors for different curve types
 							let color = param.color;
 							if (
-								param.seriesName === 'Current Risk' ||
-								param.seriesName === 'Combined Current Risk'
+								param.seriesName === m.currentRisk() ||
+								param.seriesName === m.combinedCurrentRisk()
 							) {
 								color = '#FF6367';
-							} else if (param.seriesName === 'Risk Tolerance') {
+							} else if (param.seriesName === m.riskTolerance()) {
 								color = '#7CCF00';
 							}
 
@@ -148,7 +162,7 @@
 				},
 				xAxis: {
 					type: 'log',
-					name: `Loss Amount (${currency})`,
+					name: `${m.lossAmount()} (${currency})`,
 					nameLocation: 'middle',
 					nameGap: 30,
 					axisLabel: {
@@ -161,7 +175,7 @@
 				},
 				yAxis: {
 					type: 'value',
-					name: 'Exceedance Probability',
+					name: m.exceedanceProbability(),
 					nameLocation: 'middle',
 					nameGap: 50,
 					axisLabel: {
@@ -171,32 +185,31 @@
 				series: series
 			};
 
+			option.backgroundColor = 'transparent';
 			chart.setOption(option);
 
 			window.addEventListener('resize', () => chart.resize());
 		}
 	});
-
-	$inspect(data);
 </script>
 
 <DetailView {data}>
 	{#snippet widgets()}
-		<div class="h-full flex flex-col space-y-4 bg-slate-100 rounded-xl p-4">
+		<div class="h-full flex flex-col space-y-4 bg-surface-100-900 rounded-xl p-4">
 			{#if data.lec?.curves?.length > 0}
 				<!-- Multi-Curve LEC Chart -->
-				<div class="bg-white rounded-lg p-4 shadow-sm w-full">
-					<h5 class="text-lg font-semibold text-gray-700 mb-4">Compare hypotheses</h5>
+				<div class="bg-surface-50-950 rounded-lg p-4 shadow-sm w-full">
+					<h5 class="text-lg font-semibold text-surface-700-300 mb-4">{m.compareHypotheses()}</h5>
 					<div id="combined-lec-chart" style="height: 400px; width: 100%;"></div>
 				</div>
 			{:else}
 				<!-- Empty State -->
-				<div class="bg-white rounded-lg p-8 shadow-sm text-center">
+				<div class="bg-surface-50-950 rounded-lg p-8 shadow-sm text-center">
 					<div class="flex flex-col items-center space-y-4">
-						<i class="fa-solid fa-chart-area text-4xl text-gray-400"></i>
-						<h5 class="text-lg font-semibold text-gray-600">Loss Exceedance Curves</h5>
-						<p class="text-gray-500">
-							No curve data available. Run simulations on your hypotheses to generate LEC charts.
+						<i class="fa-solid fa-chart-area text-4xl text-surface-400-600"></i>
+						<h5 class="text-lg font-semibold text-surface-600-400">{m.lossExceedanceCurves()}</h5>
+						<p class="text-surface-600-400">
+							{m.noCurveDataAvailable()}
 						</p>
 					</div>
 				</div>

@@ -1,7 +1,7 @@
-from django.db import models
+from django.db import models, transaction
 from django.utils.translation import gettext_lazy as _
 from django.urls.base import reverse_lazy
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ObjectDoesNotExist, ValidationError
 import uuid
 
 
@@ -31,6 +31,24 @@ class AbstractBaseModel(models.Model):
     def __str__(self) -> str:
         return self.name if hasattr(self, "name") and self.name else str(self.id)
 
+    def get_additional_data(self) -> dict:
+        # Attached to every django-auditlog LogEntry at creation (create/update/
+        # delete and m2m). Runs with the instance in memory, so the folder is
+        # captured even on delete — used to scope audit events forwarded to SIEMs.
+        folder_id = getattr(self, "folder_id", None)
+        if folder_id is None:
+            from iam.models import Folder
+
+            # Runs in auditlog's synchronous delete receiver: a cascade may have
+            # already removed the FK target get_folder traverses, raising
+            # DoesNotExist. Never let metadata enrichment break the delete.
+            try:
+                folder = Folder.get_folder(self)
+                folder_id = folder.id if folder else None
+            except ObjectDoesNotExist:
+                folder_id = None
+        return {"folder_id": str(folder_id) if folder_id else None}
+
     def is_unique_in_scope(self, scope: models.QuerySet, fields_to_check: list) -> bool:
         """
         Checks if the object is unique in the given scope based on the given fields.
@@ -50,21 +68,31 @@ class AbstractBaseModel(models.Model):
         for field in fields_to_check:
             if hasattr(self, field):
                 field_value = getattr(self, field)
+                # Blank/None values are not meaningful identifiers and must not
+                # collide with each other (e.g. an optional ref_id left empty).
+                if field_value is None or field_value == "":
+                    continue
                 model_field = self._meta.get_field(field)
 
                 # Use the appropriate lookup based on the field type
-                if isinstance(model_field, models.ForeignKey):
+                if isinstance(
+                    model_field,
+                    (
+                        models.ForeignKey,
+                        models.IntegerField,
+                        models.FloatField,
+                        models.BooleanField,
+                        models.DateField,
+                    ),
+                ):
                     filters[f"{field}__exact"] = field_value
                 else:
                     filters[f"{field}__iexact"] = field_value
 
+        if not filters:
+            return True
+
         return not scope.filter(**filters).exists()
-
-    def display_path(self):
-        pass
-
-    def display_name(self):
-        pass
 
     @property
     def edit_url(self):
@@ -74,16 +102,26 @@ class AbstractBaseModel(models.Model):
 
     def get_scope(self):
         if hasattr(self, "risk_scenario") and self.risk_scenario is not None:
-            return self.__class__.objects.filter(risk_scenario=self.risk_scenario)
+            return self.__class__.objects.filter(
+                risk_scenario=self.risk_scenario
+            ).order_by("created_at", "id")
         if hasattr(self, "risk_assessment") and self.risk_assessment is not None:
-            return self.__class__.objects.filter(risk_assessment=self.risk_assessment)
+            return self.__class__.objects.filter(
+                risk_assessment=self.risk_assessment
+            ).order_by("created_at", "id")
         if hasattr(self, "perimeter") and self.perimeter is not None:
-            return self.__class__.objects.filter(perimeter=self.perimeter)
+            return self.__class__.objects.filter(perimeter=self.perimeter).order_by(
+                "created_at", "id"
+            )
         if hasattr(self, "folder") and self.folder is not None:
-            return self.__class__.objects.filter(folder=self.folder)
+            return self.__class__.objects.filter(folder=self.folder).order_by(
+                "created_at", "id"
+            )
         if hasattr(self, "parent_folder") and self.parent_folder is not None:
-            return self.__class__.objects.filter(parent_folder=self.parent_folder)
-        return self.__class__.objects.all()
+            return self.__class__.objects.filter(
+                parent_folder=self.parent_folder
+            ).order_by("created_at", "id")
+        return self.__class__.objects.all().order_by("created_at", "id")
 
     def clean(self) -> None:
         scope = self.get_scope()
@@ -124,6 +162,42 @@ class NameDescriptionMixin(AbstractBaseModel):
         return self.name
 
 
+class EditableMixin(models.Model):
+    """
+    Mixin for models that support in-place editing with draft isolation.
+
+    - editing_draft: WIP definition (null when no active draft)
+    - editing_version: bumped on each publish
+    - editing_history: list of snapshots [{version, definition, published_at}]
+
+    The model's main content field (e.g. json_definition) is the live/published data.
+    Authors edit via editing_draft. Publishing copies editing_draft → main field,
+    snapshots the previous value into editing_history, and bumps editing_version.
+    """
+
+    editing_draft = models.JSONField(
+        null=True,
+        blank=True,
+        default=None,
+        verbose_name=_("Editing draft"),
+        help_text=_("Work-in-progress definition. Null when no active draft."),
+    )
+    editing_version = models.IntegerField(
+        default=1,
+        verbose_name=_("Editing version"),
+        help_text=_("Incremented on each publish."),
+    )
+    editing_history = models.JSONField(
+        default=list,
+        blank=True,
+        verbose_name=_("Editing history"),
+        help_text=_("Snapshots of previous published definitions."),
+    )
+
+    class Meta:
+        abstract = True
+
+
 class ETADueDateMixin(models.Model):
     """
     Mixin for models that have an ETA and a due date.
@@ -134,3 +208,60 @@ class ETADueDateMixin(models.Model):
 
     class Meta:
         abstract = True
+
+
+class ActorSyncMixin(models.Model):
+    """
+    Intercepts save() to ensure an Actor exists for individual records.
+    """
+
+    class Meta:
+        abstract = True
+
+    def save(self, *args, **kwargs):
+        with transaction.atomic():
+            is_new = self._state.adding
+            super().save(*args, **kwargs)
+
+            # If this is a new record, create the actor.
+            # We use get_or_create to be safe against race conditions/re-saves.
+            if is_new:
+                from .models import Actor
+
+                field_name = self.__class__.__name__.lower()
+                Actor.objects.get_or_create(**{field_name: self})
+
+
+class ActorSyncManager(models.Manager):
+    """
+    Intercepts bulk_create to ensure Actors are created for every new record.
+    """
+
+    def bulk_create(self, objs, batch_size=None, ignore_conflicts=False, **kwargs):
+        if self.model.__name__ == "Team":
+            for obj in objs:
+                obj.is_published = True
+
+        # Perform the standard bulk_create
+        created_objs = super().bulk_create(
+            objs, batch_size=batch_size, ignore_conflicts=ignore_conflicts, **kwargs
+        )
+
+        # Extract the newly created instances
+        from .models import Actor  # Import inside to avoid circular dependency
+
+        # Determine the field name on the Actor model (user/team/entity)
+        field_name = self.model.__name__.lower()
+
+        actors = []
+        for obj in created_objs:
+            if obj.pk:  # Only link if the object was actually created
+                actor = Actor(**{field_name: obj})
+                actor.is_published = True
+                actors.append(actor)
+
+        # Bulk create the corresponding Actors
+        if actors:
+            Actor.objects.bulk_create(actors, ignore_conflicts=True)
+
+        return created_objs

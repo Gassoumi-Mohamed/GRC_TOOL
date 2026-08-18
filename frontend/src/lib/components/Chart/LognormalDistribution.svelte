@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { m } from '$paraglide/messages';
 
 	interface Props {
 		width?: string;
@@ -23,9 +24,9 @@
 		name = 'lognormal-distribution',
 		lowerBound = 1000,
 		upperBound = 10000,
-		title = 'Impact Distribution (90% CI)',
-		xAxisLabel = 'Loss Amount ($)',
-		yAxisLabel = 'Probability Density',
+		title = m.distributionImpactCI(),
+		xAxisLabel = m.lossAmountDollar(),
+		yAxisLabel = m.probabilityDensity(),
 		enableTooltip = true,
 		xAxisScale = 'linear',
 		onParametersCalculated = undefined
@@ -97,16 +98,17 @@
 		}
 
 		const echarts = await import('echarts');
-		let chart = echarts.init(document.getElementById(chart_id), null, { renderer: 'svg' });
+		let chart = echarts.init(
+			document.getElementById(chart_id),
+			document.documentElement.classList.contains('dark') ? 'dark' : null,
+			{ renderer: 'svg' }
+		);
 
 		const { mu, sigma } = calculateLognormalParams(lowerBound, upperBound);
 
 		// Verify our calculation by checking if the percentiles match
 		const calculated5th = Math.exp(mu + sigma * -1.64485362695147);
 		const calculated95th = Math.exp(mu + sigma * 1.64485362695147);
-		console.log(
-			`Verification - Input: ${lowerBound}-${upperBound}, Calculated: ${calculated5th.toFixed(0)}-${calculated95th.toFixed(0)}`
-		);
 
 		// Call the callback with calculated parameters
 		if (onParametersCalculated) {
@@ -255,6 +257,7 @@
 			]
 		};
 
+		option.backgroundColor = 'transparent';
 		chart.setOption(option);
 
 		window.addEventListener('resize', function () {

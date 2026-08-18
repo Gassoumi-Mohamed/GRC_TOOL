@@ -40,9 +40,10 @@
 		labelKey = 'label'
 	}: Props = $props();
 
-	const { value } = form ? formFieldProxy(form, valuePath) : {};
+	const { value, errors } = form ? formFieldProxy(form, valuePath) : {};
 
 	let internalValue = $state(value ? $value : initialValue);
+	let lastExternalValue = $state(value ? $value : undefined);
 
 	$effect(() => {
 		if (initialValue) {
@@ -50,9 +51,19 @@
 		}
 	});
 
+	// React to external changes to $value (avoid circular updates)
 	$effect(() => {
-		if (value) {
+		if (value && $value !== undefined && $value !== lastExternalValue) {
+			lastExternalValue = $value;
+			internalValue = $value;
+		}
+	});
+
+	// Sync internalValue back to form and update radio button state
+	$effect(() => {
+		if (value && internalValue !== lastExternalValue) {
 			$value = internalValue;
+			lastExternalValue = internalValue;
 		}
 		const input = radioInputs[internalValue];
 		if (input) input.checked = true;
@@ -75,8 +86,15 @@
 	{#if label}
 		<label class="text-sm font-semibold" for={field}>{label}</label><br />
 	{/if}
+	{#if $errors}
+		<div>
+			{#each $errors as error}
+				<p class="text-error-500 text-xs font-medium">{error}</p>
+			{/each}
+		</div>
+	{/if}
 	<div
-		class="p-1 inline-flex gap-1 grow flex-wrap items-center bg-gray-200 border border-gray-400 rounded-md {classes} {disabledClasses}"
+		class="p-1 inline-flex gap-1 grow flex-wrap items-center bg-surface-200-800 border border-surface-400-600 rounded-md {classes} {disabledClasses}"
 	>
 		{#each labeledOptions as option}
 			{@const color = colorMap[option.id] ?? 'preset-filled-primary-500'}
@@ -93,6 +111,7 @@
 								internalValue = option[key];
 								onChange(internalValue);
 							}}
+							value={option[key]}
 							{disabled}
 						/>
 					</div>
@@ -102,6 +121,6 @@
 		{/each}
 	</div>
 	{#if helpText}
-		<p class="text-sm text-gray-500">{helpText}</p>
+		<p class="text-sm text-surface-600-400">{helpText}</p>
 	{/if}
 </div>

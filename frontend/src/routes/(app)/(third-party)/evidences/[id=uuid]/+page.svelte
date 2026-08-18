@@ -10,7 +10,7 @@
 	import { m } from '$paraglide/messages';
 	import { defaults } from 'sveltekit-superforms';
 	import { z } from 'zod';
-	import { zod } from 'sveltekit-superforms/adapters';
+	import { zod4 as zod } from 'sveltekit-superforms/adapters';
 	import { canPerformAction } from '$lib/utils/access-control';
 	import { getModalStore } from '$lib/components/Modals/stores';
 
@@ -68,21 +68,12 @@
 	});
 
 	const user = page.data.user;
-	const canEditObject: boolean = canPerformAction({
-		user,
-		action: 'change',
-		model: data.model.name,
-		domain:
-			data.model.name === 'folder'
-				? data.data.id
-				: (data.data.folder?.id ?? data.data.folder ?? user.root_folder_id)
-	});
 </script>
 
 <DetailView {data} />
 
 {#if data.data.attachment}
-	<div class="card mt-8 px-6 py-4 bg-white flex flex-col shadow-lg space-y-4">
+	<div class="card mt-8 px-6 py-4 bg-surface-50-950 flex flex-col shadow-lg space-y-4">
 		<div class="flex flex-row justify-between">
 			<h4 class="h4 font-semibold" data-testid="attachment-name-title">
 				{data.data.attachment}
@@ -94,16 +85,6 @@
 					data-testid="attachment-download-button"
 					><i class="fa-solid fa-download mr-2"></i> {m.download()}</Anchor
 				>
-				{#if canEditObject}
-					<button
-						onclick={(_) => {
-							modalConfirm(data.data.id, data.data.attachment, '?/deleteAttachment');
-						}}
-						onkeydown={(_) =>
-							modalConfirm(data.data.id, data.data.attachment, '?/deleteAttachment')}
-						class="btn preset-filled-tertiary-500 h-full"><i class="fa-solid fa-trash"></i></button
-					>
-				{/if}
 			</div>
 		</div>
 		{#if attachment}

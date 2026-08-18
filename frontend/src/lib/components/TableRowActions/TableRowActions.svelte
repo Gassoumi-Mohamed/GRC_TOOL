@@ -5,7 +5,7 @@
 	import type { ModelMapEntry } from '$lib/utils/crud';
 	import type { urlModel } from '$lib/utils/types';
 	import type { SuperValidated } from 'sveltekit-superforms';
-	import type { AnyZodObject } from 'zod';
+	import type { FormDataShape } from '$lib/utils/schemas';
 
 	import { m } from '$paraglide/messages';
 	import Anchor from '$lib/components/Anchor/Anchor.svelte';
@@ -26,11 +26,12 @@
 		editURL?: string;
 		disableEdit?: boolean;
 		disableView?: boolean;
-		deleteForm?: SuperValidated<AnyZodObject> | null;
+		deleteForm?: SuperValidated<FormDataShape> | null;
 		URLModel?: urlModel | string;
 		identifierField?: string;
 		preventDelete?: boolean;
 		preventEdit?: boolean;
+		forceCanEdit?: boolean;
 		baseClass?: string;
 		hasBody?: boolean;
 		head?: import('svelte').Snippet;
@@ -50,7 +51,8 @@
 		identifierField = 'id',
 		preventDelete = false,
 		preventEdit = false,
-		baseClass = 'space-x-2 whitespace-nowrap flex flex-row items-center text-xl text-surface-700 justify-end',
+		forceCanEdit = false,
+		baseClass = 'space-x-2 whitespace-nowrap flex flex-row items-center text-xl text-surface-700-300 justify-end',
 		hasBody = false,
 		head,
 		body,
@@ -144,19 +146,20 @@
 	);
 	let canEditObject = $derived(
 		!preventEdit &&
-			(model
-				? page.params.id
-					? canPerformAction({
-							user,
-							action: 'change',
-							model: model.name,
-							domain:
-								model.name === 'folder'
-									? row.meta.id
-									: (row.meta.folder?.id ?? row.meta.folder ?? user.root_folder_id)
-						})
-					: Object.hasOwn(user.permissions, `change_${model.name}`)
-				: false)
+			(forceCanEdit ||
+				(model
+					? page.params.id
+						? canPerformAction({
+								user,
+								action: 'change',
+								model: model.name,
+								domain:
+									model.name === 'folder'
+										? row.meta.id
+										: (row.meta.folder?.id ?? row.meta.folder ?? user.root_folder_id)
+							})
+						: Object.hasOwn(user.permissions, `change_${model.name}`)
+					: false))
 	);
 
 	let displayDetail = $derived(detailURL && !disableView);
@@ -182,16 +185,6 @@
 				data-testid="tablerow-detail-button"><i class="fa-solid fa-eye"></i></Anchor
 			>
 		{/if}
-		{#if URLModel === 'operating-modes'}
-			<Anchor
-				breadcrumbAction="push"
-				label={m.graph()}
-				href={`/operating-modes/${row.meta.id}/graph/`}
-				stopPropagation
-				class="unstyled cursor-pointer hover:text-primary-500"
-				data-testid="tablerow-edit-button"><i class="fa-solid fa-project-diagram"></i></Anchor
-			>
-		{/if}
 		{#if displayEdit}
 			<Anchor
 				breadcrumbAction="push"
@@ -205,22 +198,32 @@
 		{#if displayDelete}
 			{#if URLModel === 'folders'}
 				<button
-					onclick={(_) => {
+					onclick={(e) => {
 						promptModalConfirmDelete(row.meta[identifierField], row);
-						stopPropagation(_);
+						stopPropagation(e);
 					}}
-					onkeydown={() => promptModalConfirmDelete(row.meta.id, row)}
+					onkeydown={(e) => {
+						if (e.key === 'Tab') return;
+						modalConfirmDelete(row.meta.id, row);
+						stopPropagation(e);
+					}}
 					class="cursor-pointer hover:text-primary-500"
+					aria-label={m.delete()}
 					data-testid="tablerow-delete-button"><i class="fa-solid fa-trash"></i></button
 				>
 			{:else}
 				<button
-					onclick={(_) => {
+					onclick={(e) => {
 						modalConfirmDelete(row.meta[identifierField], row);
-						stopPropagation(_);
+						stopPropagation(e);
 					}}
-					onkeydown={() => modalConfirmDelete(row.meta.id, row)}
+					onkeydown={(e) => {
+						if (e.key === 'Tab') return;
+						modalConfirmDelete(row.meta.id, row);
+						stopPropagation(e);
+					}}
 					class="cursor-pointer hover:text-primary-500"
+					aria-label={m.delete()}
 					data-testid="tablerow-delete-button"><i class="fa-solid fa-trash"></i></button
 				>
 			{/if}

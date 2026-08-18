@@ -15,6 +15,8 @@
 
 	const modalStore: ModalStore = getModalStore();
 
+	let exportMenuOpen = $state(false);
+
 	interface Props {
 		data: PageData;
 		form: ActionData;
@@ -143,6 +145,88 @@
 		]
 	};
 
+	function handleActivityOneClick(): void {
+		// Check if a risk assessment already exists
+		if (data.data.last_risk_assessment) {
+			const riskAssessment = data.data.last_risk_assessment;
+			const riskAssessmentName =
+				riskAssessment.str || riskAssessment.name || 'Existing Risk Assessment';
+
+			// Show choice modal - using i18n strings
+			const choiceModal: ModalSettings = {
+				type: 'confirm',
+				title: m.ebiosRmSyncModalTitle(),
+				body: `${m.ebiosRmSyncModalBody({ name: riskAssessmentName })}
+
+  • ${m.ebiosRmSyncExisting()}
+    ${m.ebiosRmSyncExistingDescription()}
+
+  • ${m.ebiosRmCreateNew()}
+    ${m.ebiosRmCreateNewDescription()}`,
+				buttonTextConfirm: m.ebiosRmSyncExisting(),
+				buttonTextCancel: m.ebiosRmCreateNew(),
+				response: (confirmed: boolean | undefined) => {
+					if (confirmed === true) {
+						showSyncPreview(riskAssessment.id);
+					} else if (confirmed === false) {
+						// Create new
+						modalCreateForm();
+					}
+					// If confirmed is undefined (close button/escape), do nothing
+				}
+			};
+			modalStore.trigger(choiceModal);
+		} else {
+			// No existing assessment, just create
+			modalCreateForm();
+		}
+	}
+
+	function showSyncPreview(riskAssessmentId: string): void {
+		const preview = data.syncPreview;
+
+		if (!preview || preview.error) {
+			const previewErrorModal: ModalSettings = {
+				type: 'alert',
+				title: m.ebiosRmSyncPreviewTitle(),
+				body: preview?.error || m.ebiosRmSyncPreviewError()
+			};
+			modalStore.trigger(previewErrorModal);
+			return;
+		}
+
+		const syncModeMessages: Record<string, (args: { count: number }) => string> = {
+			operational_scenarios: m.ebiosRmSyncModeOperationalScenarios,
+			attack_paths: m.ebiosRmSyncModeAttackPaths,
+			strategic_scenarios: m.ebiosRmSyncModeStrategicScenarios,
+			feared_events: m.ebiosRmSyncModeFearedEvents,
+			mixed: m.ebiosRmSyncModeMixed
+		};
+		const syncModeMessage = (syncModeMessages[preview.sync_mode] ?? syncModeMessages.mixed)({
+			count: preview.count
+		});
+
+		const sourceList = preview.source_objects
+			.map((obj: { name: string; impact: { name: string } | null }) => {
+				const impact = obj.impact ? ` [${obj.impact.name}]` : '';
+				return `• ${obj.name}${impact}`;
+			})
+			.join('\n');
+
+		const previewModal: ModalSettings = {
+			type: 'confirm',
+			title: m.ebiosRmSyncPreviewTitle(),
+			body: `${syncModeMessage}\n\n${sourceList}`,
+			buttonTextConfirm: m.ebiosRmSyncConfirm(),
+			response: (confirmed: boolean | undefined) => {
+				if (confirmed === true) {
+					window.location.href = `${page.url.pathname}/workshop-5/risk-analyses?sync=${riskAssessmentId}`;
+				}
+			}
+		};
+		modalStore.trigger(previewModal);
+	}
+
 	function modalCreateForm(): void {
 		let modalComponent: ModalComponent = {
 			ref: CreateModal,
@@ -163,7 +247,7 @@
 
 <div class="h-full w-full p-8">
 	<div
-		class="card bg-white shadow-lg w-full h-full grid xl:grid-cols-3 lg:grid-cols-2 md:grid-cols-1 gap-8 p-8"
+		class="card bg-surface-50-950 shadow-lg w-full h-full grid xl:grid-cols-3 lg:grid-cols-2 md:grid-cols-1 gap-8 p-8"
 	>
 		<Tile
 			workshop={1}
@@ -204,16 +288,19 @@
 		>
 			{#snippet addRiskAnalysis()}
 				<div>
-					<button class="flex flex-col text-left hover:text-purple-800" onclick={modalCreateForm}>
+					<button
+						class="flex flex-col text-left hover:text-primary-800-200"
+						onclick={handleActivityOneClick}
+					>
 						{#if data.data.meta.workshops[4].steps[0].status == 'done'}
 							<span
-								class="absolute flex items-center justify-center w-8 h-8 bg-success-200 rounded-full -start-4 ring-4 ring-white"
+								class="absolute flex items-center justify-center w-8 h-8 bg-success-300-700 text-success-950 rounded-full -start-4 ring-4 ring-surface-300-700"
 							>
 								<i class="fa-solid fa-check"></i>
 							</span>
 						{:else}
 							<span
-								class="absolute flex items-center justify-center w-8 h-8 bg-surface-200 rounded-full -start-4 ring-4 ring-white"
+								class="absolute flex items-center justify-center w-8 h-8 bg-surface-200-800 rounded-full -start-4 ring-4 ring-surface-300-700"
 							>
 								<i class="fa-solid fa-clipboard-check"></i>
 							</span>
@@ -226,47 +313,91 @@
 		</Tile>
 		<Tile title={m.summary()} accent_color="bg-purple-800">
 			{#snippet action()}
-				<div>
+				<div class="flex flex-col gap-3">
 					<a
-						class="text-orange-600 hover:text-purple-600 font-medium"
+						class="bg-surface-600 hover:bg-purple-600 text-white font-semibold text-sm py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center gap-2"
 						href={`${page.url.pathname}/visual/`}
-						><span class="bg-orange-600 text-white text-xs mx-2 p-1 rounded-sm">New</span><i
-							class="fa-solid fa-chart-diagram mr-2"
-						></i><span class="font-semibold">{m.visualAnalysis()}</span></a
 					>
+						<i class="fa-solid fa-chart-diagram"></i>
+						<span>{m.visualAnalysis()}</span>
+					</a>
+					<a
+						class="bg-surface-600 hover:bg-purple-600 text-white font-semibold text-sm py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center gap-2"
+						href={`${page.url.pathname}/report/`}
+					>
+						<i class="fa-solid fa-file-lines"></i>
+						<span>{m.report()}</span>
+					</a>
+					<!-- Export dropdown -->
+					<div class="relative">
+						<button
+							class="bg-surface-600 hover:bg-purple-600 text-white font-semibold text-sm py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center gap-2 w-full"
+							onclick={() => (exportMenuOpen = !exportMenuOpen)}
+							onblur={() => setTimeout(() => (exportMenuOpen = false), 150)}
+						>
+							<i class="fa-solid fa-download"></i>
+							<span>{m.exportButton()}</span>
+							<i class="fa-solid fa-chevron-down text-xs"></i>
+						</button>
+						{#if exportMenuOpen}
+							<div
+								class="absolute top-full left-0 mt-1 w-full bg-surface-50-950 border border-surface-200-800 rounded-lg shadow-lg z-10"
+							>
+								<a
+									href={`${page.url.pathname}/export/xlsx`}
+									class="block px-4 py-2 text-sm text-surface-700-300 hover:bg-surface-100-900 rounded-lg"
+								>
+									<i class="fa-solid fa-file-excel mr-2"></i>
+									{m.exportExcel()}
+								</a>
+							</div>
+						{/if}
+					</div>
 				</div>
 			{/snippet}
 			{#snippet content()}
-				<div>
+				{@const counters = data.data?.counters || {}}
+				<div class="grid grid-cols-2 gap-2">
 					<Card
-						count={data.data.roto_count}
-						label={m.roToCouples()}
+						count={String(counters.selected_asset_count ?? 0)}
+						label={m.assets()}
 						section={''}
-						customClass="col-span-3 lg:col-span-1"
 					/>
 					<Card
-						count={data.data.selected_roto_count}
-						label={m.selectedRoToCouples()}
+						count={String(counters.selected_feared_event_count ?? 0)}
+						label={m.fearedEvents()}
 						section={''}
-						customClass="col-span-3 lg:col-span-1"
 					/>
 					<Card
-						count={data.data.selected_attack_path_count}
-						label={m.selectedAttackPaths()}
+						count={String(counters.compliance_assessment_count ?? 0)}
+						label={m.complianceAssessments()}
 						section={''}
-						customClass="col-span-3 lg:col-span-1"
+					/>
+					<Card count={String(counters.roto_count ?? 0)} label={m.roToCouples()} section={''} />
+					<Card
+						count={String(counters.stakeholder_count ?? 0)}
+						label={m.stakeholders()}
+						section={''}
 					/>
 					<Card
-						count={data.data.operational_scenario_count}
+						count={String(counters.strategic_scenario_count ?? 0)}
+						label={m.strategicScenarios()}
+						section={''}
+					/>
+					<Card
+						count={String(counters.operational_scenario_count ?? 0)}
 						label={m.operationalScenarios()}
 						section={''}
-						customClass="col-span-3 lg:col-span-1"
 					/>
 					<Card
-						count={data.data.applied_control_count}
-						label={m.appliedControls()}
+						count={String(counters.compliance_applied_control_count ?? 0)}
+						label={m.appliedControlsFromAudits()}
 						section={''}
-						customClass="col-span-3 lg:col-span-1"
+					/>
+					<Card
+						count={String(counters.risk_assessment_applied_control_count ?? 0)}
+						label={m.appliedControlsFromRiskAssessment()}
+						section={''}
 					/>
 				</div>
 			{/snippet}

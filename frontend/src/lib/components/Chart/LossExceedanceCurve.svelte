@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { m } from '$paraglide/messages';
 
 	interface Props {
 		width?: string;
@@ -7,6 +8,7 @@
 		classesContainer?: string;
 		name?: string;
 		data?: Array<[number, number]>;
+		inherentData?: Array<[number, number]>;
 		toleranceData?: Array<[number, number]>;
 		residualData?: Array<[number, number]>;
 		lossThreshold?: number;
@@ -34,14 +36,15 @@
 		classesContainer = '',
 		name = 'loss-exceedance',
 		data = undefined,
+		inherentData = undefined,
 		toleranceData = undefined,
 		residualData = undefined,
 		lossThreshold = undefined,
 		currency = '€',
-		title = 'Loss Exceedance Curve',
+		title = m.lossExceedanceCurve(),
 		showTitle = false,
-		xAxisLabel = 'Loss Amount',
-		yAxisLabel = 'Exceedance Probability',
+		xAxisLabel = m.lossAmount(),
+		yAxisLabel = m.exceedanceProbability(),
 		minorSplitLine = false,
 		enableTooltip = false,
 		showXGrid = true,
@@ -76,7 +79,7 @@
 
 	// Calculate dynamic X-axis bounds
 	const calculatedXMax = autoXMax
-		? (getMaxLossFromData(data, toleranceData, residualData) ?? xMax)
+		? (getMaxLossFromData(data, inherentData, toleranceData, residualData) ?? xMax)
 		: xMax;
 
 	// Use provided xMin or calculate from data, fallback to calculatedXMax/100000
@@ -84,7 +87,11 @@
 
 	onMount(async () => {
 		const echarts = await import('echarts');
-		let chart = echarts.init(document.getElementById(chart_id), null, { renderer: 'svg' });
+		let chart = echarts.init(
+			document.getElementById(chart_id),
+			document.documentElement.classList.contains('dark') ? 'dark' : null,
+			{ renderer: 'svg' }
+		);
 
 		const option = {
 			title: showTitle
@@ -127,12 +134,25 @@
 				: undefined,
 			legend: {
 				show:
-					(toleranceData && toleranceData.length > 0) || (residualData && residualData.length > 0),
+					(inherentData && inherentData.length > 0) ||
+					(toleranceData && toleranceData.length > 0) ||
+					(residualData && residualData.length > 0),
 				top: '5%',
 				left: '10%',
 				data: [
+					...(inherentData && inherentData.length > 0
+						? [
+								{
+									name: m.inherentRisk(),
+									icon: 'circle',
+									itemStyle: {
+										color: '#ff9800'
+									}
+								}
+							]
+						: []),
 					{
-						name: 'Current Risk',
+						name: m.currentRisk(),
 						icon: 'circle',
 						itemStyle: {
 							color: '#ff6b6b'
@@ -141,7 +161,7 @@
 					...(residualData && residualData.length > 0
 						? [
 								{
-									name: 'Residual Risk',
+									name: m.residualRisk(),
 									icon: 'circle',
 									itemStyle: {
 										color: '#007bff'
@@ -152,7 +172,7 @@
 					...(toleranceData && toleranceData.length > 0
 						? [
 								{
-									name: 'Risk Tolerance',
+									name: m.riskTolerance(),
 									icon: 'circle',
 									itemStyle: {
 										color: '#28a745'
@@ -179,20 +199,20 @@
 					let tooltip = `${xAxisLabel.replace('($)', `(${currency})`)}: ${currency}${lossAmount.toLocaleString()}<br/>`;
 
 					// Find different series
-					const currentRiskParam = params.find((p: any) => p.seriesName === 'Current Risk');
-					const residualRiskParam = params.find((p: any) => p.seriesName === 'Residual Risk');
-					const riskToleranceParam = params.find((p: any) => p.seriesName === 'Risk Tolerance');
+					const currentRiskParam = params.find((p: any) => p.seriesName === m.currentRisk());
+					const residualRiskParam = params.find((p: any) => p.seriesName === m.residualRisk());
+					const riskToleranceParam = params.find((p: any) => p.seriesName === m.riskTolerance());
 
 					if (currentRiskParam) {
-						tooltip += `Current Risk: ${(currentRiskParam.value[1] * 100).toFixed(2)}%<br/>`;
+						tooltip += `${m.currentRisk()}: ${(currentRiskParam.value[1] * 100).toFixed(2)}%<br/>`;
 					}
 
 					if (residualRiskParam) {
-						tooltip += `Residual Risk: ${(residualRiskParam.value[1] * 100).toFixed(2)}%<br/>`;
+						tooltip += `${m.residualRisk()}: ${(residualRiskParam.value[1] * 100).toFixed(2)}%<br/>`;
 					}
 
 					if (riskToleranceParam) {
-						tooltip += `Risk Tolerance: ${(riskToleranceParam.value[1] * 100).toFixed(2)}%<br/>`;
+						tooltip += `${m.riskTolerance()}: ${(riskToleranceParam.value[1] * 100).toFixed(2)}%<br/>`;
 
 						// Add interpretation comparing current risk with tolerance
 						if (currentRiskParam && riskToleranceParam) {
@@ -200,11 +220,9 @@
 							const toleranceProb = riskToleranceParam.value[1];
 
 							if (currentProb > toleranceProb) {
-								tooltip +=
-									'<span style="color: #dc3545;">⚠️ Current risk exceeds tolerance</span><br/>';
+								tooltip += `<span style="color: #dc3545;">⚠️ ${m.currentRiskExceedsTolerance()}</span><br/>`;
 							} else {
-								tooltip +=
-									'<span style="color: #28a745;">✓ Current risk within tolerance</span><br/>';
+								tooltip += `<span style="color: #28a745;">✓ ${m.currentRiskWithinTolerance()}</span><br/>`;
 							}
 						}
 
@@ -214,10 +232,9 @@
 							const toleranceProb = riskToleranceParam.value[1];
 
 							if (residualProb > toleranceProb) {
-								tooltip +=
-									'<span style="color: #dc3545;">⚠️ Residual risk exceeds tolerance</span>';
+								tooltip += `<span style="color: #dc3545;">⚠️ ${m.residualRiskExceedsTolerance()}</span>`;
 							} else {
-								tooltip += '<span style="color: #28a745;">✓ Residual risk within tolerance</span>';
+								tooltip += `<span style="color: #28a745;">✓ ${m.residualRiskWithinTolerance()}</span>`;
 							}
 						}
 					}
@@ -276,9 +293,40 @@
 				}
 			},
 			series: [
+				// Inherent Risk curve (only if inherentData is provided)
+				...(inherentData && inherentData.length > 0
+					? [
+							{
+								name: m.inherentRisk(),
+								type: 'line',
+								smooth: true,
+								symbol: 'none',
+								symbolSize: 0,
+								showSymbol: false,
+								lineStyle: {
+									color: '#ff9800',
+									width: 3
+								},
+								areaStyle: {
+									opacity: 0.1,
+									color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+										{
+											offset: 0,
+											color: '#ff9800'
+										},
+										{
+											offset: 1,
+											color: 'rgba(255, 152, 0, 0.05)'
+										}
+									])
+								},
+								data: inherentData
+							}
+						]
+					: []),
 				// Combined Current Risk curve
 				{
-					name: 'Current Risk',
+					name: m.currentRisk(),
 					type: 'line',
 					smooth: true,
 					symbol: 'none',
@@ -310,7 +358,7 @@
 									label: {
 										show: true,
 										position: 'end',
-										formatter: `Loss Threshold: ${currency}${lossThreshold.toLocaleString()}`,
+										formatter: `${m.lossThresholdLabel()}: ${currency}${lossThreshold.toLocaleString()}`,
 										fontSize: 12,
 										color: '#7c3aed',
 										backgroundColor: 'rgba(255, 255, 255, 0.9)',
@@ -327,7 +375,7 @@
 									data: [
 										{
 											xAxis: lossThreshold,
-											name: 'Loss Threshold'
+											name: m.lossThresholdLabel()
 										}
 									]
 								}
@@ -338,7 +386,7 @@
 				...(residualData && residualData.length > 0
 					? [
 							{
-								name: 'Residual Risk',
+								name: m.residualRisk(),
 								type: 'line',
 								smooth: true,
 								symbol: 'none',
@@ -369,7 +417,7 @@
 				...(toleranceData && toleranceData.length > 0
 					? [
 							{
-								name: 'Risk Tolerance',
+								name: m.riskTolerance(),
 								type: 'line',
 								smooth: true,
 								symbol: 'none',
@@ -387,6 +435,7 @@
 			]
 		};
 
+		option.backgroundColor = 'transparent';
 		chart.setOption(option);
 
 		window.addEventListener('resize', function () {

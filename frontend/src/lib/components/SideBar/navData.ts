@@ -1,3 +1,17 @@
+export type NavSubItem = {
+	name: string;
+	fa_icon: string;
+	href: string;
+	permissions?: string[];
+	exclude?: string[];
+	authenticated?: boolean;
+};
+
+export type NavCategory = {
+	name: string;
+	items: NavSubItem[];
+};
+
 export const navData = {
 	items: [
 		// {
@@ -26,6 +40,18 @@ export const navData = {
 						'view_riskassessment'
 					]
 				},
+				// Sous-section Reports masquee a la demande, code conserve ci-dessous.
+				// {
+				// 	name: 'reports',
+				// 	fa_icon: 'fas fa-file-invoice',
+				// 	href: '/reports',
+				// 	permissions: [
+				// 		'view_perimeter',
+				// 		'view_riskscenario',
+				// 		'view_referencecontrol',
+				// 		'view_riskassessment'
+				// 	]
+				// },
 				{
 					name: 'myAssignments',
 					fa_icon: 'fa-solid fa-list-check',
@@ -35,8 +61,46 @@ export const navData = {
 						'view_riskscenario',
 						'view_referencecontrol',
 						'view_assessment',
-						'view_riskassessment'
-					]
+						'view_riskassessment',
+						'view_requirementassignment'
+					],
+					exclude: ['BI-RL-TPR']
+				},
+				{
+					name: 'auditDashboard',
+					fa_icon: 'fa-solid fa-clipboard-check',
+					href: '/auditee-dashboard',
+					permissions: ['view_complianceassessment']
+				}
+				// Sous-section Journeys masquee a la demande, code conserve ci-dessous.
+				// {
+				// 	name: 'presets',
+				// 	fa_icon: 'fa-solid fa-rocket',
+				// 	href: '/presets',
+				// 	permissions: ['add_loadedlibrary', 'view_presetjourney']
+				// }
+			]
+		},
+		{
+			name: 'quiz',
+			items: [
+				{
+					name: 'securityAwarenessQuiz',
+					fa_icon: 'fa-solid fa-graduation-cap',
+					href: '/quiz',
+					authenticated: true
+				}
+			]
+		},
+		{
+			name: 'Documentation',
+			items: [
+				{
+					name: 'Guide Ooredoo',
+					fa_icon: 'fa-solid fa-book-open',
+					href: '/documentation',
+					// Static read-only guide: available to every authenticated user role.
+					authenticated: true
 				}
 			]
 		},
@@ -47,7 +111,7 @@ export const navData = {
 					name: 'domains',
 					fa_icon: 'fa-solid fa-sitemap',
 					href: '/folders',
-					exclude: ['BI-RL-TPR']
+					exclude: ['BI-RL-TPR', 'BI-RL-ADE']
 				},
 				{
 					name: 'perimeters',
@@ -58,6 +122,11 @@ export const navData = {
 					name: 'users',
 					fa_icon: 'fa-solid fa-user',
 					href: '/users'
+				},
+				{
+					name: 'teams',
+					fa_icon: 'fa-solid fa-people-group',
+					href: '/teams'
 				},
 				{
 					name: 'userGroups',
@@ -85,6 +154,16 @@ export const navData = {
 					href: '/threats'
 				},
 				{
+					name: 'securityAdvisories',
+					fa_icon: 'fa-solid fa-shield-virus',
+					href: '/security-advisories'
+				},
+				{
+					name: 'cwes',
+					fa_icon: 'fa-solid fa-bug-slash',
+					href: '/cwes'
+				},
+				{
 					name: 'referenceControls',
 					fa_icon: 'fa-solid fa-gears',
 					href: '/reference-controls'
@@ -108,6 +187,12 @@ export const navData = {
 					name: 'assets',
 					fa_icon: 'fa-solid fa-gem',
 					href: '/assets'
+				},
+				{
+					name: 'AssetClasses',
+					fa_icon: 'fa-solid fa-layer-group',
+					href: '/asset-class',
+					permissions: ['view_assetclass']
 				},
 				{
 					name: 'businessImpactAnalysis',
@@ -135,12 +220,15 @@ export const navData = {
 					href: '/calendar',
 					permissions: ['view_appliedcontrol', 'view_riskacceptance', 'view_riskassessment']
 				},
+				/*
 				{
 					name: 'xRays',
 					fa_icon: 'fa-solid fa-bolt',
 					href: '/x-rays',
-					permissions: ['view_riskassessment', 'view_assessment']
+					permissions: ['view_riskassessment', 'view_assessment'],
+					exclude: ['BI-RL-TPR']
 				},
+				*/
 				{
 					name: 'incidents',
 					fa_icon: 'fa-solid fa-bug',
@@ -150,6 +238,12 @@ export const navData = {
 					name: 'tasks',
 					fa_icon: 'fa-solid fa-note-sticky',
 					href: '/task-templates'
+				},
+				{
+					name: 'tasksReview',
+					fa_icon: 'fa-solid fa-table-columns',
+					href: '/tasks-review',
+					permissions: ['view_appliedcontrol']
 				}
 			]
 		},
@@ -164,7 +258,7 @@ export const navData = {
 				},
 				{
 					name: 'policies',
-					fa_icon: 'fa-solid fa-book',
+					fa_icon: 'fa-solid fa-file-alt',
 					href: '/policies',
 					permissions: ['view_appliedcontrol']
 				},
@@ -184,6 +278,12 @@ export const navData = {
 					name: 'riskAcceptances',
 					fa_icon: 'fa-solid fa-signature',
 					href: '/risk-acceptances'
+				},
+				{
+					name: 'validationFlows',
+					fa_icon: 'fa-solid fa-clipboard-check',
+					href: '/validation-flows',
+					permissions: ['view_validationflow']
 				},
 				{
 					name: 'securityExceptions',
@@ -232,6 +332,19 @@ export const navData = {
 					// What is the best icon between "fa-triangle-exclamation" and "fa-skull-crossbones" for a vulnerability ?
 					fa_icon: 'fa-solid fa-triangle-exclamation',
 					href: '/vulnerabilities'
+				},
+				{
+					name: 'vulnerabilityZeroDay',
+					fa_icon: 'fa-solid fa-bug',
+					href: '/cisa-kev',
+					permissions: [
+						'view_riskassessment',
+						'view_ebiosrmstudy',
+						'view_quantitativeriskstudy',
+						'view_riskscenario',
+						'view_riskmatrix',
+						'view_vulnerability'
+					]
 				}
 			]
 		},
@@ -242,19 +355,45 @@ export const navData = {
 				{
 					name: 'complianceAssessments',
 					fa_icon: 'fa-solid fa-certificate',
-					href: '/compliance-assessments'
+					href: '/compliance-assessments',
+					exclude: ['BI-RL-ADE', 'BI-RL-TPR']
 				},
 				{
 					name: 'evidences',
 					fa_icon: 'fa-solid fa-receipt',
 					href: '/evidences'
+				}
+				// Sous-section Summary/Recap masquee a la demande, code conserve ci-dessous.
+				// {
+				// 	name: 'recap',
+				// 	fa_icon: 'fa-solid fa-clipboard-list',
+				// 	href: '/recap',
+				// 	permissions: ['view_perimeter'] //this is temporary workaround to manage 3rd parties
+				// }
+			]
+		},
+		{
+			name: 'metrology',
+			items: [
+				{
+					name: 'metricDefinitions',
+					fa_icon: 'fa-solid fa-ruler',
+					href: '/metric-definitions',
+					permissions: ['view_metricdefinition']
 				},
 				{
-					name: 'recap',
-					fa_icon: 'fa-solid fa-clipboard-list',
-					href: '/recap',
-					permissions: ['view_perimeter'] //this is temporary workaround to manage 3rd parties
+					name: 'metricInstances',
+					fa_icon: 'fa-solid fa-chart-line',
+					href: '/metric-instances',
+					permissions: ['view_metricinstance']
 				}
+				// Sous-section Dashboards masquee a la demande, code conserve ci-dessous.
+				// {
+				// 	name: 'dashboards',
+				// 	fa_icon: 'fa-solid fa-chart-bar',
+				// 	href: '/dashboards',
+				// 	permissions: ['view_dashboard']
+				// }
 			]
 		},
 		{
@@ -264,7 +403,7 @@ export const navData = {
 					name: 'tprmOverview',
 					fa_icon: 'fa-solid fa-gauge',
 					href: '/analytics/tprm',
-					permissions: ['view_entity', 'view_solution', 'view_entityassessment']
+					permissions: ['view_entity', 'view_solution', 'view_contract', 'view_entityassessment']
 				},
 				{
 					name: 'entities',
@@ -282,38 +421,85 @@ export const navData = {
 					href: '/solutions'
 				},
 				{
+					name: 'contracts',
+					fa_icon: 'fa-solid fa-file-contract',
+					href: '/contracts'
+				},
+				{
 					name: 'entityAssessments',
 					fa_icon: 'fa-solid fa-clipboard-list',
 					href: '/entity-assessments'
 				}
 			]
 		},
+		// Section Privacy masquee a la demande, code conserve ci-dessous.
+		// {
+		// 	name: 'privacy',
+		// 	items: [
+		// 		{
+		// 			name: 'overview',
+		// 			fa_icon: 'fa-solid fa-gauge',
+		// 			href: '/analytics/gdpr',
+		// 			permissions: ['view_processing', 'view_purpose']
+		// 		},
+		// 		{
+		// 			name: 'processingsRegister',
+		// 			fa_icon: 'fa-solid fa-clipboard-list',
+		// 			href: '/processings',
+		// 			permissions: ['view_processing']
+		// 		},
+		// 		{
+		// 			name: 'personalData',
+		// 			fa_icon: 'fa-solid fa-users-viewfinder',
+		// 			href: '/personal-data',
+		// 			permissions: ['view_personaldata']
+		// 		},
+		// 		{
+		// 			name: 'purposes',
+		// 			fa_icon: 'fa-solid fa-diamond',
+		// 			href: '/purposes',
+		// 			permissions: ['view_purpose']
+		// 		},
+		// 		{
+		// 			name: 'rightRequests',
+		// 			fa_icon: 'fa-solid fa-user-shield',
+		// 			href: '/right-requests',
+		// 			permissions: ['view_rightrequest']
+		// 		},
+		// 		{
+		// 			name: 'dataBreaches',
+		// 			fa_icon: 'fa-solid fa-triangle-exclamation',
+		// 			href: '/data-breaches',
+		// 			permissions: ['view_databreach']
+		// 		}
+		// 	]
+		// },
 		{
-			name: 'privacy',
+			name: 'projectManagement',
 			items: [
 				{
-					name: 'overview',
-					fa_icon: 'fa-solid fa-gauge',
-					href: '/analytics/gdpr',
-					permissions: ['view_processing', 'view_purpose']
+					name: 'genericCollections',
+					fa_icon: 'fa-solid fa-box-archive',
+					href: '/generic-collections',
+					permissions: ['view_genericcollection']
 				},
 				{
-					name: 'processingsRegister',
-					fa_icon: 'fa-solid fa-clipboard-list',
-					href: '/processings',
-					permissions: ['view_processing']
+					name: 'accreditations',
+					fa_icon: 'fa-solid fa-award',
+					href: '/accreditations',
+					permissions: ['view_accreditation']
 				},
 				{
-					name: 'personalData',
-					fa_icon: 'fa-solid fa-users-viewfinder',
-					href: '/personal-data',
-					permissions: ['view_personaldata']
+					name: 'projects',
+					fa_icon: 'fa-solid fa-diagram-project',
+					href: '/projects',
+					permissions: ['view_project']
 				},
 				{
-					name: 'purposes',
-					fa_icon: 'fa-solid fa-diamond',
-					href: '/purposes',
-					permissions: ['view_purpose']
+					name: 'responsibilityMatrices',
+					fa_icon: 'fa-solid fa-people-arrows',
+					href: '/responsibility-matrices',
+					permissions: ['view_responsibilitymatrix']
 				}
 			]
 		},
@@ -353,4 +539,4 @@ export const navData = {
 			]
 		}
 	]
-};
+} satisfies { items: NavCategory[] };

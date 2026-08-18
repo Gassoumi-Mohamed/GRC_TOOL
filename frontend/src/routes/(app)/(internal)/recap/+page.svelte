@@ -2,14 +2,11 @@
 	import DonutChart from '$lib/components/Chart/DonutChart.svelte';
 	import { m } from '$paraglide/messages';
 	import { page } from '$app/state';
-	import { ProgressRing } from '@skeletonlabs/skeleton-svelte';
+	import { Progress } from '@skeletonlabs/skeleton-svelte';
 	import { displayScoreColor, formatScoreValue } from '$lib/utils/helpers';
 	import type { PageData } from './$types';
 	import Anchor from '$lib/components/Anchor/Anchor.svelte';
 	import { canPerformAction } from '$lib/utils/access-control';
-	import { goto } from '$app/navigation';
-	import { Tabs } from '@skeletonlabs/skeleton-svelte';
-	import type { Perimeter } from '$lib/utils/types';
 
 	const REQUIREMENT_ASSESSMENT_STATUS = [
 		'compliant',
@@ -27,129 +24,169 @@
 	}
 
 	let { data }: Props = $props();
-	const model = URL_MODEL_MAP['perimeters'];
-	const canEditObject = (perimeter: Perimeter): boolean =>
+
+	const foldersWithAssessments = $derived(
+		data.folderRecaps.filter((folderRecap) => folderRecap.compliance_assessments.length > 0)
+	);
+
+	const model = URL_MODEL_MAP['folders'];
+	const canEditObject = (folder): boolean =>
 		canPerformAction({
 			user,
 			action: 'change',
 			model: model.name,
-			domain: perimeter.folder?.id
+			domain: folder.id
 		});
-
-	function handleTabChange(tabValue: string): void {
-		if (tabValue !== 'compliance') {
-			goto(`/analytics?tab=${tabValue}`);
-		}
-	}
 </script>
 
-<Tabs value="compliance" onValueChange={(e) => handleTabChange(e.value)}>
-	{#snippet list()}
-		<Tabs.Control value="summary">{m.summary()}</Tabs.Control>
-		<Tabs.Control value="governance">{m.governance()}</Tabs.Control>
-		<Tabs.Control value="risk">{m.risk()}</Tabs.Control>
-		<Tabs.Control value="compliance">{m.compliance()}</Tabs.Control>
-	{/snippet}
-	{#snippet content()}
-		<Tabs.Panel value="compliance">
-			<div class="px-4 pb-4 space-y-8">
-				<span class="text-xl font-extrabold">{m.overallCompliance()}</span>
-				<div class="flex flex-col space-y-2">
-					{#each data.perimeters as perimeter}
-						<div class="flex flex-col items-center">
-							{#if perimeter.compliance_assessments && perimeter.compliance_assessments.length > 0}
-								<div
-									class="flex flex-col lg:flex-row lg:space-x-2 w-full mb-2 lg:mb-0 lg:w-1/2 justify-between items-center"
-								>
-									<a
-										class="text-xl font-bold mb-1 hover:underline text-primary-600"
-										href="/perimeters/{perimeter.id}">{perimeter.folder.str}/{perimeter.name}</a
-									>
+<div class="p-4 space-y-6 bg-surface-50-950 min-h-screen card">
+	<h2 class="text-2xl font-extrabold text-surface-950-50 mb-4">{m.overallCompliance()}</h2>
+
+	<div class="space-y-6">
+		{#if foldersWithAssessments.length === 0}
+			<div class="flex items-center justify-center min-h-[60vh]">
+				<div class="text-center max-w-lg">
+					<p class="text-xl font-bold text-surface-950-50">
+						{m.createYourFirstAuditToSeeRecapPage()}
+					</p>
+					<p class="mt-2 text-sm text-surface-600-400">
+						{m.AuditExistsYoullSeeOverallCompliance()}
+					</p>
+				</div>
+			</div>
+		{:else}
+			{#each foldersWithAssessments as folder}
+				<div
+					class="bg-surface-50-950 shadow-lg rounded-xl border border-surface-200-800 overflow-hidden transition hover:shadow-xl transform w-full"
+				>
+					<div
+						class="p-4 bg-gradient-to-r from-primary-400 to-primary-500 text-white flex justify-between items-center"
+					>
+						<a class="text-lg font-bold hover:underline" href="/folders/{folder.id}">
+							{folder.name}
+						</a>
+					</div>
+
+					{#if folder.overallCompliance?.values?.length > 0}
+						<div
+							class="px-4 py-3 bg-gradient-to-r from-primary-50 to-primary-100 dark:from-surface-800 dark:to-surface-900 rounded-b-lg"
+						>
+							<p class="text-sm font-semibold text-primary-700 dark:text-primary-300 mb-2">
+								{m.globalOverall()}
+							</p>
+							<div class="flex h-6 rounded-lg overflow-hidden shadow-inner">
+								{#each folder.overallCompliance.values.sort((a, b) => REQUIREMENT_ASSESSMENT_STATUS.indexOf(a.name) - REQUIREMENT_ASSESSMENT_STATUS.indexOf(b.name)) as sp}
 									<div
-										class="flex w-full flex-row lg:flex-1 bg-gray-200 rounded-full overflow-hidden h-4 grow lg:shrink"
+										class="flex justify-center items-center text-xs font-semibold"
+										style="
+										width: {sp.percentage}%;
+										background-color: {sp.itemStyle.color};
+										color: {sp.itemStyle.color === '#000000' ? 'white' : 'black'};
+										box-shadow: inset 0 0 1px rgba(0,0,0,0.3);
+									"
 									>
-										{#each perimeter.overallCompliance.values.sort((a, b) => REQUIREMENT_ASSESSMENT_STATUS.indexOf(a.name) - REQUIREMENT_ASSESSMENT_STATUS.indexOf(b.name)) as sp}
-											<div
-												class="flex flex-col justify-center overflow-hidden text-black text-xs text-center"
-												style="width: {sp.percentage}%; background-color: {sp.itemStyle.color}"
-											>
-												{sp.percentage}%
-											</div>
-										{/each}
+										{Number(sp.percentage) > 5 ? `${sp.percentage}%` : ''}
+									</div>
+								{/each}
+							</div>
+						</div>
+					{/if}
+
+					<div class="p-4 space-y-4">
+						{#each folder.compliance_assessments as assessment}
+							<div
+								class="bg-surface-50-950 rounded-lg p-4 shadow-inner transition hover:bg-surface-100-900"
+							>
+								<div class="flex justify-between items-center mb-4">
+									<div>
+										<p class="text-sm font-semibold">{m.name()}</p>
+										<a
+											class="text-blue-600 dark:text-blue-400 hover:underline text-lg font-bold"
+											href="/compliance-assessments/{assessment.id}"
+										>
+											{assessment.name}
+										</a>
+									</div>
+									<div>
+										<p class="text-sm font-semibold">{m.framework()}</p>
+										<p>{assessment.framework.str}</p>
 									</div>
 								</div>
-							{/if}
 
-							{#each perimeter.compliance_assessments as compliance_assessment}
-								<div
-									class="card w-full bg-white flex flex-row mx-8 p-4 relative flex-wrap lg:flex-nowrap"
-								>
-									<div class="w-full lg:w-1/5 flex flex-col space-y-2">
-										<div>
-											<p class="text-sm font-semibold">{m.name()}</p>
-											<a class="anchor" href="compliance-assessments/{compliance_assessment.id}"
-												>{compliance_assessment.name}</a
-											>
-										</div>
-										<div>
-											<p class="text-sm font-semibold">{m.framework()}</p>
-											<p>{compliance_assessment.framework.str}</p>
-										</div>
-									</div>
-									{#if compliance_assessment.globalScore.score >= 0}
-										<div class="justify-center flex items-center">
-											<ProgressRing
-												strokeWidth="20px"
-												meterStroke={displayScoreColor(
-													compliance_assessment.globalScore.score,
-													compliance_assessment.globalScore.max_score
-												)}
-												value={formatScoreValue(
-													compliance_assessment.globalScore.score,
-													compliance_assessment.globalScore.max_score
-												)}
-												size="size-24"
-												><p class="font-semibold text-2xl">
-													{compliance_assessment.globalScore.score}
-												</p></ProgressRing
-											>
+								<div class="flex flex-col lg:flex-row items-center justify-between gap-4">
+									{#if assessment.global_score.maturity_score >= 0}
+										<div class="flex justify-center items-center lg:order-1">
+											<div class="relative">
+												<Progress
+													value={formatScoreValue(
+														assessment.global_score.maturity_score,
+														assessment.global_score.max_score
+													)}
+													min={0}
+													max={100}
+												>
+													<Progress.Circle class="[--size:--spacing(24)]">
+														<Progress.CircleTrack />
+														<Progress.CircleRange
+															class={displayScoreColor(
+																assessment.global_score.maturity_score,
+																assessment.global_score.max_score
+															)}
+														/>
+													</Progress.Circle>
+													<div class="absolute inset-0 flex items-center justify-center">
+														<p class="font-semibold text-2xl">
+															{assessment.global_score.maturity_score}
+														</p>
+													</div>
+												</Progress>
+											</div>
 										</div>
 									{/if}
+
 									<div class="w-full lg:w-3/5 h-40 lg:h-32">
 										<DonutChart
 											s_label={m.complianceAssessments()}
-											name={compliance_assessment.name + '_donut'}
-											values={compliance_assessment.donut.result.values}
+											name={assessment.name + '_donut'}
+											values={assessment.donut.result.values}
 										/>
 									</div>
-									<div class="lg:absolute lg:top-2 lg:right-4 mt-2 space-x-1">
-										<div class="flex flex-row lg:flex-col space-x-1 lg:space-x-0 lg:space-y-1">
-											{#if canEditObject(perimeter)}
-												<Anchor
-													href="/compliance-assessments/{compliance_assessment.id}/edit?next=/analytics?tab=compliance"
-													prefixCrumbs={[
-														{
-															label: compliance_assessment.name,
-															href: `/compliance-assessments/${compliance_assessment.id}`
-														}
-													]}
-													class="btn preset-filled-primary-500 w-1/2 lg:w-full"
-													><i class="fa-solid fa-edit mr-2"></i> {m.edit()}
-												</Anchor>
-											{/if}
-											<a
-												href="/compliance-assessments/{compliance_assessment.id}/export"
+
+									<div
+										class="flex flex-row lg:flex-col space-x-2 lg:space-x-0 lg:space-y-2 lg:order-3"
+									>
+										{#if canEditObject(folder)}
+											<Anchor
+												href="/compliance-assessments/{assessment.id}/edit?next=/recap"
 												class="btn preset-filled-primary-500 w-1/2 lg:w-full"
-												><i class="fa-solid fa-download mr-2"></i> {m.exportButton()}
-											</a>
-										</div>
+											>
+												<i class="fa-solid fa-edit mr-2"></i>
+												{m.edit()}
+											</Anchor>
+										{/if}
+										<!-- ZIP-only compliance export hidden under the XLSX-only policy.
+										<a
+											href="/compliance-assessments/{assessment.id}/export"
+											class="btn preset-filled-primary-500 w-1/2 lg:w-full"
+										>
+											<i class="fa-solid fa-download mr-2"></i>
+											{m.exportButton()}
+										</a>
+										-->
+										<a
+											href="/compliance-assessments/{assessment.id}/export/xlsx"
+											class="btn preset-filled-primary-500 w-1/2 lg:w-full"
+										>
+											<i class="fa-solid fa-file-excel mr-2"></i>
+											{m.asXLSX()}
+										</a>
 									</div>
 								</div>
-							{/each}
-						</div>
-					{/each}
+							</div>
+						{/each}
+					</div>
 				</div>
-			</div>
-		</Tabs.Panel>
-	{/snippet}
-</Tabs>
+			{/each}
+		{/if}
+	</div>
+</div>

@@ -21,13 +21,18 @@
 
 	const flash = getFlash(page);
 
-	let options: { label: string; value: string }[] = $state([]);
+	let options: { label: string; value: string | null }[] = $state([]);
 
 	onMount(async () => {
-		options = await fetch('/applied-controls/effort').then((r) => r.json());
+		const rawOptions = await fetch('/applied-controls/effort').then((r) => r.json());
+		// Append the '--' (unset) option at the end, deduplicating if already present
+		options = [
+			...rawOptions.filter((o: { label: string }) => o.label !== '--'),
+			{ label: '--', value: null }
+		];
 	});
 
-	async function changeEffort(newEffort: string) {
+	async function changeEffort(newEffort: string | null) {
 		const endpoint = `/applied-controls/${row?.meta?.id}/effort`;
 		const requestInit = {
 			method: 'PATCH',
@@ -59,18 +64,18 @@
 
 <ContextMenu.Sub>
 	<ContextMenu.SubTrigger
-		class="flex h-10 select-none items-center rounded-button py-3 pl-3 pr-1.5 text-sm font-medium outline-hidden ring-0! ring-transparent! data-highlighted:bg-muted data-[state=open]:bg-surface-50"
+		class="flex h-10 select-none items-center rounded-button py-3 pl-3 pr-1.5 text-sm font-medium outline-hidden ring-0! ring-transparent! data-highlighted:bg-muted data-[state=open]:bg-surface-50-950"
 	>
 		<div class="flex items-center">{m.changeEffort()}</div>
 	</ContextMenu.SubTrigger>
 	<ContextMenu.SubContent
-		class="z-50 w-full max-w-[209px] outline-hidden card bg-white px-1 py-1.5 shadow-md cursor-default data-highlighted:bg-surface-50"
+		class="z-50 w-full min-w-[180px] max-w-[209px] outline-hidden card bg-surface-50-950 px-1 py-1.5 shadow-md border border-surface-200-800 cursor-default data-highlighted:bg-surface-50-950"
 		sideOffset={10}
 	>
 		{#each options as option}
 			<ContextMenu.Item
-				class="flex h-10 select-none items-center rounded-xs py-3 pl-3 pr-1.5 text-sm font-medium outline-hidden ring-0! ring-transparent! hover:bg-surface-50"
-				on:click={async () => await changeEffort(option.value)}
+				class="flex h-10 select-none items-center rounded-xs py-3 pl-3 pr-1.5 text-sm font-medium outline-hidden ring-0! ring-transparent! hover:bg-surface-50-950"
+				onclick={async () => await changeEffort(option.value)}
 			>
 				{safeTranslate(option.label)}
 			</ContextMenu.Item>

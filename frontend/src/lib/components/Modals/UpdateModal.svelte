@@ -1,7 +1,7 @@
 <script lang="ts">
 	import ModelForm from '$lib/components/Forms/ModelForm.svelte';
 	import type { SuperValidated } from 'sveltekit-superforms';
-	import type { AnyZodObject } from 'zod';
+	import type { FormDataShape } from '$lib/utils/schemas';
 	import { getModalStore, type ModalStore } from './stores';
 	import type { ModelInfo } from '$lib/utils/types';
 
@@ -10,13 +10,13 @@
 	let closeModal = true;
 
 	// Base Classes
-	const cBase = 'card bg-surface-50 p-4 w-modal shadow-xl space-y-4';
+	const cBase = 'card bg-surface-50-950 p-4 w-modal shadow-xl space-y-4';
 	const cHeader = 'text-2xl font-bold';
 
 	interface Props {
 		/** Exposes parent props to this component. */
 		parent: any;
-		form: SuperValidated<AnyZodObject>;
+		form: SuperValidated<FormDataShape>;
 		model: ModelInfo;
 		invalidateAll?: boolean; // set to false to keep form data using muliple forms on a page
 		formAction?: string;
@@ -25,6 +25,7 @@
 		suggestions?: { [key: string]: any };
 		selectOptions?: Record<string, any>;
 		debug?: boolean;
+		customNameDescription?: boolean;
 	}
 
 	let {
@@ -37,7 +38,8 @@
 		object = {},
 		suggestions = {},
 		selectOptions = {},
-		debug = false
+		debug = false,
+		customNameDescription = true
 	}: Props = $props();
 </script>
 
@@ -47,18 +49,16 @@
 			<header class={cHeader} data-testid="modal-title">
 				{$modalStore[0].title ?? '(title missing)'}
 			</header>
-			<div
-				role="button"
-				tabindex="0"
+			<button
+				type="button"
 				class="flex items-center hover:text-primary-500 cursor-pointer"
 				onclick={parent.onClose}
-				onkeydown={parent.onClose}
 			>
 				<i class="fa-solid fa-xmark"></i>
-			</div>
+			</button>
 		</div>
 		<ModelForm
-			customNameDescription
+			{customNameDescription}
 			{form}
 			{object}
 			{suggestions}

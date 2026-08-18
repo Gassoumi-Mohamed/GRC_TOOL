@@ -28,13 +28,47 @@
 	for (const index in values) {
 		if (values[index].localName) {
 			values[index].name = safeTranslate(values[index].localName);
+		} else {
+			// Auto-translate common severity, detection, and status values
+			const nameToTranslate = values[index].name?.toLowerCase();
+			if (nameToTranslate) {
+				const translatedName = safeTranslate(nameToTranslate);
+				if (translatedName !== nameToTranslate) {
+					values[index].name = translatedName;
+				}
+			}
+		}
+	}
+
+	// Auto-translate radar chart labels
+	for (const index in labels) {
+		if (typeof labels[index] === 'object' && labels[index].name) {
+			const nameToTranslate = labels[index].name?.toLowerCase();
+			if (nameToTranslate) {
+				const translatedName = safeTranslate(nameToTranslate);
+				if (translatedName !== nameToTranslate) {
+					labels[index].name = translatedName;
+				}
+			}
+		} else if (typeof labels[index] === 'string') {
+			const nameToTranslate = labels[index]?.toLowerCase();
+			if (nameToTranslate) {
+				const translatedName = safeTranslate(nameToTranslate);
+				if (translatedName !== nameToTranslate) {
+					labels[index] = translatedName;
+				}
+			}
 		}
 	}
 
 	const chart_id = `${name}_div`;
 	onMount(async () => {
 		const echarts = await import('echarts');
-		let chart = echarts.init(document.getElementById(chart_id), null, { renderer: 'svg' });
+		let chart = echarts.init(
+			document.getElementById(chart_id),
+			document.documentElement.classList.contains('dark') ? 'dark' : null,
+			{ renderer: 'svg' }
+		);
 
 		// specify chart configuration item and data
 		let option = {
@@ -51,7 +85,9 @@
 			},
 			radar: {
 				shape: 'circle',
-				indicator: labels
+				indicator: labels,
+				radius: '65%',
+				center: ['50%', '55%']
 			},
 			series: [
 				{
@@ -70,6 +106,7 @@
 		// console.debug(option);
 
 		// use configuration item and data specified to show chart
+		option.backgroundColor = 'transparent';
 		chart.setOption(option);
 
 		window.addEventListener('resize', function () {

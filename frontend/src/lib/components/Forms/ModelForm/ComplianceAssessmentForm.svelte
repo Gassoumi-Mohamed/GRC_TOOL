@@ -1,23 +1,29 @@
 <script lang="ts">
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
+	import DomainPerimeterSelect from '../DomainPerimeterSelect.svelte';
 	import Select from '../Select.svelte';
 	import TextField from '$lib/components/Forms/TextField.svelte';
-	import TextArea from '$lib/components/Forms/TextArea.svelte';
 	import MarkdownField from '$lib/components/Forms/MarkdownField.svelte';
-	import type { SuperValidated } from 'sveltekit-superforms';
+	import type { SuperForm } from 'sveltekit-superforms';
 	import type { ModelInfo, CacheLock } from '$lib/utils/types';
-	import { m } from '$paraglide/messages';
+	import * as m from '$paraglide/messages';
 	import Checkbox from '../Checkbox.svelte';
-
 	import Dropdown from '$lib/components/Dropdown/Dropdown.svelte';
+	import { page } from '$app/state';
+	import FrameworkResultSnippet from '$lib/components/Snippets/AutocompleteSelect/FrameworkResultSnippet.svelte';
+	import VisibilityEditor from '$lib/components/ComplianceAssessment/VisibilityEditor.svelte';
+
+	type SubmitGuard = () => Promise<boolean>;
+
 	interface Props {
-		form: SuperValidated<any>;
+		form: SuperForm<any>;
 		model: ModelInfo;
 		cacheLocks?: Record<string, CacheLock>;
 		formDataCache?: Record<string, any>;
 		initialData?: Record<string, any>;
 		object?: any;
 		context: string;
+		registerSubmitGuard?: (guard?: SubmitGuard) => void;
 	}
 
 	let {
@@ -27,32 +33,72 @@
 		formDataCache = $bindable({}),
 		initialData = {},
 		object = {},
-		context
+		context,
+		registerSubmitGuard = () => {}
 	}: Props = $props();
+
+	const formData = form.form;
 
 	let suggestions = $state(false);
 
 	let implementationGroupsChoices = $state<{ label: string; value: string }[]>([]);
 
+	let defaultImplementationGroups: string[] = $state([]);
+
+	let is_dynamic = $state(false);
+
 	let isLocked = $derived(form.data?.is_locked || object?.is_locked || false);
+
+	let frameworkDefaults = $state<Record<string, any> | null>(null);
+
+	const allowedAuditFrameworkNames = new Set([
+		'International standard ISO/IEC 27001:2022',
+		'NIST CSF v2.0'
+	]);
+	const allowedAuditFrameworkUrns = new Set([
+		'urn:intuitem:risk:framework:iso27001-2022',
+		'urn:intuitem:risk:framework:nist-csf-2.0'
+	]);
+
+	function isAllowedAuditFramework(framework: Record<string, any>) {
+		return (
+			allowedAuditFrameworkNames.has(framework?.name) ||
+			allowedAuditFrameworkNames.has(framework?.str) ||
+			allowedAuditFrameworkUrns.has(framework?.urn)
+		);
+	}
 
 	async function handleFrameworkChange(id: string) {
 		if (id) {
 			await fetch(`/frameworks/${id}`)
 				.then((r) => r.json())
 				.then((r) => {
+					is_dynamic = r['is_dynamic'] || false;
 					const implementation_groups = r['implementation_groups_definition'] || [];
 					implementationGroupsChoices = implementation_groups.map((group) => ({
 						label: group.name,
 						value: group.ref_id
 					}));
 					suggestions = r['reference_controls'].length > 0;
+
+					frameworkDefaults = r['effective_field_visibility'] ?? null;
+
+					defaultImplementationGroups = implementation_groups
+						.filter((group) => group.default_selected)
+						.map((group) => group.ref_id);
+
+					if (!object.id) {
+						form.form.update((currentData) => ({
+							...currentData,
+							selected_implementation_groups: defaultImplementationGroups
+						}));
+					}
 				});
 		}
 	}
 </script>
 
-{#if context === 'fromBaseline' && initialData.baseline}
+{#if (context === 'fromBaseline' || context === 'clone') && initialData.baseline}
 	<AutocompleteSelect
 		{form}
 		field="baseline"
@@ -60,7 +106,7 @@
 		bind:cachedValue={formDataCache['baseline']}
 		label={m.baseline()}
 		optionsEndpoint="compliance-assessments"
-		disabled="true"
+		hidden
 	/>
 {/if}
 {#if initialData.ebios_rm_studies}
@@ -74,29 +120,58 @@
 		hidden
 	/>
 {/if}
-<AutocompleteSelect
+<DomainPerimeterSelect
 	{form}
-	optionsEndpoint="perimeters"
-	optionsExtraFields={[['folder', 'str']]}
-	field="perimeter"
-	cacheLock={cacheLocks['perimeter']}
-	bind:cachedValue={formDataCache['perimeter']}
-	label={m.perimeter()}
-	hidden={initialData.perimeter}
+	{cacheLocks}
+	bind:formDataCache
+	{initialData}
+	{object}
+	folderContentTypes={['DO', 'GL', 'EN']}
+	nullable
+	{registerSubmitGuard}
 />
-<AutocompleteSelect
-	{form}
-	disabled={object.id}
-	optionsEndpoint="frameworks"
-	optionsDetailedUrlParameters={[['baseline', initialData.baseline]]}
-	field="framework"
-	cacheLock={cacheLocks['framework']}
-	bind:cachedValue={formDataCache['framework']}
-	label={m.targetFramework()}
-	onChange={async (e) => handleFrameworkChange(e)}
-	mount={async (e) => handleFrameworkChange(e)}
-/>
-{#if implementationGroupsChoices.length > 0}
+{#if context === 'fromBaseline' && initialData.baseline}
+	<AutocompleteSelect
+		{form}
+		disabled={object.id}
+		optionsEndpoint="compliance-assessments/{page.params.id}/frameworks"
+		optionsFilter={isAllowedAuditFramework}
+		field="framework"
+		cacheLock={cacheLocks['framework']}
+		optionsLabelField="str"
+		optionsValueField="id"
+		bind:cachedValue={formDataCache['framework']}
+		label={m.targetFramework()}
+		onChange={async (e) => handleFrameworkChange(e)}
+		mount={async (e) => handleFrameworkChange(e)}
+		additionalMultiselectOptions={{
+			liOptionClass: 'flex items-center w-full border-t-8 border-b-8 border-transparent'
+		}}
+		includeAllOptionFields
+	>
+		{#snippet optionSnippet(option: Record)}
+			<FrameworkResultSnippet {option} />
+		{/snippet}
+	</AutocompleteSelect>
+{:else}
+	<!-- Ancien comportement: optionsEndpoint="frameworks" affichait tous les frameworks disponibles. -->
+	<AutocompleteSelect
+		{form}
+		disabled={object.id || context === 'clone'}
+		optionsEndpoint="frameworks"
+		optionsFilter={isAllowedAuditFramework}
+		optionsDetailedUrlParameters={context === 'fromBaseline'
+			? [['baseline', initialData.baseline]]
+			: []}
+		field="framework"
+		cacheLock={cacheLocks['framework']}
+		bind:cachedValue={formDataCache['framework']}
+		label={context === 'clone' ? m.framework() : m.targetFramework()}
+		onChange={async (e) => handleFrameworkChange(e)}
+		mount={async (e) => handleFrameworkChange(e)}
+	/>
+{/if}
+{#if implementationGroupsChoices.length > 0 && !is_dynamic}
 	<AutocompleteSelect
 		multiple
 		translateOptions={false}
@@ -108,15 +183,21 @@
 		label={m.selectedImplementationGroups()}
 	/>
 {/if}
-<AutocompleteSelect
+<TextField
 	{form}
-	multiple
-	optionsEndpoint="users?is_third_party=false"
-	optionsLabelField="email"
-	field="authors"
-	cacheLock={cacheLocks['authors']}
-	bind:cachedValue={formDataCache['authors']}
-	label={m.authors()}
+	field="version"
+	label={m.version()}
+	helpText={m.versionHelpText()}
+	cacheLock={cacheLocks['version']}
+	bind:cachedValue={formDataCache['version']}
+/>
+<Select
+	{form}
+	options={model.selectOptions['status']}
+	field="status"
+	label={m.status()}
+	cacheLock={cacheLocks['status']}
+	bind:cachedValue={formDataCache['status']}
 />
 <TextField
 	type="date"
@@ -128,33 +209,60 @@
 	bind:cachedValue={formDataCache['eta']}
 />
 <Dropdown open={false} style="hover:text-primary-700" icon="fa-solid fa-list" header={m.more()}>
-	{#if context === 'create' && suggestions}
+	<div class="space-y-4">
+		{#if context === 'create' && suggestions}
+			<Checkbox
+				{form}
+				field="create_applied_controls_from_suggestions"
+				label={m.suggestControls()}
+				helpText={m.createAppliedControlsFromSuggestionsHelpText()}
+				cacheLock={cacheLocks['create_applied_controls_from_suggestions']}
+				bind:cachedValue={formDataCache['create_applied_controls_from_suggestions']}
+			/>
+		{/if}
+		<!-- Visibility editor renders for both create and edit. On create, pills
+		     fall back to the framework's `effective_field_visibility` (served by
+		     the backend), so what the user sees always matches what the backend
+		     will save when no explicit override is provided. -->
+		<VisibilityEditor
+			value={$formData.field_visibility}
+			onChange={(next) => form.form.update((d) => ({ ...d, field_visibility: next }))}
+			disabled={object?.is_locked}
+			{frameworkDefaults}
+		/>
+
+		<Select
+			{form}
+			options={model.selectOptions['score_calculation_method']}
+			field="score_calculation_method"
+			label={m.scoreCalculationMethod()}
+			helpText={m.scoreCalculationMethodHelpText()}
+			cacheLock={cacheLocks['score_calculation_method']}
+			bind:cachedValue={formDataCache['score_calculation_method']}
+			disableDoubleDash
+		/>
+		<TextField
+			{form}
+			type="number"
+			step="any"
+			field="target_score"
+			label={m.targetScore()}
+			helpText={m.targetScoreHelpText()}
+			cacheLock={cacheLocks['target_score']}
+			bind:cachedValue={formDataCache['target_score']}
+		/>
 		<Checkbox
 			{form}
-			field="create_applied_controls_from_suggestions"
-			label={m.suggestControls()}
-			helpText={m.createAppliedControlsFromSuggestionsHelpText()}
-			cacheLock={cacheLocks['create_applied_controls_from_suggestions']}
-			bind:cachedValue={formDataCache['create_applied_controls_from_suggestions']}
+			field="anchor_na_to_target"
+			label={m.anchorNaToTarget()}
+			helpText={m.anchorNaToTargetHelpText()}
+			cacheLock={cacheLocks['anchor_na_to_target']}
+			bind:cachedValue={formDataCache['anchor_na_to_target']}
 		/>
-	{/if}
-	<Checkbox
-		{form}
-		field="show_documentation_score"
-		label={m.useDocumentationScore()}
-		helpText={m.useDocumentationScoreHelpText()}
-		cacheLock={cacheLocks['show_documentation_score']}
-		bind:cachedValue={formDataCache['show_documentation_score']}
-	/>
-	<TextField
-		{form}
-		field="ref_id"
-		label={m.refId()}
-		cacheLock={cacheLocks['ref_id']}
-		bind:cachedValue={formDataCache['ref_id']}
-	/>
+	</div>
 	<AutocompleteSelect
 		multiple
+		lazy
 		{form}
 		optionsEndpoint="assets"
 		optionsLabelField="auto"
@@ -179,26 +287,29 @@
 		field="evidences"
 		label={m.evidences()}
 	/>
-	<TextField
+	<AutocompleteSelect
 		{form}
-		field="version"
-		label={m.version()}
-		cacheLock={cacheLocks['version']}
-		bind:cachedValue={formDataCache['version']}
-	/>
-	<Select
-		{form}
-		options={model.selectOptions['status']}
-		field="status"
-		label={m.status()}
-		cacheLock={cacheLocks['status']}
-		bind:cachedValue={formDataCache['status']}
+		multiple
+		optionsEndpoint="actors"
+		optionsLabelField="str"
+		optionsInfoFields={{
+			fields: [{ field: 'type', translate: true }],
+			position: 'prefix'
+		}}
+		field="authors"
+		cacheLock={cacheLocks['authors']}
+		bind:cachedValue={formDataCache['authors']}
+		label={m.authors()}
 	/>
 	<AutocompleteSelect
 		{form}
 		multiple
-		optionsEndpoint="users?is_third_party=false"
-		optionsLabelField="email"
+		optionsEndpoint="actors"
+		optionsLabelField="str"
+		optionsInfoFields={{
+			fields: [{ field: 'type', translate: true }],
+			position: 'prefix'
+		}}
 		field="reviewers"
 		cacheLock={cacheLocks['reviewers']}
 		bind:cachedValue={formDataCache['reviewers']}
@@ -220,12 +331,22 @@
 		cacheLock={cacheLocks['observation']}
 		bind:cachedValue={formDataCache['observation']}
 	/>
-	<Checkbox
-		{form}
-		field="is_locked"
-		label={m.isLocked()}
-		helpText={m.isLockedHelpText()}
-		cacheLock={cacheLocks['is_locked']}
-		bind:cachedValue={formDataCache['is_locked']}
-	/>
+	{#if !page.data.user.is_third_party}
+		<Checkbox
+			{form}
+			field="is_locked"
+			label={m.isLocked()}
+			helpText={m.isLockedHelpText()}
+			cacheLock={cacheLocks['is_locked']}
+			bind:cachedValue={formDataCache['is_locked']}
+		/>
+		<Checkbox
+			{form}
+			field="auto_sync"
+			label={m.autoSync()}
+			helpText={m.autoSyncHelpText()}
+			cacheLock={cacheLocks['auto_sync']}
+			bind:cachedValue={formDataCache['auto_sync']}
+		/>
+	{/if}
 </Dropdown>

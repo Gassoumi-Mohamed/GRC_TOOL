@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import serializers
 from core.serializer_fields import FieldsRelatedField
 from core.serializers import (
@@ -5,6 +6,7 @@ from core.serializers import (
     ActionPlanSerializer,
 )
 from core.models import AppliedControl
+from core.utils import get_global_currency
 
 from .models import (
     QuantitativeRiskHypothesis,
@@ -80,6 +82,28 @@ class QuantitativeRiskStudyWriteSerializer(BaseModelSerializer):
         model = QuantitativeRiskStudy
         exclude = ["created_at", "updated_at"]
 
+    def validate_risk_tolerance(self, value):
+        """
+        Strip curve_data from incoming risk_tolerance since it should always
+        be computed by the backend based on the points values.
+        """
+        if value and isinstance(value, dict):
+            value.pop("curve_data", None)
+        return value
+
+    def update(self, instance, validated_data):
+        old_folder_id = instance.folder_id
+        with transaction.atomic():
+            updated_instance = super().update(instance, validated_data)
+            if old_folder_id != updated_instance.folder_id:
+                QuantitativeRiskScenario.objects.filter(
+                    quantitative_risk_study=updated_instance
+                ).update(folder=updated_instance.folder)
+                QuantitativeRiskHypothesis.objects.filter(
+                    quantitative_risk_scenario__quantitative_risk_study=updated_instance
+                ).update(folder=updated_instance.folder)
+        return updated_instance
+
 
 class QuantitativeRiskStudyReadSerializer(BaseModelSerializer):
     folder = FieldsRelatedField()
@@ -89,6 +113,16 @@ class QuantitativeRiskStudyReadSerializer(BaseModelSerializer):
         source="get_risk_tolerance_display", read_only=True
     )
     loss_threshold_display = serializers.CharField(read_only=True)
+    validation_flows = FieldsRelatedField(
+        many=True,
+        fields=[
+            "id",
+            "ref_id",
+            "status",
+            {"approver": ["id", "email", "first_name", "last_name"]},
+        ],
+        source="validationflow_set",
+    )
 
     class Meta:
         model = QuantitativeRiskStudy
@@ -101,6 +135,9 @@ class QuantitativeRiskScenarioWriteSerializer(BaseModelSerializer):
         exclude = ["created_at", "updated_at"]
 
     def create(self, validated_data):
+        # Inherit folder from parent study
+        validated_data["folder"] = validated_data["quantitative_risk_study"].folder
+
         # Create the quantitative risk scenario
         scenario = super().create(validated_data)
 
@@ -115,6 +152,16 @@ class QuantitativeRiskScenarioWriteSerializer(BaseModelSerializer):
         )
 
         return scenario
+
+    def update(self, instance, validated_data):
+        old_folder_id = instance.folder_id
+        with transaction.atomic():
+            updated_instance = super().update(instance, validated_data)
+            if old_folder_id != updated_instance.folder_id:
+                QuantitativeRiskHypothesis.objects.filter(
+                    quantitative_risk_scenario=updated_instance
+                ).update(folder=updated_instance.folder)
+        return updated_instance
 
 
 class QuantitativeRiskScenarioReadSerializer(BaseModelSerializer):
@@ -150,9 +197,12 @@ class QuantitativeRiskHypothesisWriteSerializer(BaseModelSerializer):
         fields = "__all__"
 
     def create(self, validated_data):
+        # Inherit folder from parent scenario
+        scenario = validated_data["quantitative_risk_scenario"]
+        validated_data["folder"] = scenario.folder
+
         # Check if this is a residual hypothesis and if parameters are not set
         risk_stage = validated_data.get("risk_stage")
-        scenario = validated_data.get("quantitative_risk_scenario")
         parameters = validated_data.get("parameters", {})
 
         # Find the current hypothesis in the same scenario (for residual hypothesis logic)
@@ -303,7 +353,7 @@ class QuantitativeRiskHypothesisReadSerializer(BaseModelSerializer):
     roc = serializers.DecimalField(max_digits=12, decimal_places=4, read_only=True)
     roc_display = serializers.CharField(read_only=True)
     roc_interpretation = serializers.CharField(read_only=True)
-    roc_calculation_explanation = serializers.CharField(read_only=True)
+    roc_calculation_explanation = serializers.JSONField(read_only=True)
     folder = FieldsRelatedField()
 
     def get_lec_data(self, obj):
@@ -352,10 +402,7 @@ class QuantitativeRiskHypothesisReadSerializer(BaseModelSerializer):
 
     def get_currency(self, obj):
         """Return currency symbol from global settings"""
-        from global_settings.models import GlobalSettings
-
-        general_settings = GlobalSettings.objects.filter(name="general").first()
-        return general_settings.value.get("currency", "€") if general_settings else "€"
+        return get_global_currency()
 
     loss_threshold = serializers.SerializerMethodField()
     loss_threshold_display = serializers.SerializerMethodField()

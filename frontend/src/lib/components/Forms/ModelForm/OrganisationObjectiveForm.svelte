@@ -1,5 +1,7 @@
 <script lang="ts">
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
+	import FolderTreeSelect from '../FolderTreeSelect.svelte';
+	import Checkbox from '../Checkbox.svelte';
 	import TextField from '$lib/components/Forms/TextField.svelte';
 	import TextArea from '$lib/components/Forms/TextArea.svelte';
 	import Select from '../Select.svelte';
@@ -26,18 +28,15 @@
 	}: Props = $props();
 </script>
 
-<TextField
-	{form}
-	field="ref_id"
-	label={m.refId()}
-	cacheLock={cacheLocks['ref_id']}
-	bind:cachedValue={formDataCache['ref_id']}
-/>
 <AutocompleteSelect
 	{form}
 	multiple
-	optionsEndpoint="users?is_third_party=false"
-	optionsLabelField="email"
+	optionsEndpoint="actors?user__is_third_party=False"
+	optionsLabelField="str"
+	optionsInfoFields={{
+		fields: [{ field: 'type', translate: true }],
+		position: 'prefix'
+	}}
 	field="assigned_to"
 	cacheLock={cacheLocks['assigned_to']}
 	bind:cachedValue={formDataCache['assigned_to']}
@@ -52,6 +51,13 @@
 	cacheLock={cacheLocks['status']}
 	bind:cachedValue={formDataCache['status']}
 />
+<Checkbox
+	{form}
+	field="is_active"
+	label={m.isActive()}
+	cacheLock={cacheLocks['is_active']}
+	bind:cachedValue={formDataCache['is_active']}
+/>
 <AutocompleteSelect
 	{form}
 	multiple
@@ -61,6 +67,14 @@
 	cacheLock={cacheLocks['issues']}
 	bind:cachedValue={formDataCache['issues']}
 	label={m.organisationIssues()}
+/>
+<TextField
+	type="date"
+	{form}
+	field="start_date"
+	label={m.startDate()}
+	cacheLock={cacheLocks['start_date']}
+	bind:cachedValue={formDataCache['start_date']}
 />
 <TextField
 	type="date"
@@ -82,6 +96,16 @@
 		bind:cachedValue={formDataCache['health']}
 	/>
 
+	<AutocompleteSelect
+		{form}
+		multiple
+		optionsEndpoint="metric-instances"
+		field="metrics"
+		optionsExtraFields={[['folder', 'str']]}
+		cacheLock={cacheLocks['metrics']}
+		bind:cachedValue={formDataCache['metrics']}
+		label={m.metricInstances()}
+	/>
 	<TextField
 		type="date"
 		{form}
@@ -91,10 +115,21 @@
 		cacheLock={cacheLocks['due_date']}
 		bind:cachedValue={formDataCache['due_date']}
 	/>
+	<TextField
+		type="date"
+		{form}
+		field="closing_date"
+		label={m.closingDate()}
+		helpText={m.closingDateHelpText()}
+		cacheLock={cacheLocks['closing_date']}
+		bind:cachedValue={formDataCache['closing_date']}
+	/>
 	<AutocompleteSelect
 		{form}
 		multiple
+		lazy
 		optionsEndpoint="assets"
+		optionsLabelField="auto"
 		optionsExtraFields={[['folder', 'str']]}
 		optionsInfoFields={{
 			fields: [
@@ -128,12 +163,10 @@
 		bind:cachedValue={formDataCache['observation']}
 	/>
 </Dropdown>
-<AutocompleteSelect
+<FolderTreeSelect
 	{form}
-	optionsEndpoint="folders?content_type=DO&content_type=GL"
 	field="folder"
 	cacheLock={cacheLocks['folder']}
 	bind:cachedValue={formDataCache['folder']}
 	label={m.domain()}
-	hidden={initialData.folder}
 />

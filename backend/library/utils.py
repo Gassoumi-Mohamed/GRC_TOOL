@@ -1,16 +1,15 @@
+import json
 import time
-from icecream import ic
 
 from .helpers import get_referential_translation
-from pathlib import Path
 from typing import List, Union
-from django.core.exceptions import SuspiciousFileOperation, ValidationError
-from django.http import Http404
 
 # interesting thread: https://stackoverflow.com/questions/27743711/can-i-speedup-yaml
-from ciso_assistant import settings
 from core.models import (
     Framework,
+    Preset,
+    Question,
+    QuestionChoice,
     RequirementMapping,
     RequirementMappingSet,
     StoredLibrary,
@@ -18,8 +17,11 @@ from core.models import (
     RequirementNode,
     RiskMatrix,
     ReferenceControl,
+    Terminology,
     Threat,
+    _create_questions_from_data,
 )
+from metrology.models import MetricDefinition
 from django.db import transaction
 from iam.models import Folder
 
@@ -27,6 +29,30 @@ from django.db.utils import OperationalError
 import structlog
 
 logger = structlog.get_logger(__name__)
+
+
+def upsert_preset_from_stored_library(stored_library: StoredLibrary) -> Preset:
+    """Create/refresh a Preset row from a library-backed preset YAML."""
+    preset_content = stored_library.content.get("preset", {}) or {}
+    journey = preset_content.get("journey", {}) or {}
+    defaults = {
+        "name": stored_library.name,
+        "description": stored_library.description or "",
+        "ref_id": stored_library.ref_id,
+        "version": stored_library.version,
+        "provider": stored_library.provider,
+        "translations": stored_library.translations or {},
+        "profile": preset_content.get("profile", {}) or {},
+        "feature_flags": preset_content.get("feature_flags", {}) or {},
+        "scaffolded_objects": preset_content.get("scaffolded_objects", []) or [],
+        "steps": journey.get("steps", []) or [],
+        "dependencies": list(stored_library.dependencies or []),
+        "folder": Folder.get_root_folder(),
+    }
+    preset, _ = Preset.objects.update_or_create(
+        urn=stored_library.urn, defaults=defaults
+    )
+    return preset
 
 
 def preview_library(framework: dict) -> dict[str, list]:
@@ -53,7 +79,6 @@ def preview_library(framework: dict) -> dict[str, list]:
                     urn=requirement_node["urn"].lower(),
                     parent_urn=parent_urn,
                     order_id=index,
-                    questions=requirement_node.get("questions"),
                 )
             )
     preview["requirement_nodes"] = requirement_nodes_list
@@ -75,8 +100,8 @@ class RequirementNodeImporter:
         parent_urn = self.requirement_data.get("parent_urn")
         if parent_urn:
             parent_urn = parent_urn.lower()
+
         requirement_node = RequirementNode.objects.create(
-            # Should i just inherit the folder from Framework or this is useless ?
             folder=Folder.get_root_folder(),
             framework=framework_object,
             urn=self.requirement_data["urn"].lower(),
@@ -90,27 +115,49 @@ class RequirementNodeImporter:
             name=self.requirement_data.get("name"),
             description=self.requirement_data.get("description"),
             implementation_groups=self.requirement_data.get("implementation_groups"),
+            display_mode=self.requirement_data.get(
+                "display_mode", RequirementNode.DisplayMode.DEFAULT
+            ),
+            weight=self.requirement_data.get("weight", 1),
+            min_score=self.requirement_data.get("min_score"),
+            max_score=self.requirement_data.get("max_score"),
+            scores_definition_ref=self.requirement_data.get("scores_definition_ref"),
             locale=framework_object.locale,
             default_locale=framework_object.default_locale,
             translations=self.requirement_data.get("translations", {}),
             is_published=True,
-            questions=self.requirement_data.get("questions"),
         )
+        requirement_node.clean()
+
+        # Create Question + QuestionChoice objects from questions data
+        questions_data = self.requirement_data.get("questions")
+        if questions_data and isinstance(questions_data, dict):
+            _create_questions_from_data(requirement_node, questions_data)
+
         for threat in self.requirement_data.get("threats", []):
             logger.info(
                 f"Parsing the threats for {self.requirement_data.get('ref_id')}"
             )
-            requirement_node.threats.add(
-                Threat.objects.get(urn=threat.lower())
-            )  # URN are not case insensitive in the whole codebase yet, we should fix that and make sure URNs are always transformed into lowercase before being used.
+            requirement_node.threats.add(Threat.objects.get(urn=threat.lower()))
 
         for reference_control in self.requirement_data.get("reference_controls", []):
             logger.info(
                 f"Parsing the reference controls for {self.requirement_data.get('ref_id')}"
             )
-            requirement_node.reference_controls.add(
-                ReferenceControl.objects.get(urn=reference_control.lower())
-            )
+            try:
+                ref = ReferenceControl.objects.get(urn=reference_control.lower())
+            except ReferenceControl.DoesNotExist as exc:
+                reference_control_name = reference_control or "unknown"
+                requirement_identifier = self.requirement_data.get(
+                    "ref_id", self.requirement_data.get("urn")
+                )
+                error_message = (
+                    f"Unknown reference control '{reference_control_name}' "
+                    f"referenced in requirement '{requirement_identifier}'."
+                )
+                logger.error(error_message)
+                raise ValueError(error_message) from exc
+            requirement_node.reference_controls.add(ref)
 
 
 class RequirementMappingImporter:
@@ -204,22 +251,7 @@ class RequirementMappingSetImporter:
         self,
         library_object: LoadedLibrary,
     ):
-        _target_framework = Framework.objects.get(
-            urn=self.data["target_framework_urn"].lower(), default_locale=True
-        )
-        _source_framework = Framework.objects.get(
-            urn=self.data["source_framework_urn"].lower(), default_locale=True
-        )
-        mapping_set = RequirementMappingSet.objects.create(
-            name=self.data["name"],
-            urn=self.data["urn"].lower(),
-            target_framework=_target_framework,
-            source_framework=_source_framework,
-            library=library_object,
-        )
-        for mapping in self._requirement_mappings:
-            mapping.load(mapping_set)
-        return mapping_set
+        pass
 
     def init(self) -> Union[str, None]:
         if missing_fields := self.REQUIRED_FIELDS - set(self.data.keys()):
@@ -313,6 +345,11 @@ class FrameworkImporter:
                 "minimum score must be less than maximum score and equal or greater than 0."
             )
 
+        # Normalize scores_definition to object format
+        scores_definition = self.framework_data.get("scores_definition")
+        if isinstance(scores_definition, list):
+            scores_definition = {"scale": scores_definition}
+
         framework_object = Framework.objects.create(
             folder=Folder.get_root_folder(),
             library=library_object,
@@ -322,13 +359,14 @@ class FrameworkImporter:
             description=self.framework_data.get("description"),
             min_score=min_score,
             max_score=max_score,
-            scores_definition=self.framework_data.get("scores_definition"),
+            scores_definition=scores_definition,
             implementation_groups_definition=self.framework_data.get(
                 "implementation_groups_definition"
             ),
+            outcomes_definition=self.framework_data.get("outcomes_definition", []),
             provider=library_object.provider,
             locale=library_object.locale,
-            default_locale=library_object.default_locale,  # Change this in the future ?
+            default_locale=library_object.default_locale,
             translations=self.framework_data.get("translations", {}),
             is_published=True,
         )
@@ -411,6 +449,58 @@ class ReferenceControlImporter:
         )
 
 
+class MetricDefinitionImporter:
+    REQUIRED_FIELDS = {"ref_id", "urn"}
+    CATEGORIES = set(_category[0] for _category in MetricDefinition.Category.choices)
+
+    def __init__(self, metric_definition_data: dict):
+        self.metric_definition_data = metric_definition_data
+
+    def is_valid(self) -> Union[str, None]:
+        if missing_fields := self.REQUIRED_FIELDS - set(
+            self.metric_definition_data.keys()
+        ):
+            return "Missing the following fields : {}".format(", ".join(missing_fields))
+
+        if (category := self.metric_definition_data.get("category")) is not None:
+            if category not in MetricDefinitionImporter.CATEGORIES:
+                return "Invalid category '{}', the category must be among the following list : {}".format(
+                    category, ", ".join(MetricDefinitionImporter.CATEGORIES)
+                )
+
+        # For qualitative metrics, choices_definition is required
+        if category == "qualitative":
+            if not self.metric_definition_data.get("choices_definition"):
+                return "Qualitative metrics require 'choices_definition' field"
+
+    def import_metric_definition(self, library_object: LoadedLibrary):
+        # Look up unit by name if provided
+        unit = None
+        if unit_name := self.metric_definition_data.get("unit"):
+            unit = Terminology.objects.filter(
+                name=unit_name,
+                field_path=Terminology.FieldPath.METRIC_UNIT,
+            ).first()
+
+        MetricDefinition.objects.create(
+            library=library_object,
+            urn=self.metric_definition_data["urn"].lower(),
+            ref_id=self.metric_definition_data["ref_id"],
+            name=self.metric_definition_data.get("name"),
+            description=self.metric_definition_data.get("description"),
+            provider=library_object.provider,
+            category=self.metric_definition_data.get("category", "quantitative"),
+            unit=unit,
+            choices_definition=self.metric_definition_data.get("choices_definition"),
+            higher_is_better=self.metric_definition_data.get("higher_is_better", True),
+            default_target=self.metric_definition_data.get("default_target"),
+            is_published=True,
+            locale=library_object.locale,
+            translations=self.metric_definition_data.get("translations", {}),
+            default_locale=library_object.default_locale,
+        )
+
+
 # The couple (URN, locale) is unique. ===> Check this in the future
 class RiskMatrixImporter:
     REQUIRED_FIELDS = {"ref_id", "urn", "json_definition"}
@@ -463,12 +553,14 @@ class LibraryImporter:
     OBJECT_FIELDS = [
         "threats",
         "reference_controls",
+        "metric_definitions",
         "risk_matrix",  # This field name is deprecated
         "risk_matrices",
         "framework",  # This field name is deprecated
         "frameworks",
         "requirement_mapping_set",  # This field name is deprecated
         "requirement_mapping_sets",
+        "preset",
     ]
     NON_DEPRECATED_OBJECT_FIELDS = [
         field
@@ -481,6 +573,7 @@ class LibraryImporter:
         self._frameworks = []
         self._threats = []
         self._reference_controls = []
+        self._metric_definitions = []
         self._risk_matrices = []
         self._requirement_mapping_sets = []
 
@@ -536,6 +629,38 @@ class LibraryImporter:
                     invalid_reference_control_index + 1, "th"
                 ),
                 invalid_reference_control_error,
+            )
+
+    def init_metric_definitions(
+        self, metric_definitions: List[dict]
+    ) -> Union[str, None]:
+        metric_definition_importers = []
+        import_errors = []
+        for index, metric_definition_data in enumerate(metric_definitions):
+            metric_definition_importer = MetricDefinitionImporter(
+                metric_definition_data
+            )
+            metric_definition_importers.append(metric_definition_importer)
+            if (
+                metric_definition_error := metric_definition_importer.is_valid()
+            ) is not None:
+                import_errors.append((index, metric_definition_error))
+
+        self._metric_definitions = metric_definition_importers
+
+        if import_errors:
+            (
+                invalid_metric_definition_index,
+                invalid_metric_definition_error,
+            ) = import_errors[0]
+            return "[METRIC_DEFINITION_ERROR] {} invalid metric definition{} detected, the {}{} metric definition has the following error : {}".format(
+                len(import_errors),
+                "s" if len(import_errors) > 1 else "",
+                invalid_metric_definition_index + 1,
+                {1: "st", 2: "nd", 3: "rd"}.get(
+                    invalid_metric_definition_index + 1, "th"
+                ),
+                invalid_metric_definition_error,
             )
 
     def init_risk_matrices(self, risk_matrices: List[dict]) -> Union[str, None]:
@@ -621,6 +746,16 @@ class LibraryImporter:
 
         library_objects = self._library.content
 
+        # Guard against double-serialised content (old databases may store JSON as a string)
+        if isinstance(library_objects, str):
+            library_objects = json.loads(library_objects)
+
+        # Preset-only libraries don't need regular object imports
+        if "preset" in library_objects and not any(
+            object_field in library_objects for object_field in self.OBJECT_FIELDS
+        ):
+            return None
+
         if not any(
             object_field in library_objects for object_field in self.OBJECT_FIELDS
         ):
@@ -637,6 +772,8 @@ class LibraryImporter:
             key for key in ["framework", "frameworks"] if key in library_objects
         ]:
             framework_data = library_objects[keys_found[0]]
+            if isinstance(framework_data, str):
+                return f"[FRAMEWORK_ERROR] The '{keys_found[0]}' field must be a dict or list, not a string. The stored library data may be corrupted."
             if isinstance(framework_data, dict):
                 framework_data = [framework_data]
             if (
@@ -683,6 +820,8 @@ class LibraryImporter:
             key for key in ["risk_matrix", "risk_matrices"] if key in library_objects
         ]:
             risk_matrix_data = library_objects[keys_found[0]]
+            if isinstance(risk_matrix_data, str):
+                return f"[RISK_MATRIX_ERROR] The '{keys_found[0]}' field must be a dict or list, not a string. The stored library data may be corrupted."
             if isinstance(risk_matrix_data, dict):
                 # Handle risk matrix as dict for consistency (it would be bad for "risk_matrix" to not accept a dict but allowing it for "framework" and "requiremnt_mapping_set")
                 risk_matrix_data = [risk_matrix_data]
@@ -700,9 +839,28 @@ class LibraryImporter:
             ) is not None:
                 return reference_control_import_error
 
+        if "metric_definitions" in library_objects:
+            metric_definition_data = library_objects["metric_definitions"]
+            if (
+                metric_definition_import_error := self.init_metric_definitions(
+                    metric_definition_data
+                )
+            ) is not None:
+                return metric_definition_import_error
+
     def check_and_import_dependencies(self) -> Union[str, None]:
         """Check and import library dependencies."""
-        if not self._library.dependencies:
+        content = self._library.content
+        if isinstance(content, str):
+            content = json.loads(content)
+        if (
+            not self._library.dependencies
+            or content.get(
+                "requirement_mapping_set",
+                content.get("requirement_mapping_sets"),
+            )
+            is not None
+        ):
             return None
         for dependency_urn in self._library.dependencies:
             if not LoadedLibrary.objects.filter(urn=dependency_urn).exists():
@@ -767,6 +925,9 @@ class LibraryImporter:
         for reference_control in self._reference_controls:
             reference_control.import_reference_control(library_object)
 
+        for metric_definition in self._metric_definitions:
+            metric_definition.import_metric_definition(library_object)
+
         for risk_matrix in self._risk_matrices:
             risk_matrix.import_risk_matrix(library_object)
 
@@ -784,6 +945,8 @@ class LibraryImporter:
             library_object.dependencies.set(
                 LoadedLibrary.objects.filter(urn__in=dependencies)
             )
+        if self._library.is_preset:
+            upsert_preset_from_stored_library(self._library)
 
     def import_library(self):
         """Main method to import a library."""

@@ -4,11 +4,13 @@
 	import { m } from '$paraglide/messages';
 	import { afterNavigate } from '$app/navigation';
 	import { tableStates } from '$lib/utils/stores';
+	import { breadcrumbs } from '$lib/utils/breadcrumbs';
 	interface Props {
 		handler: DataHandler;
+		URLModel: string;
 	}
 
-	let { handler }: Props = $props();
+	let { handler, URLModel }: Props = $props();
 
 	const pageNumber = handler.getPageNumber();
 	const rowsPerPage = handler.getRowsPerPage();
@@ -22,6 +24,11 @@
 			rowsPerPage: $rowsPerPage as number
 		};
 		page.url.searchParams.set('page', $pageNumber.toString());
+		const fullPath = page.url.pathname + page.url.search;
+		const hrefPattern = new RegExp(`^/${URLModel}(\\?.*)?$`);
+		if (hrefPattern.test(fullPath)) {
+			breadcrumbs.updateCrumb(hrefPattern, { href: fullPath });
+		}
 		handler.invalidate();
 	};
 
@@ -70,14 +77,14 @@
 		background: inherit;
 		height: 32px;
 		width: 32px;
-		color: #616161;
+		color: var(--color-surface-600-400);
 		cursor: pointer;
 		font-size: 13px;
 		margin: 0;
 		padding: 0;
 		transition: all, 0.2s;
 		line-height: 32px;
-		border: 1px solid #e0e0e0;
+		border: 1px solid var(--color-surface-200-800);
 		border-right: none;
 		outline: none;
 	}
@@ -87,20 +94,20 @@
 		min-width: 72px;
 	}
 	button:last-child {
-		border-right: 1px solid #e0e0e0;
+		border-right: 1px solid var(--color-surface-200-800);
 		border-radius: 0 4px 4px 0;
 		width: auto;
 		min-width: 72px;
 	}
 	button:not(.active):hover {
-		background: #eee;
+		background: var(--color-surface-100-900);
 	}
 	button.ellipse:hover {
 		background: inherit;
 		cursor: default;
 	}
 	button.active {
-		background: #eee;
+		background: var(--color-surface-100-900);
 		font-weight: bold;
 		cursor: default;
 	}

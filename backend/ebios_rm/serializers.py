@@ -1,6 +1,7 @@
 from core.serializers import (
     BaseModelSerializer,
 )
+from django.db import transaction
 from core.serializer_fields import FieldsRelatedField, HashSlugRelatedField
 from core.models import RiskMatrix
 from .models import (
@@ -27,6 +28,25 @@ class EbiosRMStudyWriteSerializer(BaseModelSerializer):
         model = EbiosRMStudy
         exclude = ["created_at", "updated_at"]
 
+    def update(self, instance, validated_data):
+        old_folder_id = instance.folder_id
+        with transaction.atomic():
+            updated_instance = super().update(instance, validated_data)
+            if old_folder_id != updated_instance.folder_id:
+                child_models = [
+                    FearedEvent,
+                    RoTo,
+                    Stakeholder,
+                    StrategicScenario,
+                    AttackPath,
+                    OperationalScenario,
+                ]
+                for model in child_models:
+                    model.objects.filter(ebios_rm_study=updated_instance).update(
+                        folder=updated_instance.folder
+                    )
+        return updated_instance
+
 
 class EbiosRMStudyReadSerializer(BaseModelSerializer):
     str = serializers.CharField(source="__str__")
@@ -35,7 +55,7 @@ class EbiosRMStudyReadSerializer(BaseModelSerializer):
     reference_entity = FieldsRelatedField()
     risk_matrix = FieldsRelatedField()
     reference_entity = FieldsRelatedField()
-    assets = FieldsRelatedField(many=True)
+    assets = FieldsRelatedField(["id", "type", {"folder": ["id"]}], many=True)
     compliance_assessments = FieldsRelatedField(many=True)
     risk_assessments = FieldsRelatedField(many=True)
     authors = FieldsRelatedField(many=True)
@@ -46,6 +66,20 @@ class EbiosRMStudyReadSerializer(BaseModelSerializer):
     operational_scenario_count = serializers.IntegerField()
     applied_control_count = serializers.IntegerField()
     last_risk_assessment = FieldsRelatedField()
+    counters = serializers.SerializerMethodField()
+    validation_flows = FieldsRelatedField(
+        many=True,
+        fields=[
+            "id",
+            "ref_id",
+            "status",
+            {"approver": ["id", "email", "first_name", "last_name"]},
+        ],
+        source="validationflow_set",
+    )
+
+    def get_counters(self, obj):
+        return obj.get_counters()
 
     class Meta:
         model = EbiosRMStudy
@@ -201,8 +235,11 @@ class StakeholderReadSerializer(BaseModelSerializer):
     folder = FieldsRelatedField()
     entity = FieldsRelatedField()
     applied_controls = FieldsRelatedField(many=True)
+    category = serializers.SerializerMethodField()
 
-    category = serializers.CharField(source="get_category_display")
+    def get_category(self, obj):
+        return obj.category.get_name_translated if obj.category else None
+
     current_criticality = serializers.CharField(
         source="get_current_criticality_display"
     )
@@ -220,6 +257,7 @@ class StakeholderImportExportSerializer(BaseModelSerializer):
     ebios_rm_study = HashSlugRelatedField(slug_field="pk", read_only=True)
     entity = HashSlugRelatedField(slug_field="pk", read_only=True)
     applied_controls = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
+    category = serializers.SlugRelatedField(slug_field="name", read_only=True)
 
     class Meta:
         model = Stakeholder
@@ -248,13 +286,62 @@ class StrategicScenarioWriteSerializer(BaseModelSerializer):
         model = StrategicScenario
         exclude = ["created_at", "updated_at"]
 
+    def validate(self, attrs):
+        ro_to_couple = attrs.get("ro_to_couple") or (
+            self.instance.ro_to_couple if self.instance else None
+        )
+
+        # If the field is present in attrs, use it (even if None means clearing).
+        # Otherwise, fall back to the existing instance value.
+        if "focused_feared_event" in attrs:
+            focused_feared_event = attrs["focused_feared_event"]
+        else:
+            focused_feared_event = (
+                getattr(self.instance, "focused_feared_event", None)
+                if self.instance
+                else None
+            )
+
+        if focused_feared_event and ro_to_couple:
+            if not ro_to_couple.feared_events.filter(
+                id=focused_feared_event.id
+            ).exists():
+                raise serializers.ValidationError(
+                    {
+                        "focused_feared_event": "The feared event must belong to the selected RoTo couple."
+                    }
+                )
+
+        return super().validate(attrs)
+
 
 class StrategicScenarioReadSerializer(BaseModelSerializer):
     ebios_rm_study = FieldsRelatedField()
     folder = FieldsRelatedField()
     ro_to_couple = FieldsRelatedField()
+    focused_feared_event = FieldsRelatedField()
     gravity = serializers.JSONField(source="get_gravity_display")
     attack_paths = FieldsRelatedField(many=True)
+    feared_events = serializers.SerializerMethodField()
+
+    def get_feared_events(self, obj):
+        """Get feared events from the RoTo couple with their gravity"""
+        feared_events_data = []
+        for feared_event in obj.ro_to_couple.feared_events.all():
+            gravity_display = feared_event.get_gravity_display()
+            display_str = f"{feared_event.name} ({gravity_display['name']})"
+            feared_events_data.append(
+                {
+                    "id": str(feared_event.id),
+                    "str": display_str,
+                    "name": feared_event.name,
+                    "description": feared_event.description,
+                    "ref_id": feared_event.ref_id,
+                    "gravity": gravity_display,
+                    "is_selected": feared_event.is_selected,
+                }
+            )
+        return feared_events_data
 
     class Meta:
         model = StrategicScenario
@@ -265,6 +352,7 @@ class StrategicScenarioImportExportSerializer(BaseModelSerializer):
     folder = HashSlugRelatedField(slug_field="pk", read_only=True)
     ebios_rm_study = HashSlugRelatedField(slug_field="pk", read_only=True)
     ro_to_couple = HashSlugRelatedField(slug_field="pk", read_only=True)
+    focused_feared_event = HashSlugRelatedField(slug_field="pk", read_only=True)
 
     class Meta:
         model = StrategicScenario
@@ -274,6 +362,7 @@ class StrategicScenarioImportExportSerializer(BaseModelSerializer):
             "description",
             "ebios_rm_study",
             "ro_to_couple",
+            "focused_feared_event",
             "folder",
             "created_at",
             "updated_at",
@@ -287,6 +376,7 @@ class AttackPathWriteSerializer(BaseModelSerializer):
 
 
 class AttackPathReadSerializer(BaseModelSerializer):
+    form_display_name = serializers.CharField()
     ebios_rm_study = FieldsRelatedField()
     folder = FieldsRelatedField()
     ro_to_couple = FieldsRelatedField()
@@ -296,7 +386,7 @@ class AttackPathReadSerializer(BaseModelSerializer):
     )
     target_objective = serializers.CharField(source="ro_to_couple.target_objective")
 
-    strategic_scenario = FieldsRelatedField()
+    strategic_scenario = FieldsRelatedField(["id", "name", "description"])
 
     class Meta:
         model = AttackPath
@@ -338,14 +428,39 @@ class OperationalScenarioReadSerializer(BaseModelSerializer):
     str = serializers.CharField(source="__str__")
     ebios_rm_study = FieldsRelatedField()
     folder = FieldsRelatedField()
-    attack_path = FieldsRelatedField(["id", "name", "description"])
+    attack_path = FieldsRelatedField(
+        ["id", "name", "description", "strategic_scenario", "form_display_name"]
+    )
     stakeholders = FieldsRelatedField(many=True)
-    ro_to = FieldsRelatedField(["risk_origin", "target_objective"])
+    ro_to = FieldsRelatedField(["id", "risk_origin", "target_objective"])
     threats = FieldsRelatedField(many=True)
+    strategic_scenario = serializers.SerializerMethodField()
     likelihood = serializers.JSONField(source="get_likelihood_display")
     gravity = serializers.JSONField(source="get_gravity_display")
     risk_level = serializers.JSONField(source="get_risk_level_display")
     ref_id = serializers.CharField()
+    operating_modes_description = serializers.SerializerMethodField()
+    operating_modes = FieldsRelatedField(many=True)
+
+    def get_strategic_scenario(self, obj):
+        if obj.attack_path and obj.attack_path.strategic_scenario:
+            return FieldsRelatedField().to_representation(
+                obj.attack_path.strategic_scenario,
+                fields=["id", "name", "description"],
+            )
+        return None
+
+    def get_operating_modes_description(self, obj):
+        # If there's a description, use it
+        if obj.operating_modes_description:
+            return obj.operating_modes_description
+
+        # Otherwise, generate from operating modes
+        operating_modes = obj.operating_modes.all()
+        if operating_modes:
+            return " | ".join([mode.name for mode in operating_modes])
+
+        return ""
 
     class Meta:
         model = OperationalScenario
@@ -357,6 +472,24 @@ class OperationalScenarioImportExportSerializer(BaseModelSerializer):
     attack_path = HashSlugRelatedField(slug_field="pk", read_only=True)
     threats = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
     folder = HashSlugRelatedField(slug_field="pk", read_only=True)
+    operating_modes_description = serializers.SerializerMethodField()
+
+    def get_operating_modes_description(self, obj):
+        if obj.operating_modes_description:
+            return obj.operating_modes_description
+
+        # If empty, return combination of operating modes
+        operating_modes = obj.operating_modes.all()
+        if operating_modes:
+            mode_descriptions = []
+            for mode in operating_modes:
+                mode_text = mode.name
+                if mode.description:
+                    mode_text += f": {mode.description}"
+                mode_descriptions.append(mode_text)
+            return "\n".join(mode_descriptions)
+
+        return ""
 
     class Meta:
         model = OperationalScenario
@@ -375,24 +508,60 @@ class OperationalScenarioImportExportSerializer(BaseModelSerializer):
 
 
 class ElementaryActionWriteSerializer(BaseModelSerializer):
-    operating_modes = serializers.PrimaryKeyRelatedField(
-        many=True,
-        queryset=OperatingMode.objects.all(),
-        required=False,
-        allow_null=True,
-        write_only=True,
-    )
-
     class Meta:
         model = ElementaryAction
         exclude = ["created_at", "updated_at"]
+
+    def validate(self, attrs):
+        attack_stage = attrs.get("attack_stage")
+        instance = self.instance
+
+        if (
+            instance
+            and attack_stage is not None
+            and attack_stage != instance.attack_stage
+        ):
+            conflicting_modes = {}
+
+            # Case 1: EA is used as an action in kill chains — check antecedents
+            for kc in KillChain.objects.filter(
+                elementary_action=instance
+            ).select_related("operating_mode__operational_scenario__ebios_rm_study"):
+                bad_antecedents = kc.antecedents.filter(attack_stage__gt=attack_stage)
+                if bad_antecedents.exists():
+                    mo = kc.operating_mode
+                    op_scenario = mo.operational_scenario
+                    study = op_scenario.ebios_rm_study
+                    conflicting_modes[str(mo.id)] = f"{study} → {op_scenario} → {mo}"
+
+            # Case 2: EA is used as an antecedent — check the action it feeds into
+            for kc in KillChain.objects.filter(antecedents=instance).select_related(
+                "operating_mode__operational_scenario__ebios_rm_study",
+                "elementary_action",
+            ):
+                if attack_stage > kc.elementary_action.attack_stage:
+                    mo = kc.operating_mode
+                    op_scenario = mo.operational_scenario
+                    study = op_scenario.ebios_rm_study
+                    conflicting_modes[str(mo.id)] = f"{study} → {op_scenario} → {mo}"
+
+            if conflicting_modes:
+                error_messages = ["killChainConsistencyError"]
+                for _, label in sorted(conflicting_modes.items(), key=lambda x: x[1]):
+                    error_messages.append(f"{label}")
+                raise serializers.ValidationError({"attack_stage": error_messages})
+
+        return super().validate(attrs)
+
+
+from core.serializers import ThreatReadSerializer
 
 
 class ElementaryActionReadSerializer(BaseModelSerializer):
     icon = serializers.CharField(source="get_icon_display")
     icon_fa_class = serializers.CharField()
     icon_fa_hex = serializers.CharField()
-    threat = FieldsRelatedField()
+    threat = FieldsRelatedField(["id", "name"], serializer=ThreatReadSerializer)
     folder = FieldsRelatedField()
     attack_stage = serializers.CharField(source="get_attack_stage_display")
 
@@ -410,7 +579,6 @@ class OperatingModeWriteSerializer(BaseModelSerializer):
 class OperatingModeReadSerializer(BaseModelSerializer):
     operational_scenario = FieldsRelatedField()
     folder = FieldsRelatedField()
-    elementary_actions = FieldsRelatedField(many=True)
     likelihood = serializers.JSONField(source="get_likelihood_display")
     ebios_rm_study = FieldsRelatedField()
 

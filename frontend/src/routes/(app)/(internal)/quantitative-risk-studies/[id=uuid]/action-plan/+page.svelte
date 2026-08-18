@@ -4,6 +4,8 @@
 	import type { TableSource } from '$lib/components/ModelTable/types';
 	import { m } from '$paraglide/messages';
 	import { getModalStore, type ModalSettings } from '$lib/components/Modals/stores';
+	import Anchor from '$lib/components/Anchor/Anchor.svelte';
+	import ActionPlanBudgetOverview from '$lib/components/DataViz/ActionPlanBudgetOverview.svelte';
 
 	let { data } = $props();
 
@@ -26,11 +28,9 @@
 		body: [],
 		meta: []
 	};
-
-	$inspect(data);
 </script>
 
-<div class="bg-white p-2 shadow rounded-lg space-x-2 flex flex-row justify-center mb-2">
+<div class="bg-surface-50-950 p-2 shadow rounded-lg space-x-2 flex flex-row justify-center mb-2">
 	<p class="font-semibold text-lg">
 		{m.folder()}:
 		<a
@@ -41,7 +41,7 @@
 	</p>
 	<p>/</p>
 	<p class="font-semibold text-lg">
-		Quantitative Risk Study:
+		{m.quantitativeRiskStudyLabel()}:
 		<a
 			class="unstyled text-primary-500 hover:text-primary-700 cursor-pointer"
 			href="/quantitative-risk-studies/{data.quantitative_risk_study.id}/"
@@ -50,11 +50,25 @@
 	</p>
 </div>
 
-<div class="flex flex-col space-y-4 bg-white p-4 shadow rounded-lg space-x-2">
-	<div class="flex justify-between items-center">
-		<div>
-			<p class="text-xl font-extrabold">Action Plan</p>
-			<p class="text-sm text-gray-500">Controls from quantitative risk hypotheses</p>
+<ActionPlanBudgetOverview
+	budgetEndpoint={`/quantitative-risk-studies/${page.params.id}/action-plan/budget-overview`}
+/>
+
+<div class="flex flex-col space-y-4 bg-surface-50-950 p-4 shadow rounded-lg space-x-2">
+	<div class="flex justify-between items-center w-full">
+		<div class="flex-1">
+			<p class="text-xl font-extrabold">{m.actionPlan()}</p>
+			<p class="text-sm text-surface-600-400">{m.controlsFromQuantitativeRisk()}</p>
+		</div>
+		<div class="flex gap-2 ml-auto">
+			<!-- Flash mode button intentionally hidden from the interface.
+			<Anchor
+				breadcrumbAction="push"
+				href={`/applied-controls/flash-mode?quantitative_risk_studies=${page.params.id}&backUrl=${encodeURIComponent(page.url.pathname)}&backLabel=${encodeURIComponent(m.actionPlan())}`}
+				class="btn text-white bg-linear-to-r from-indigo-500 to-violet-500 h-fit"
+				><i class="fa-solid fa-bolt mr-2"></i> {m.flashMode()}</Anchor
+			>
+			-->
 		</div>
 	</div>
 

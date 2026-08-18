@@ -1,5 +1,7 @@
 <script lang="ts">
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
+	import FolderTreeSelect from '../FolderTreeSelect.svelte';
+	import CustomFieldsSection from '../CustomFieldsSection.svelte';
 	import Select from '../Select.svelte';
 	import Checkbox from '$lib/components/Forms/Checkbox.svelte';
 	import TextField from '$lib/components/Forms/TextField.svelte';
@@ -12,8 +14,12 @@
 	import { m } from '$paraglide/messages';
 	import { onMount } from 'svelte';
 	import { run } from 'svelte/legacy';
+	import { page } from '$app/state';
+	import { safeTranslate } from '$lib/utils/i18n';
+	import { formatDate } from '$lib/utils/datetime';
+	import { getLocale } from '$paraglide/runtime';
 
-	let displayCurrency = $state('€'); // Default to Euro
+	let displayCurrency = $state(page.data?.settings?.currency ?? '€'); // Default to Euro
 
 	interface Props {
 		form: SuperValidated<any>;
@@ -22,7 +28,12 @@
 		cacheLocks?: Record<string, CacheLock>;
 		formDataCache?: Record<string, any>;
 		schema?: any;
+		origin?: string | null;
 		initialData?: Record<string, any>;
+		context?: string;
+		hideFolder?: boolean;
+		lockFolder?: boolean;
+		rest?: Record<string, any>;
 	}
 
 	let {
@@ -32,11 +43,17 @@
 		cacheLocks = {},
 		formDataCache = $bindable({}),
 		schema = {},
-		initialData = {}
+		origin = null,
+		initialData = {},
+		context = 'default',
+		hideFolder = false,
+		lockFolder = false
 	}: Props = $props();
 
 	// Declare form store at top level
 	const formStore = form.form;
+
+	let syncMappings: Record<string, any>[] = $state(page.data?.object?.sync_mappings ?? []);
 
 	// Update currency when form data changes
 	$effect(() => {
@@ -62,18 +79,37 @@
 	run(() => {
 		if (model?.selectOptions?.priority) {
 			model.selectOptions.priority.forEach((element) => {
-				element.value = parseInt(element.value);
+				element.value = element.value === '--' ? null : parseInt(element.value);
+			});
+		}
+		if (model?.selectOptions?.control_impact) {
+			model.selectOptions.control_impact.forEach((element) => {
+				element.value = element.value === '--' ? null : parseInt(element.value);
 			});
 		}
 	});
 </script>
 
 {#if !duplicate}
+	{#if schema.shape.category}
+		<Select
+			{form}
+			options={model.selectOptions?.category}
+			field="category"
+			label={m.category()}
+			cacheLock={cacheLocks['category']}
+			bind:cachedValue={formDataCache['category']}
+		/>
+	{/if}
 	<AutocompleteSelect
 		{form}
 		multiple
-		optionsEndpoint="users?is_third_party=false"
-		optionsLabelField="email"
+		optionsEndpoint="actors"
+		optionsLabelField="str"
+		optionsInfoFields={{
+			fields: [{ field: 'type', translate: true }],
+			position: 'prefix'
+		}}
 		field="owner"
 		cacheLock={cacheLocks['owner']}
 		bind:cachedValue={formDataCache['owner']}
@@ -120,15 +156,8 @@
 		open={false}
 		style="hover:text-primary-700"
 		icon="fa-solid fa-tasks"
-		header={m.projectManagement()}
+		header="Control Planning"
 	>
-		<TextField
-			{form}
-			field="ref_id"
-			label={m.refId()}
-			cacheLock={cacheLocks['ref_id']}
-			bind:cachedValue={formDataCache['ref_id']}
-		/>
 		<Select
 			{form}
 			options={model.selectOptions?.priority}
@@ -191,7 +220,7 @@
 	>
 		<!-- Build Costs -->
 		<div class="space-y-2">
-			<h5 class="font-medium text-gray-600 my-2 py-2">{m.buildCosts()}</h5>
+			<h5 class="font-medium text-surface-600-400 my-2 py-2">{m.buildCosts()}</h5>
 			<div class="grid grid-cols-2 gap-4">
 				<NumberField
 					{form}
@@ -224,7 +253,7 @@
 
 		<!-- Run Costs -->
 		<div class="space-y-2">
-			<h5 class="font-medium text-gray-600 my-2 py-2">{m.runCosts()}</h5>
+			<h5 class="font-medium text-surface-600-400 my-2 py-2">{m.runCosts()}</h5>
 			<div class="grid grid-cols-2 gap-4">
 				<NumberField
 					{form}
@@ -252,16 +281,6 @@
 		icon="fa-solid fa-project-diagram"
 		header={m.relationships()}
 	>
-		{#if schema.shape.category}
-			<Select
-				{form}
-				options={model.selectOptions?.category}
-				field="category"
-				label={m.category()}
-				cacheLock={cacheLocks['category']}
-				bind:cachedValue={formDataCache['category']}
-			/>
-		{/if}
 		<Select
 			{form}
 			options={model.selectOptions?.csf_function}
@@ -273,7 +292,9 @@
 		<AutocompleteSelect
 			{form}
 			multiple
+			lazy
 			optionsEndpoint="assets"
+			optionsLabelField="auto"
 			optionsExtraFields={[['folder', 'str']]}
 			optionsInfoFields={{
 				fields: [
@@ -331,6 +352,93 @@
 	</Dropdown>
 {/if}
 
+{#if page.data.settings?.enabled_integrations?.some((integration: Record) => integration.provider_type === 'itsm' && integration.configurations?.length)}
+	<Dropdown
+		open={false}
+		style="hover:text-primary-700"
+		icon="fa-solid fa-plug"
+		header={m.integrations()}
+	>
+		{#if !syncMappings.length}
+			<AutocompleteSelect
+				{form}
+				optionsEndpoint="settings/integrations/configs?provider__provider_type=itsm"
+				optionsLabelField="provider"
+				field="integration_config"
+				helpText={m.integrationProviderHelpText()}
+				label={m.integrationProvider()}
+			/>
+			{#if $formStore.integration_config}
+				{#if context === 'edit'}
+					{#key $formStore.integration_config}
+						<AutocompleteSelect
+							{form}
+							optionsEndpoint="settings/integrations/configs/{$formStore.integration_config}/remote-objects"
+							optionsLabelField="summary"
+							optionsValueField="key"
+							optionsInfoFields={{
+								fields: [{ field: 'key' }],
+								position: 'prefix'
+							}}
+							field="remote_object_id"
+							helpText={m.remoteObjectHelpText()}
+							label={m.remoteObject()}
+						/>
+					{/key}
+				{/if}
+				{#if context === 'create'}
+					<Checkbox
+						{form}
+						field="create_remote_object"
+						label={m.createRemoteObject()}
+						helpText={m.createRemoteObjectHelpText()}
+					/>
+				{/if}
+			{/if}
+		{:else}
+			{#each syncMappings as syncMapping}
+				<div class="mb-4 p-4 bg-secondary-50 border-l-4 border-secondary-400">
+					<span class="flex flex-row justify-between items-center">
+						<h3 class="font-semibold text-secondary-800 mb-2">
+							{m.syncedWith({ integrationName: syncMapping.provider?.toUpperCase() ?? 'UNKNOWN' })}
+						</h3>
+						<button
+							class="text-secondary-500 hover:text-secondary-700"
+							type="button"
+							aria-label={m.deleteSyncMapping()}
+							onclick={async () => {
+								const response = await fetch(`/sync-mappings/${syncMapping.id}`, {
+									method: 'DELETE'
+								});
+								if (response.ok) {
+									syncMappings = syncMappings.filter(
+										(mapping: Record) => mapping.id !== syncMapping.id
+									);
+								} else {
+									console.error('Failed to delete sync mapping');
+								}
+							}}
+						>
+							<i class="fa-solid fa-trash-can"></i>
+						</button></span
+					>
+
+					<dl class="grid grid-cols-1 gap-1 sm:grid-cols-2 text-secondary-700">
+						<dt class="font-medium">{m.remoteId()}</dt>
+						<dd>{syncMapping.remote_id}</dd>
+
+						<dt class="font-medium">{m.lastSynced()}</dt>
+						<dd>{formatDate(new Date(syncMapping.last_synced_at), true, getLocale())}</dd>
+
+						<dt class="font-medium">{m.status()}</dt>
+						<dd>{safeTranslate(syncMapping.sync_status)}</dd>
+					</dl>
+				</div>
+			{/each}
+		{/if}
+	</Dropdown>
+{/if}
+
 {#if duplicate}
 	<Checkbox
 		{form}
@@ -340,13 +448,17 @@
 	/>
 {/if}
 
-<AutocompleteSelect
-	{form}
-	optionsEndpoint="folders?content_type=DO&content_type=GL"
-	field="folder"
-	pathField="path"
-	cacheLock={cacheLocks['folder']}
-	bind:cachedValue={formDataCache['folder']}
-	label={m.domain()}
-	hidden={initialData.folder}
-/>
+{#if !hideFolder}
+	<FolderTreeSelect
+		{form}
+		field="folder"
+		cacheLock={cacheLocks['folder']}
+		bind:cachedValue={formDataCache['folder']}
+		label={m.domain()}
+		disabled={lockFolder}
+	/>
+{/if}
+
+{#if model?.name === 'appliedcontrol'}
+	<CustomFieldsSection {form} model="core.appliedcontrol" folderId={$formStore.folder} />
+{/if}

@@ -1,19 +1,23 @@
 <script lang="ts">
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
+	import DomainPerimeterSelect from '../DomainPerimeterSelect.svelte';
 	import TextField from '$lib/components/Forms/TextField.svelte';
 	import Select from '../Select.svelte';
-	import type { SuperValidated } from 'sveltekit-superforms';
+	import type { SuperForm } from 'sveltekit-superforms';
 	import type { ModelInfo, CacheLock } from '$lib/utils/types';
 	import * as m from '$paraglide/messages.js';
 
+	type SubmitGuard = () => Promise<boolean>;
+
 	interface Props {
-		form: SuperValidated<any>;
+		form: SuperForm<any>;
 		model: ModelInfo;
 		cacheLocks?: Record<string, CacheLock>;
 		formDataCache?: Record<string, any>;
 		initialData?: Record<string, any>;
 		object?: any;
 		context: string;
+		registerSubmitGuard?: (guard?: SubmitGuard) => void;
 	}
 
 	let {
@@ -23,7 +27,8 @@
 		formDataCache = $bindable({}),
 		initialData = {},
 		object = {},
-		context
+		context,
+		registerSubmitGuard = () => {}
 	}: Props = $props();
 
 	let implementationGroupsChoices = $state<
@@ -57,7 +62,7 @@
 	field="frameworks"
 	cacheLock={cacheLocks['frameworks']}
 	bind:cachedValue={formDataCache['frameworks']}
-	label={m.targetFramework()}
+	label={m.targetFrameworks()}
 	hidden={initialData.frameworks}
 	onChange={async (e) => handleFrameworkChange(e)}
 	mount={async (e) => handleFrameworkChange(e)}
@@ -74,13 +79,19 @@
 		label={m.selectedImplementationGroups()}
 	/>
 {/if}
-<AutocompleteSelect
-	multiple
+<DomainPerimeterSelect
 	{form}
-	optionsEndpoint="perimeters"
-	field="perimeters"
-	label="Perimeters in scope"
-	hidden={initialData.perimeters}
+	perimeterField="perimeters"
+	folderLabel={m.domain()}
+	folderHelpText={m.campaignDomainHelpText()}
+	perimeterLabel={m.perimeters()}
+	multiple
+	perimeterDisabled={!!initialData.perimeters?.length}
+	{cacheLocks}
+	bind:formDataCache
+	{initialData}
+	{object}
+	{registerSubmitGuard}
 />
 <TextField
 	type="date"
@@ -105,15 +116,4 @@
 	label={m.status()}
 	cacheLock={cacheLocks['status']}
 	bind:cachedValue={formDataCache['status']}
-/>
-<AutocompleteSelect
-	{form}
-	optionsEndpoint="folders?content_type=DO&content_type=GL"
-	field="folder"
-	pathField="path"
-	cacheLock={cacheLocks['folder']}
-	bind:cachedValue={formDataCache['folder']}
-	label={m.domain()}
-	hidden={initialData.folder}
-	helpText={m.campaignDomainHelpText()}
 />
