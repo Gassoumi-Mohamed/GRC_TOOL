@@ -14,6 +14,28 @@ services:
       - XDG_CONFIG_HOME=/tmp/.config
       - XDG_DATA_HOME=/tmp/.local/share
       - QDRANT_URL=http://qdrant:6333
+      - AD_ENABLED=${AD_ENABLED:-false}
+      - AD_SERVER_URI=${AD_SERVER_URI:-}
+      - AD_DOMAIN=${AD_DOMAIN:-}
+      - AD_BASE_DN=${AD_BASE_DN:-}
+      - AD_USER_SEARCH_BASES=${AD_USER_SEARCH_BASES:-}
+      - AD_BIND_USERNAME=${AD_BIND_USERNAME:-}
+      - AD_BIND_PASSWORD=${AD_BIND_PASSWORD:-}
+      - AD_EMAIL_DOMAIN=${AD_EMAIL_DOMAIN:-}
+      - AD_DEFAULT_GROUP=${AD_DEFAULT_GROUP:-BI-UG-GAD}
+      - AD_AUTO_PROVISION=${AD_AUTO_PROVISION:-true}
+      - AD_ALLOW_WHEN_SSO_FORCED=${AD_ALLOW_WHEN_SSO_FORCED:-false}
+      - AD_START_TLS=${AD_START_TLS:-false}
+      - AD_TLS_VALIDATE=${AD_TLS_VALIDATE:-true}
+      - AD_CONNECT_TIMEOUT=${AD_CONNECT_TIMEOUT:-5}
+      - AD_RECEIVE_TIMEOUT=${AD_RECEIVE_TIMEOUT:-5}
+      - EMAIL_HOST=${EMAIL_HOST:-}
+      - EMAIL_PORT=${EMAIL_PORT:-25}
+      - EMAIL_HOST_USER=${EMAIL_HOST_USER:-}
+      - EMAIL_HOST_PASSWORD=${EMAIL_HOST_PASSWORD:-}
+      - DEFAULT_FROM_EMAIL=${DEFAULT_FROM_EMAIL:-}
+      - EMAIL_USE_TLS=${EMAIL_USE_TLS:-false}
+      - EMAIL_USE_SSL=${EMAIL_USE_SSL:-false}
 
     read_only: true
     cap_drop:
@@ -43,6 +65,13 @@ services:
       - XDG_CONFIG_HOME=/tmp/.config
       - XDG_DATA_HOME=/tmp/.local/share
       - QDRANT_URL=http://qdrant:6333
+      - EMAIL_HOST=${EMAIL_HOST:-}
+      - EMAIL_PORT=${EMAIL_PORT:-25}
+      - EMAIL_HOST_USER=${EMAIL_HOST_USER:-}
+      - EMAIL_HOST_PASSWORD=${EMAIL_HOST_PASSWORD:-}
+      - DEFAULT_FROM_EMAIL=${DEFAULT_FROM_EMAIL:-}
+      - EMAIL_USE_TLS=${EMAIL_USE_TLS:-false}
+      - EMAIL_USE_SSL=${EMAIL_USE_SSL:-false}
 
     read_only: true
     cap_drop:
@@ -71,6 +100,7 @@ services:
       - XDG_CACHE_HOME=/tmp/.cache
       - XDG_CONFIG_HOME=/tmp/.config
       - XDG_DATA_HOME=/tmp/.local/share
+      - AD_EMAIL_DOMAIN=${AD_EMAIL_DOMAIN:-}
     read_only: true
     cap_drop:
       - ALL

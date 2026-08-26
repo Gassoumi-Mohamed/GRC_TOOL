@@ -9,6 +9,7 @@ import { setError, superValidate } from 'sveltekit-superforms';
 import { zod4 as zod } from 'sveltekit-superforms/adapters';
 import type { PageServerLoad } from './$types';
 import { mfaAuthenticateSchema } from './mfa/utils/schemas';
+import { env } from '$env/dynamic/private';
 
 interface AuthenticationFlow {
 	id:
@@ -48,7 +49,10 @@ export const actions: Actions = {
 			return fail(400, { form });
 		}
 
-		const email = form.data.username;
+		const identifier = form.data.username.trim();
+		const adEmailDomain = env.AD_EMAIL_DOMAIN?.trim().replace(/^@/, '');
+		const email =
+			!identifier.includes('@') && adEmailDomain ? `${identifier}@${adEmailDomain}` : identifier;
 		const password = form.data.password;
 
 		const login: LoginRequestBody = {

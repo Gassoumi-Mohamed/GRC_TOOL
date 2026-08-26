@@ -779,6 +779,47 @@ ACCOUNT_USER_MODEL_USERNAME_FIELD = None
 ACCOUNT_LOGIN_METHODS = {"email"}
 ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
 
+# Active Directory / LDAP authentication. Disabled by default so an incomplete
+# LDAP configuration can never change the existing local or SSO login flows.
+AD_ENABLED = os.environ.get("AD_ENABLED", "False").lower() in ("true", "1", "yes")
+AD_SERVER_URI = os.environ.get("AD_SERVER_URI", "")
+AD_DOMAIN = os.environ.get("AD_DOMAIN", "")
+AD_BASE_DN = os.environ.get("AD_BASE_DN", "")
+AD_USER_SEARCH_BASES = [
+    base.strip()
+    for base in os.environ.get("AD_USER_SEARCH_BASES", "").split(";")
+    if base.strip()
+]
+AD_BIND_USERNAME = os.environ.get("AD_BIND_USERNAME", "")
+AD_BIND_PASSWORD = os.environ.get("AD_BIND_PASSWORD", "")
+AD_EMAIL_DOMAIN = os.environ.get("AD_EMAIL_DOMAIN", "")
+AD_DEFAULT_GROUP = os.environ.get("AD_DEFAULT_GROUP", "BI-UG-GAD")
+AD_AUTO_PROVISION = os.environ.get("AD_AUTO_PROVISION", "True").lower() in (
+    "true",
+    "1",
+    "yes",
+)
+AD_ALLOW_WHEN_SSO_FORCED = os.environ.get(
+    "AD_ALLOW_WHEN_SSO_FORCED", "False"
+).lower() in ("true", "1", "yes")
+AD_START_TLS = os.environ.get("AD_START_TLS", "False").lower() in (
+    "true",
+    "1",
+    "yes",
+)
+AD_TLS_VALIDATE = os.environ.get("AD_TLS_VALIDATE", "True").lower() in (
+    "true",
+    "1",
+    "yes",
+)
+AD_CONNECT_TIMEOUT = int(os.environ.get("AD_CONNECT_TIMEOUT", "5"))
+AD_RECEIVE_TIMEOUT = int(os.environ.get("AD_RECEIVE_TIMEOUT", "5"))
+
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
+    "iam.backends.ActiveDirectoryBackend",
+]
+
 # NOTE: The reauthentication flow has not been implemented in the frontend yet, hence the long timeout.
 # It is used to reauthenticate the user when they are performing sensitive operations. E.g. enabling/disabling MFA.
 ACCOUNT_REAUTHENTICATION_TIMEOUT = 24 * 60 * 60  # 24 hours

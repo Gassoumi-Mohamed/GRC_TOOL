@@ -496,6 +496,7 @@ class UserManager(BaseUserManager):
                 observation=extra_fields.get("observation"),
                 folder=_get_root_folder(),
                 keep_local_login=extra_fields.get("keep_local_login", False),
+                is_ad_managed=extra_fields.get("is_ad_managed", False),
                 expiry_date=extra_fields.get("expiry_date"),
                 is_published=True,
             ),
@@ -555,10 +556,16 @@ class UserManager(BaseUserManager):
         """create a normal user following Django convention"""
         logger.info("creating user", email=email)
         extra_fields.setdefault("is_superuser", False)
+        send_welcome_email = extra_fields.pop("send_welcome_email", None)
+        mailing = (
+            bool(settings.EMAIL_HOST or settings.EMAIL_HOST_RESCUE)
+            if send_welcome_email is None
+            else bool(send_welcome_email)
+        )
         return self._create_user(
             email=email,
             password=password,
-            mailing=bool(settings.EMAIL_HOST or settings.EMAIL_HOST_RESCUE),
+            mailing=mailing,
             initial_group=None,
             **extra_fields,
         )
@@ -604,6 +611,14 @@ class User(ActorSyncMixin, AbstractBaseUser, AbstractBaseModel, FolderMixin):
         default=False,
         help_text=_(
             "If True allow the user to log in using the normal login form even with SSO forced."
+        ),
+    )
+    is_ad_managed = models.BooleanField(
+        default=False,
+        editable=False,
+        help_text=_(
+            "The account was automatically provisioned from Active Directory and "
+            "must not use a local password."
         ),
     )
     is_third_party = models.BooleanField(default=False)
@@ -949,7 +964,7 @@ class User(ActorSyncMixin, AbstractBaseUser, AbstractBaseModel, FolderMixin):
         except GlobalSettings.DoesNotExist:
             sso_settings = {}
 
-        return self.is_active and (
+        return self.is_active and not self.is_ad_managed and (
             self.keep_local_login
             or not sso_settings.get("is_enabled", False)
             or not sso_settings.get("force_sso", False)

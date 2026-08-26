@@ -47,7 +47,10 @@ class AccountAdapter(DefaultAccountAdapter):
             )
             serializer.is_valid(raise_exception=True)
             user = serializer.validated_data["user"]
-            if not user.is_local:
+            # AD-managed users deliberately have no usable local password. They
+            # may still pass through this adapter after the AD backend has
+            # authenticated the submitted credentials for this request.
+            if not user.is_local and not getattr(user, "_authenticated_via_ad", False):
                 raise NotImplementedError(
                     "This user is not allowed to use local login."
                 )

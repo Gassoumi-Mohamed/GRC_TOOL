@@ -87,7 +87,7 @@
 				action="?/login&next={page.url.searchParams.get('next') || '/'}"
 			>
 				{#snippet children({ form })}
-					<TextField type="email" {form} field="username" label={m.email()} />
+					<TextField type="text" {form} field="username" label={`${m.email()} / ${m.username()}`} />
 					<TextField type="password" {form} field="password" label={m.password()} />
 					<div class="flex flex-row justify-end">
 						<a

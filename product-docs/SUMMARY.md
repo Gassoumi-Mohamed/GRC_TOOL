@@ -100,6 +100,7 @@
     * [Okta](configuration/sso/identity-providers/okta.md)
     * [Google Workspace](configuration/sso/identity-providers/google-workspace.md)
     * [Keycloak](configuration/sso/identity-providers/keycloak.md)
+* [Active Directory (LDAP)](configuration/active-directory-ldap.md)
 * [Multi-Factor Authentication (MFA)](configuration/mfa.md)
 * [Libraries](configuration/libraries/README.md)
   * [Designing your own libraries](configuration/libraries/custom-libraries.md)

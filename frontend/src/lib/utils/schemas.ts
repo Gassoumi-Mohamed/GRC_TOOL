@@ -77,7 +77,8 @@ export const loginSchema = z
 			.string({
 				error: 'Email is required'
 			})
-			.email(),
+			.trim()
+			.min(1),
 		password: z.string({
 			error: 'Password is required'
 		})
