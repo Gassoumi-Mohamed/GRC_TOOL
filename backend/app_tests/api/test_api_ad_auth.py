@@ -6,6 +6,7 @@ from django.test import override_settings
 from core.apps import startup
 from global_settings.models import GlobalSettings
 from iam.ad import ActiveDirectoryIdentity
+from iam.adapter import AccountAdapter
 from iam.backends import ActiveDirectoryBackend
 from iam.models import User
 
@@ -45,6 +46,39 @@ def test_ad_backend_is_inert_when_disabled(ad_client):
     )
 
     assert user is None
+    ad_client.authenticate.assert_not_called()
+
+
+@pytest.mark.django_db
+@override_settings(AD_ENABLED=True)
+def test_existing_local_admin_can_still_log_in_when_ad_and_forced_sso_are_enabled(
+    ad_app_config, ad_client
+):
+    """AD must never replace or disable a pre-existing local password."""
+    password = "existing-local-password"
+    user = User.objects.create_user(
+        email="existing.admin@example.com",
+        password=password,
+        is_active=True,
+        is_superuser=True,
+        keep_local_login=True,
+        send_welcome_email=False,
+    )
+    GlobalSettings.objects.update_or_create(
+        name=GlobalSettings.Names.SSO,
+        defaults={"value": {"is_enabled": True, "force_sso": True}},
+    )
+
+    authenticated = AccountAdapter().authenticate(
+        request=None,
+        email=user.email,
+        password=password,
+    )
+
+    assert authenticated == user
+    assert authenticated.is_ad_managed is False
+    assert authenticated.has_usable_password() is True
+    # The local backend succeeds first, so no AD request should be made.
     ad_client.authenticate.assert_not_called()
 
 

@@ -67,7 +67,7 @@
 >
 	<div data-testid="login" class="flex flex-col w-full items-center space-y-4">
 		<div class="flex h-32 w-32 items-center justify-center">
-			<img src="/Logo_Ooredoo.png" alt="Ooredoo" class="h-full w-full object-contain" />
+			<img src="/Ooredoo.svg.webp" alt="Ooredoo" class="h-full w-full object-contain" />
 		</div>
 		<h3
 			class="font-bold leading-tight tracking-tight md:text-2xl bg-linear-to-r from-pink-500 to-violet-600 bg-clip-text text-transparent"

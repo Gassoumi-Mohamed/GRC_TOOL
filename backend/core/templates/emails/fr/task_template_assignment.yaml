@@ -1,4 +1,4 @@
-subject: "CISO Assistant: Vous avez été affecté à '${task_name}'"
+subject: "Ooredoo GRC Plateforme: Vous avez été affecté à '${task_name}'"
 body: |
   Bonjour,
 
@@ -11,6 +11,6 @@ body: |
   - Récurrente : ${is_recurrent}
   - Domaine : ${folder_name}
 
-  Connectez-vous à votre portail CISO Assistant pour consulter et gérer cette tâche : [Accéder à CISO Assistant](${ciso_assistant_url})
+  Connectez-vous à votre portail Ooredoo GRC Plateforme pour consulter et gérer cette tâche : [Accéder à Ooredoo GRC Plateforme](${ciso_assistant_url})
 
   Merci.

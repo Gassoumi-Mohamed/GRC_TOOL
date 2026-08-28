@@ -1,4 +1,4 @@
-subject: "CISO Assistant: Vous avez été affecté à '${scenario_name}'"
+subject: "Ooredoo GRC Plateforme: Vous avez été affecté à '${scenario_name}'"
 body: |
   Bonjour,
 
@@ -11,6 +11,6 @@ body: |
   - Traitement : ${scenario_treatment}
   - Domaine : ${folder_name}
 
-  Connectez-vous à votre portail CISO Assistant pour consulter et gérer ce scénario de risque : [Accéder à CISO Assistant](${ciso_assistant_url})
+  Connectez-vous à votre portail Ooredoo GRC Plateforme pour consulter et gérer ce scénario de risque : [Accéder à Ooredoo GRC Plateforme](${ciso_assistant_url})
 
   Merci.

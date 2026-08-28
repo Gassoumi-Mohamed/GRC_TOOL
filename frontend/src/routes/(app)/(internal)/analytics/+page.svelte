@@ -876,13 +876,6 @@
 				<section class="space-y-6">
 					<div class="flex justify-between items-center mb-6">
 						<h2 class="text-xl font-bold text-surface-900-100">{m.complianceAnalytics()}</h2>
-						<a
-							href="/recap"
-							class="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-blue-600 bg-blue-50 dark:bg-surface-800 dark:text-blue-400 border border-blue-200 dark:border-surface-700 rounded-lg hover:bg-blue-100 dark:hover:bg-surface-700 hover:border-blue-300 transition-colors"
-						>
-							{m.viewDetailedRecap()}
-							<i class="fas fa-arrow-right text-xs"></i>
-						</a>
 					</div>
 
 					{#await data.stream.complianceAnalytics}

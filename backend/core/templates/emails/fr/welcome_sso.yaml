@@ -1,21 +1,20 @@
-subject: "Bienvenue sur CISO Assistant !"
+subject: "Bienvenue sur Ooredoo GRC Plateforme !"
 body: |
-  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
 
-  ## Bienvenue sur CISO Assistant !
+  ## Bienvenue sur Ooredoo GRC Plateforme !
 
   **Votre plateforme de gestion GRC tout-en-un**
 
-  Un accès à CISO Assistant vous a été accordé. Pour commencer, connectez-vous via le lien ci-dessous en utilisant l'authentification SSO :
+  Un accès à Ooredoo GRC Plateforme vous a été accordé. Pour commencer, connectez-vous via le lien ci-dessous en utilisant l'authentification SSO :
 
-  [Se connecter à CISO Assistant](${ciso_assistant_url})
+  [Se connecter à Ooredoo GRC Plateforme](${ciso_assistant_url})
 
   En cas de problème avec le lien, copiez et collez l'URL suivante dans votre navigateur :
   ${ciso_assistant_url}
 
   Si vous, ou votre organisation, n'avez pas fait cette demande, vous pouvez simplement ignorer cet email.
 
-  En savoir plus sur CISO Assistant [ici](https://intuitem.com/).
+  En savoir plus sur Ooredoo GRC Plateforme [ici](${ciso_assistant_url}).
 
   Cordialement,
-  L'équipe CISO Assistant
+  L'équipe Ooredoo GRC Plateforme

@@ -1,6 +1,5 @@
-subject: "CISO Assistant : Un questionnaire vous a été attribué"
+subject: "Ooredoo GRC Plateforme : Un questionnaire vous a été attribué"
 body: |
-  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
 
   **Votre plateforme de gestion GRC tout-en-un**
 
@@ -14,4 +13,4 @@ body: |
   ${questionnaire_url}
 
   Cordialement,
-  L'équipe CISO Assistant
+  L'équipe Ooredoo GRC Plateforme

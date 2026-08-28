@@ -213,10 +213,31 @@ def render_email_template(
         }
 
         # Use string.Template for safe substitution
-        subject = Template(template_data["subject"]).safe_substitute(full_context)
-        body = Template(template_data["body"]).safe_substitute(full_context)
-        html_body_raw = Template(template_data["body"]).safe_substitute(html_context)
+        # Keep the email brand consistent, including database-backed custom
+        # templates that may still contain the former product name.
+        subject_template = template_data["subject"].replace(
+            "CISO Assistant", "Ooredoo GRC Plateforme"
+        )
+        body_template = template_data["body"].replace(
+            "CISO Assistant", "Ooredoo GRC Plateforme"
+        )
+
+        subject = Template(subject_template).safe_substitute(full_context)
+        body = Template(body_template).safe_substitute(full_context)
+        html_body_raw = Template(body_template).safe_substitute(html_context)
         html_body = markdown_to_html(html_body_raw)
+
+        # The logo is hosted by the frontend static directory and appended to
+        # every rendered email so built-in and custom templates share the same
+        # Ooredoo signature. Inline styles maximize email-client compatibility.
+        base_url = str(full_context["ciso_assistant_url"]).rstrip("/")
+        logo_url = html_escape(f"{base_url}/Ooredoo.svg.webp")
+        html_body += (
+            '<div style="margin-top:24px; text-align:left;">'
+            f'<img src="{logo_url}" alt="Ooredoo" width="180" '
+            'style="display:block; width:180px; max-width:100%; height:auto; border:0;">'
+            "</div>"
+        )
 
         return {"subject": subject, "body": body, "html_body": html_body}
     except Exception as e:

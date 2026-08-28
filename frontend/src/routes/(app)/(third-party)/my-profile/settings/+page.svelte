@@ -91,6 +91,8 @@
 	}
 
 	let group = $state('security');
+	// Section Preferences masquée à la demande. Conserver son code pour une réactivation ultérieure.
+	const showPreferences = false;
 
 	const dateFormatOptions: { value: DateFormatPreference; label: string }[] = [
 		{ value: 'auto', label: m.dateFormatAuto() },
@@ -230,9 +232,11 @@
 		<Tabs.Trigger value="security"
 			><i class="fa-solid fa-shield-halved mr-2"></i>{m.securitySettings()}</Tabs.Trigger
 		>
-		<Tabs.Trigger value="preferences"
-			><i class="fa-solid fa-sliders mr-2"></i>{m.preferencesSettings()}</Tabs.Trigger
-		>
+		{#if showPreferences}
+			<Tabs.Trigger value="preferences"
+				><i class="fa-solid fa-sliders mr-2"></i>{m.preferencesSettings()}</Tabs.Trigger
+			>
+		{/if}
 		<Tabs.Indicator />
 	</Tabs.List>
 	<Tabs.Content value="security">
@@ -411,58 +415,60 @@
 			</div>
 		</div>
 	</Tabs.Content>
-	<Tabs.Content value="preferences">
-		<div class="p-4 flex flex-col space-y-4">
-			<div class="flex flex-col">
-				<h3 class="h3 font-medium">{m.preferencesSettings()}</h3>
-				<p class="text-sm text-surface-800-200">{m.preferencesSettingsDescription()}</p>
+	{#if showPreferences}
+		<Tabs.Content value="preferences">
+			<div class="p-4 flex flex-col space-y-4">
+				<div class="flex flex-col">
+					<h3 class="h3 font-medium">{m.preferencesSettings()}</h3>
+					<p class="text-sm text-surface-800-200">{m.preferencesSettingsDescription()}</p>
+				</div>
+				<hr />
+				<div class="flow-root">
+					<dl class="-my-3 divide-y divide-surface-100-900 text-sm">
+						<div class="grid grid-cols-1 gap-1 py-3 sm:grid-cols-3 sm:gap-4">
+							<dt class="font-medium">{m.theme()}</dt>
+							<dd class="text-surface-900-100 sm:col-span-2">
+								<div class="flex flex-col space-y-2 max-w-[40ch]">
+									<p class="text-sm text-surface-800-200">{m.themeDescription()}</p>
+									<select
+										class="select"
+										data-testid="theme-select"
+										value={theme}
+										onchange={handleThemeChange}
+									>
+										{#each themeOptions as option}
+											<option value={option.value}>{option.label}</option>
+										{/each}
+									</select>
+								</div>
+							</dd>
+						</div>
+					</dl>
+					<dl class="-my-3 divide-y divide-surface-100-900 text-sm">
+						<div class="grid grid-cols-1 gap-1 py-3 sm:grid-cols-3 sm:gap-4">
+							<dt class="font-medium">{m.dateFormat()}</dt>
+							<dd class="text-surface-900-100 sm:col-span-2">
+								<div class="flex flex-col space-y-2 max-w-[40ch]">
+									<p class="text-sm text-surface-800-200">{m.dateFormatDescription()}</p>
+									<select
+										class="select"
+										data-testid="date-format-select"
+										value={dateFormat}
+										onchange={handleDateFormatChange}
+									>
+										{#each dateFormatOptions as option}
+											<option value={option.value}>{option.label}</option>
+										{/each}
+									</select>
+									<p class="text-xs text-surface-600-400">
+										{sampleDateForPreference(dateFormat, getLocale())}
+									</p>
+								</div>
+							</dd>
+						</div>
+					</dl>
+				</div>
 			</div>
-			<hr />
-			<div class="flow-root">
-				<dl class="-my-3 divide-y divide-surface-100-900 text-sm">
-					<div class="grid grid-cols-1 gap-1 py-3 sm:grid-cols-3 sm:gap-4">
-						<dt class="font-medium">{m.theme()}</dt>
-						<dd class="text-surface-900-100 sm:col-span-2">
-							<div class="flex flex-col space-y-2 max-w-[40ch]">
-								<p class="text-sm text-surface-800-200">{m.themeDescription()}</p>
-								<select
-									class="select"
-									data-testid="theme-select"
-									value={theme}
-									onchange={handleThemeChange}
-								>
-									{#each themeOptions as option}
-										<option value={option.value}>{option.label}</option>
-									{/each}
-								</select>
-							</div>
-						</dd>
-					</div>
-				</dl>
-				<dl class="-my-3 divide-y divide-surface-100-900 text-sm">
-					<div class="grid grid-cols-1 gap-1 py-3 sm:grid-cols-3 sm:gap-4">
-						<dt class="font-medium">{m.dateFormat()}</dt>
-						<dd class="text-surface-900-100 sm:col-span-2">
-							<div class="flex flex-col space-y-2 max-w-[40ch]">
-								<p class="text-sm text-surface-800-200">{m.dateFormatDescription()}</p>
-								<select
-									class="select"
-									data-testid="date-format-select"
-									value={dateFormat}
-									onchange={handleDateFormatChange}
-								>
-									{#each dateFormatOptions as option}
-										<option value={option.value}>{option.label}</option>
-									{/each}
-								</select>
-								<p class="text-xs text-surface-600-400">
-									{sampleDateForPreference(dateFormat, getLocale())}
-								</p>
-							</div>
-						</dd>
-					</div>
-				</dl>
-			</div>
-		</div>
-	</Tabs.Content>
+		</Tabs.Content>
+	{/if}
 </Tabs>

@@ -13938,7 +13938,7 @@ class ComplianceAssessmentViewSet(BaseModelViewSet):
                         specific.mailing(
                             email_template_name="tprm/third_party_email.html",
                             subject=_(
-                                "CISO Assistant: A questionnaire has been assigned to you"
+                                "Ooredoo GRC Plateforme: A questionnaire has been assigned to you"
                             ),
                             object="auditee-assessments",
                             object_id=assignment.id,

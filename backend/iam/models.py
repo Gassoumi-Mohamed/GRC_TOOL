@@ -40,6 +40,7 @@ from django.core.mail import get_connection, EmailMessage
 from django.core.validators import validate_email
 from django.conf import settings
 
+import re
 import structlog
 
 logger = structlog.get_logger(__name__)
@@ -545,7 +546,7 @@ class UserManager(BaseUserManager):
             try:
                 user.mailing(
                     email_template_name=template_name,
-                    subject=_("Welcome to CISO Assistant!"),
+                    subject=_("Welcome to Ooredoo GRC Plateforme!"),
                 )
             except Exception as exception:
                 print(f"sending email to {email} failed")
@@ -807,7 +808,33 @@ class User(ActorSyncMixin, AbstractBaseUser, AbstractBaseModel, FolderMixin):
         }
         with translation_override(user_lang):
             email = render_to_string(email_template_name, header)
-            subject = str(subject)
+            subject = str(subject).replace(
+                "CISO Assistant", "Ooredoo GRC Plateforme"
+            )
+
+        # Legacy templates embed the former logo as a large data URI. Remove
+        # that image, normalize the brand, and append the same Ooredoo footer
+        # used by the YAML email pipeline.
+        email = re.sub(
+            r"<img\s+src=(['\"])data:image.*?\1[^>]*>",
+            "",
+            email,
+            count=1,
+            flags=re.IGNORECASE | re.DOTALL,
+        ).replace("CISO Assistant", "Ooredoo GRC Plateforme")
+        logo_url = f"{settings.CISO_ASSISTANT_URL.rstrip('/')}/Ooredoo.svg.webp"
+        logo_footer = (
+            '<div style="margin-top:24px; text-align:left;">'
+            f'<img src="{logo_url}" alt="Ooredoo" width="180" '
+            'style="display:block; width:180px; max-width:100%; height:auto; border:0;">'
+            "</div>"
+        )
+        if "</main>" in email:
+            email = email.replace("</main>", f"{logo_footer}</main>", 1)
+        elif "</body>" in email:
+            email = email.replace("</body>", f"{logo_footer}</body>", 1)
+        else:
+            email += logo_footer
 
         self._send_email(subject, email, email)
 

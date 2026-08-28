@@ -1,11 +1,16 @@
 <script lang="ts">
-	import Logo from '$lib/components/Logo/Logo.svelte';
 	import Typewriter from 'sv-typewriter';
 </script>
 
 <header class="h-[100px] shrink-0">
 	<a href="/analytics" class="flex w-full flex-row items-center justify-start gap-0 border-b py-3 pr-0 pl-0 leading-none">
-		<Logo height={100} width={80} />
+		<img
+			src="/ORDS.AE-7db85298.png"
+			alt="Ooredoo"
+			height="100"
+			width="80"
+			class="object-contain"
+		/>
 		<div class="ooredoo-grc-title min-w-0 flex-1 text-center leading-tight text-[#e60000]">
 			<Typewriter mode="loop" cursor={false} interval={130}>
 				<span class="text-[18px] font-bold whitespace-normal break-words">Ooredoo GRC Tool</span>
